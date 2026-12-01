@@ -1,0 +1,14 @@
+# Example TLS front for GitCraft. Replace the domain; Caddy obtains the certificate.
+# GitCraft must be started with GITCRAFT_ORIGINS=https://gitcraft.example.com
+# so it accepts this Host/Origin and marks the session cookie Secure.
+gitcraft.example.com {
+	encode gzip
+	# Caddy sets X-Forwarded-For; GitCraft (GITCRAFT_TRUST_PROXY=1) rate-limits by its last entry.
+	reverse_proxy gitcraft:8765 {
+		header_up -X-Forwarded-For
+		header_up X-Forwarded-For {remote_host}
+	}
+	request_body {
+		max_size 32KB
+	}
+}

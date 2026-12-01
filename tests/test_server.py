@@ -5,7 +5,7 @@ import threading
 import unittest
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
-from gitcraft.server import make_server
+from gitcraft.server import Limits, make_server
 
 
 class ServerTests(unittest.TestCase):
@@ -17,7 +17,7 @@ class ServerTests(unittest.TestCase):
         cls.thread.start()
         cls.url = f"http://127.0.0.1:{cls.server.server_port}"
         with urlopen(cls.url + "/api/state") as response:
-            cls.token = json.load(response)["token"]
+            cls.cookie = response.headers["Set-Cookie"].split(";")[0]
 
     @classmethod
     def tearDownClass(cls):
@@ -26,8 +26,11 @@ class ServerTests(unittest.TestCase):
         cls.thread.join()
         cls.temp.cleanup()
 
-    def post(self, path, body, token=None, origin=None):
-        headers = {"Content-Type": "application/json", "X-Gitcraft-Token": token or self.token}
+    def get(self, path):
+        return urlopen(Request(self.url + path, headers={"Cookie": self.cookie}))
+
+    def post(self, path, body, cookie=None, origin=None):
+        headers = {"Content-Type": "application/json", "Cookie": cookie or self.cookie}
         if origin:
             headers["Origin"] = origin
         request = Request(self.url + path, data=json.dumps(body).encode(), headers=headers)
@@ -40,7 +43,7 @@ class ServerTests(unittest.TestCase):
                 self.assertIn("frame-ancestors 'none'", response.headers["Content-Security-Policy"])
 
     def test_app_modules_are_served_and_unknown_paths_are_not(self):
-        with urlopen(self.url + "/api/state") as response:
+        with self.get("/api/state") as response:
             before = json.load(response)["state"]
         for name in ("dom", "store", "api", "panels", "editor", "terminal", "workspace", "reference"):
             with self.subTest(module=name), urlopen(f"{self.url}/js/{name}.mjs") as response:
@@ -50,7 +53,7 @@ class ServerTests(unittest.TestCase):
             with self.subTest(path=path), self.assertRaises(HTTPError) as error:
                 urlopen(self.url + path)
             self.assertEqual(error.exception.code, 404)
-        with urlopen(self.url + "/api/state") as response:
+        with self.get("/api/state") as response:
             self.assertEqual(json.load(response)["state"], before)
 
     def test_invalid_post_framing_closes_persistent_connection(self):
@@ -78,11 +81,11 @@ class ServerTests(unittest.TestCase):
             self.assertNotIn("stdout", result)
             self.assertNotIn("stdout", result["state"]["events"][-1])
 
-    def test_wrong_token_and_origin_are_rejected(self):
-        for token, origin in [("wrong",None),(self.token,"https://example.com")]:
-            with self.subTest(origin=origin):
+    def test_wrong_session_and_origin_are_rejected(self):
+        for cookie, origin in [("gitcraft_session=wrong",None),("other=1",None),(self.cookie,"https://example.com")]:
+            with self.subTest(cookie=cookie, origin=origin):
                 with self.assertRaises(HTTPError) as error:
-                    self.post("/api/restore", {}, token, origin)
+                    self.post("/api/restore", {}, cookie, origin)
                 self.assertEqual(error.exception.code, 403)
 
     def test_host_and_static_path_escape_are_rejected(self):
@@ -113,7 +116,7 @@ class ServerTests(unittest.TestCase):
             self.assertIn("12:00",state["views"]["you"]["files"]["schedule.md"]["working"])
 
     def test_playground_snapshot_and_undo_routes(self):
-        with urlopen(self.url + "/api/state") as response:
+        with self.get("/api/state") as response:
             state=json.load(response)["state"]
         before=state["views"]["you"]["head"]
         with self.post("/api/snapshot", {"actor":"you","commit":before}) as response:
@@ -130,17 +133,133 @@ class ServerTests(unittest.TestCase):
             before=json.load(response)["state"]
         try:
             for name, mime in [("index.html", "text/html"), ("styles.css", "text/css")]:
-                with urlopen(self.url + "/preview/you/" + name + "?v=1") as response:
+                with self.get("/preview/you/" + name + "?v=1") as response:
                     self.assertIn(mime, response.headers["Content-Type"])
                     self.assertIn("script-src 'none'", response.headers["Content-Security-Policy"])
                     self.assertIn("sandbox", response.headers["Content-Security-Policy"])
                     self.assertTrue(response.read())
             for path in ["/preview/you/README.md", "/preview/origin/index.html", "/preview/you/../engine.py"]:
                 with self.assertRaises(HTTPError) as error:
-                    urlopen(self.url + path)
+                    self.get(path)
                 self.assertEqual(error.exception.code, 404)
-            with urlopen(self.url + "/api/state") as response:
+            with self.get("/api/state") as response:
                 self.assertEqual(json.load(response)["state"]["views"], before["views"])
         finally:
             with self.post("/api/switch", {"mission":"staging"}) as response:
                 response.read()
+
+
+class HostedSessionTests(unittest.TestCase):
+    """Per-session labs, cookie handling, expiry and limits (M1)."""
+
+    def start(self, **options):
+        temp = tempfile.TemporaryDirectory(prefix="gitcraft-hosted-test-")
+        server = make_server(temp.name, 0, **options)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        def stop():
+            server.shutdown()
+            server.server_close()
+            thread.join()
+            temp.cleanup()
+        self.addCleanup(stop)
+        return server, f"http://127.0.0.1:{server.server_port}"
+
+    def open_session(self, url, headers=None):
+        with urlopen(Request(url + "/api/state", headers=headers or {})) as response:
+            return response.headers["Set-Cookie"], json.load(response)["state"]
+
+    def post(self, url, path, body, cookie, headers=None):
+        request = Request(url + path, data=json.dumps(body).encode(),
+                          headers={"Content-Type": "application/json", "Cookie": cookie, **(headers or {})})
+        with urlopen(request) as response:
+            return json.load(response)
+
+    def test_cookie_is_httponly_strict_and_not_in_body(self):
+        _, url = self.start()
+        header, state = self.open_session(url)
+        self.assertRegex(header, r"^gitcraft_session=[A-Za-z0-9_-]{40,};")
+        for attribute in ("HttpOnly", "SameSite=Strict", "Path=/"):
+            self.assertIn(attribute, header)
+        self.assertNotIn("Secure", header)  # plain-HTTP loopback cannot use Secure cookies
+        with urlopen(url + "/api/state") as response:
+            body = json.load(response)
+        self.assertNotIn("token", body)
+        self.assertNotIn(header.split(";")[0].split("=", 1)[1], json.dumps(body))
+
+    def test_https_origin_adds_secure_and_accepts_hosted_host(self):
+        _, url = self.start(origins=["https://gitcraft.example.com"])
+        header, _ = self.open_session(url, {"Host": "gitcraft.example.com"})
+        self.assertIn("Secure", header)
+        cookie = header.split(";")[0]
+        result = self.post(url, "/api/command", {"actor": "you", "command": "git status"}, cookie,
+                           {"Host": "gitcraft.example.com", "Origin": "https://gitcraft.example.com"})
+        self.assertEqual(result["code"], 0)
+        with self.assertRaises(HTTPError) as error:
+            self.post(url, "/api/command", {"actor": "you", "command": "git status"}, cookie,
+                      {"Host": "gitcraft.example.com", "Origin": "https://evil.example.com"})
+        self.assertEqual(error.exception.code, 403)
+        with self.assertRaises(HTTPError) as error:
+            self.open_session(url, {"Host": "other.example.com"})
+        self.assertEqual(error.exception.code, 403)
+
+    def test_sessions_are_isolated(self):
+        _, url = self.start()
+        first = self.open_session(url)[0].split(";")[0]
+        second = self.open_session(url)[0].split(";")[0]
+        self.assertNotEqual(first, second)
+        self.post(url, "/api/edit", {"actor": "you", "file": "schedule.md", "content": "First learner\n"}, first)
+        with urlopen(Request(url + "/api/state", headers={"Cookie": second})) as response:
+            other = json.load(response)["state"]
+        self.assertNotIn("First learner", other["views"]["you"]["files"]["schedule.md"]["working"])
+        with urlopen(Request(url + "/api/state", headers={"Cookie": first})) as response:
+            mine = json.load(response)["state"]
+        self.assertEqual(mine["views"]["you"]["files"]["schedule.md"]["working"], "First learner\n")
+        self.assertNotEqual(mine["lessonId"], other["lessonId"])
+
+    def test_idle_session_expires_and_its_files_are_removed(self):
+        server, url = self.start(limits=Limits(idle_seconds=60))
+        cookie = self.open_session(url)[0].split(";")[0]
+        session = next(iter(server.sessions.items.values()))
+        directory = session.directory
+        self.assertTrue(directory.exists())
+        session.seen -= 61
+        with self.assertRaises(HTTPError) as error:
+            self.post(url, "/api/command", {"actor": "you", "command": "git status"}, cookie)
+        self.assertEqual(error.exception.code, 403)
+        self.assertEqual(server.sessions.reap(), 1)
+        self.assertFalse(directory.exists())
+
+    def test_concurrent_session_cap(self):
+        _, url = self.start(limits=Limits(max_sessions=1))
+        self.open_session(url)
+        with self.assertRaises(HTTPError) as error:
+            self.open_session(url)
+        self.assertEqual(error.exception.code, 503)
+
+    def test_commit_limit_per_session(self):
+        _, url = self.start(limits=Limits(commits_per_session=1))
+        cookie = self.open_session(url)[0].split(";")[0]
+        for text in ("one\n", "two\n"):
+            self.post(url, "/api/edit", {"actor": "you", "file": "schedule.md", "content": text}, cookie)
+            self.post(url, "/api/command", {"actor": "you", "command": "git add schedule.md"}, cookie)
+        self.assertEqual(self.post(url, "/api/command", {"actor": "you", "command": "git commit -m one"}, cookie)["code"], 0)
+        with self.assertRaises(HTTPError) as error:
+            self.post(url, "/api/command", {"actor": "you", "command": "git commit -m two"}, cookie)
+        self.assertEqual(error.exception.code, 400)
+        self.assertIn("commit limit", json.load(error.exception)["error"])
+
+    def test_requests_per_ip_limit(self):
+        _, url = self.start(limits=Limits(requests_per_minute=3))
+        for _ in range(3):
+            urlopen(url + "/").read()
+        with self.assertRaises(HTTPError) as error:
+            urlopen(url + "/")
+        self.assertEqual(error.exception.code, 429)
+
+    def test_disk_limit_refuses_new_sessions(self):
+        _, url = self.start(limits=Limits(disk_bytes=1))
+        self.open_session(url)  # the first session fits (root was empty)
+        with self.assertRaises(HTTPError) as error:
+            self.open_session(url)
+        self.assertEqual(error.exception.code, 503)

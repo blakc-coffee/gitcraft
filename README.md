@@ -162,13 +162,36 @@ Requests have a 20-second waiting limit, including response reading. After an un
 - **Want a fresh start?** Open **Help → Reset this playground** and review the confirmation. Reset returns all three repositories to the starting state; it can be undone as the latest mutating action.
 - **Command rejected?** Read the message and look up its supported form in Commands. This is a bounded Git terminal, not a general shell for `cd`, `ls`, or package installers.
 
+## Host it for several learners
+
+Locally nothing changes: `python -S -m gitcraft.server` listens only on loopback and the first visitor gets the ready playground. Each browser gets its own labs through a random session cookie (`HttpOnly; SameSite=Strict`, plus `Secure` when a configured origin uses HTTPS). Other visitors never see your repositories.
+
+Hosted mode is opt-in. Give the public address the server should accept:
+
+```sh
+python -S -m gitcraft.server --bind 0.0.0.0 --origin https://gitcraft.example.com --trust-proxy
+```
+
+| Option (env var) | Effect | Default |
+| --- | --- | --- |
+| `--origin` (`GITCRAFT_ORIGINS`, comma-separated) | Extra Host/Origin accepted besides loopback | none |
+| `--bind` (`GITCRAFT_BIND`) | Listen address | `127.0.0.1` |
+| `--trust-proxy` (`GITCRAFT_TRUST_PROXY=1`) | Rate-limit by the last `X-Forwarded-For` address | off |
+| `--idle-minutes` | Remove a session's labs after this idle time | never locally, 30 with `--origin` |
+| `--max-sessions` (`GITCRAFT_MAX_SESSIONS`) | Concurrent sessions | 50 |
+| `--labs-dir` (`GITCRAFT_LABS_DIR`) | Parent folder for lab repositories | system temp |
+
+Fixed limits in `server.Limits`: 400 commit/merge commands per lab, 240 requests per minute per client address, 512 MB for all labs (new sessions are refused above it) and 32 MB per lab (an action that grows a lab past it is undone).
+
+`Dockerfile` builds a `python:3.12-slim` + Git image that runs as a non-root user with labs on `tmpfs`; its header shows the `docker run` flags. `Caddyfile` is an example TLS reverse proxy. The server needs no outbound network.
+
 ## Current limits
 
-GitCraft is a **single-learner local prototype**. Commands run native Git, but the environment is intentionally limited:
+GitCraft is a **local-first prototype** with an opt-in hosted mode. Commands run native Git, but the environment is intentionally limited:
 
 - Three supplied project files, up to 8 KB each; up to 12 branches per workspace and 60 visible known commits.
 - Practice supports inspection, staging, commits, branches, fetch, merge, and push to local Shared. Not every option of these Git commands is accepted.
-- No arbitrary repository imports, external remotes, GitHub login, live multiplayer, AI grading, or production execution hosting. `origin` here points to local Shared, not GitHub.
+- No arbitrary repository imports, external remotes, GitHub login, live multiplayer between learners, AI grading, or production execution hosting. `origin` here points to local Shared, not GitHub.
 - Installing Git, using an ordinary terminal, authenticating with a hosting service, and team review require practice outside this app. A suggested [real-Git transfer task](docs/TRANSFER-TASK.md) is included.
 
 Beginner learning outcomes have not yet been validated in a learner study. Future plans are proposals, not shipped functionality.
@@ -180,7 +203,8 @@ The server uses Python's standard library; the frontend is plain HTML, CSS, and 
 | Location | Purpose |
 | --- | --- |
 | `gitcraft/engine.py` | Disposable repositories, bounded native Git commands, state inspection, and recovery. |
-| `gitcraft/server.py` | Local HTTP API and static app serving. |
+| `gitcraft/server.py` | HTTP API, per-session labs, hosting limits and static app serving. |
+| `Dockerfile`, `Caddyfile` | Container image and example TLS proxy for hosting. |
 | `gitcraft/web/` | Landing page, workspace and command reference. `app.js` routes between pages; `js/*.mjs` holds one module per feature (store, API, panels, editor, terminal, workspace, reference); `tokens.css` holds the design tokens. |
 | `tests/` | Backend/native Git regression checks and JavaScript logic checks. |
 

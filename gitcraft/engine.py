@@ -24,6 +24,9 @@ PROJECT_FILES = {
 }
 
 
+COMMIT_COMMANDS = ("commit", "merge")
+
+
 class LabError(ValueError):
     pass
 
@@ -62,6 +65,8 @@ class Lab:
         self.sam_commit = None
         self.undo_available = False
         self.undo_metadata = None
+        self.max_commits = None   # set by the hosted server; None = unlimited
+        self.commits_made = 0
         self._setup()
         self.checkpoint = self.root / "checkpoint"
         shutil.copytree(self.repos, self.checkpoint)
@@ -137,6 +142,7 @@ class Lab:
             path = self._file(actor, name)
             self._save_undo()
             path.write_text(content, encoding="utf-8")
+            self._after_edit(actor, name)
             return self.state()
 
     def _arguments(self, command):
@@ -189,12 +195,25 @@ class Lab:
             creates_branch = (args[0] == "branch" and len(args) == 2 and not args[1].startswith("-")) or args[:2] == ["switch", "-c"]
             if creates_branch and len(self._must(actor, "for-each-ref", "--format=%(refname)", "refs/heads").splitlines()) >= 12:
                 raise LabError("This small playground supports up to 12 branches per workspace.")
+            if args[0] in COMMIT_COMMANDS:
+                if self.max_commits is not None and self.commits_made >= self.max_commits:
+                    raise LabError("This session reached its commit limit. Restore the lesson or start a new one.")
+                self.commits_made += 1
             if args[0] in ("add", "restore", "commit", "fetch", "push", "merge", "switch") or creates_branch:
                 self._save_undo()
             result = self._git(actor, *args)
             public = {key: result[key] for key in ("code", "output")}
             self.events.append({"actor": actor, "command": command, **public})
+            self._after_command(actor, args, public)
             return {**public, "state": self.state()}
+
+    # Event hooks for subclasses (incident drills). Called under self.lock,
+    # after the learner's action and before the state is read.
+    def _after_edit(self, actor, name):
+        pass
+
+    def _after_command(self, actor, args, result):
+        pass
 
     def teammate(self):
         with self.lock:

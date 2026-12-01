@@ -162,11 +162,11 @@ Transfer task (later, outside the core): a real GitHub repo where an Actions bot
 - [x] Ship the Workshop landing page in place of the charcoal/amber one.
 
 ### M1. Hosted multi-user backend
-- [ ] One lab per session (session ID → `Lab`), idle expiry, concurrent cap.
-- [ ] `HttpOnly; Secure; SameSite=Strict` session cookie replaces the GET-issued token.
-- [ ] Configurable allowed host/origin.
-- [ ] Limits: commits per session, requests per IP, disk.
-- [ ] Dockerfile (non-root, `tmpfs` labs, no outbound network) + Caddy config.
+- [x] One lab per session (session ID → `Lab`), idle expiry, concurrent cap.
+- [x] `HttpOnly; Secure; SameSite=Strict` session cookie replaces the GET-issued token.
+- [x] Configurable allowed host/origin.
+- [x] Limits: commits per session, requests per IP, disk.
+- [x] Dockerfile (non-root, `tmpfs` labs, no outbound network) + Caddy config.
 
 ### M2. Incident engine
 - [ ] Scenario spec (JSON) loader and validator.

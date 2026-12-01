@@ -1,6 +1,6 @@
 import {$} from '/js/dom.mjs';
 import {requestJSON} from '/connection.mjs';
-import {actor,busy,draftStorageAvailable,drafts,needsReconnect,set,state,token} from '/js/store.mjs';
+import {actor,busy,draftStorageAvailable,drafts,needsReconnect,set,state} from '/js/store.mjs';
 import {render,restoreControls} from '/js/workspace.mjs';
 
 export function recoveryAdvice(){return draftStorageAvailable?'Browser drafts can return after a refresh of this running session; they do not restore repositories after a server restart.':'Draft recovery is unavailable. Copy unsaved text before refreshing or closing this tab.';}
@@ -17,14 +17,13 @@ export async function api(path,body){
  if(needsReconnect&&body!==undefined){feedback('Reconnect and inspect the actual state before making another change.');return null;}
  const focusId=document.activeElement?.id;setBusy(true);
  try{
-  const {response,result}=await requestJSON(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-Gitcraft-Token':token},body:JSON.stringify(body)});
-  if(result.token)set.token=result.token;
+  const {response,result}=await requestJSON(path,body===undefined?{}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(result.state){set.state=result.state;if(!state.views[actor])set.actor='you';}
   if(!response.ok){
    const error=(result.error||'The operation could not be confirmed.').replace('Open Command reference for supported forms.','Open Commands in the top navigation for supported forms.');
    if(path==='/api/command')set.commandError={output:error,requestStatus:response.status};
    // An operation may have partially run. Inspect; never automatically retry it.
-   if(response.status!==403){const {response:sync,result:actual}=await requestJSON('/api/state');if(sync.ok){set.state=actual.state;set.token=actual.token;if(!state.views[actor])set.actor='you';}else set.needsReconnect=true;}else set.needsReconnect=true;
+   if(response.status!==403){const {response:sync,result:actual}=await requestJSON('/api/state');if(sync.ok){set.state=actual.state;if(!state.views[actor])set.actor='you';}else set.needsReconnect=true;}else set.needsReconnect=true;
    if(state)render();
    feedback(response.status===403?'Refresh to reconnect to this local playground.':error+' You can inspect the files or use Undo.');
    return null;
