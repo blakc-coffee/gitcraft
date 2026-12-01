@@ -20,7 +20,7 @@ from .engine import LabError, create_lab
 from .incidents import catalogue, create_incident_lab, load_specs
 
 STATIC = Path(__file__).parent / "web"
-APP_MODULES = ("dom", "store", "api", "panels", "editor", "terminal", "workspace", "reference")
+APP_MODULES = ("dom", "store", "api", "panels", "editor", "terminal", "workspace", "reference", "job", "board", "report")
 COOKIE = "gitcraft_session"
 MISSIONS = ("staging", "collaboration", "playground")
 
@@ -289,6 +289,7 @@ def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=
                      "/tokens.css": ("tokens.css", "text/css"),
                      "/style.css": ("style.css", "text/css"),
                      "/landing.css": ("landing.css", "text/css"),
+                     "/workshop.css": ("workshop.css", "text/css"),
                      "/lessons.mjs": ("lessons.mjs", "text/javascript"),
                      "/playground.mjs": ("playground.mjs", "text/javascript"),
                      "/connection.mjs": ("connection.mjs", "text/javascript")}

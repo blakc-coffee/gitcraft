@@ -2,6 +2,8 @@ import {$} from '/js/dom.mjs';
 import {api,feedback,showCommandFeedback} from '/js/api.mjs';
 import {closeActionPanel,closeComparison,closeFiles,closeHelp,toggleHistory} from '/js/panels.mjs';
 import {renderReference} from '/js/reference.mjs';
+import {renderBoard} from '/js/board.mjs';
+import {renderReport} from '/js/report.mjs';
 import {drafts,initializing,set,state,view} from '/js/store.mjs';
 import {render,restoreControls} from '/js/workspace.mjs';
 import '/js/editor.mjs';
@@ -16,7 +18,7 @@ $('reconnect').addEventListener('click',async()=>{
  showCommandFeedback({summary:previous&&previous!==state.lessonId?'Connected to a new practice session.':'Reconnected to the actual Git state.',hint:previous&&previous!==state.lessonId?'The old session ended. Its commits and staging were not restored; old drafts remain separate. No action was retried.':'No action was retried. Inspect git status and the relevant diff before deciding what to do next.'});
  if(!$('commands-page').hidden)$('commands-heading').focus();else(view().bare?$('output'):$('command')).focus();
 });
-export function currentPage(){return location.hash.startsWith('#/commands')?'commands':location.hash.startsWith('#/workspace')?'workspace':'home';}
+export function currentPage(){const hash=location.hash;return hash.startsWith('#/commands')?'commands':hash.startsWith('#/workspace')?'workspace':hash.startsWith('#/jobs')?'jobs':hash.startsWith('#/report')?'report':'home';}
 export async function enterPlayground(){
  if(state.mission==='playground'||currentPage()==='home')return true;
  return !!await api('/api/switch',{mission:'playground'});
@@ -35,27 +37,29 @@ export async function ensureWorkspace(){
  return initializing;
 }
 export function showPage(focus=false){
- const page=currentPage(),reference=page==='commands',home=page==='home';
- if(reference||home){closeActionPanel();closeComparison();closeHelp();closeFiles();toggleHistory(false);}
+ const page=currentPage(),reference=page==='commands',home=page==='home',board=page==='jobs',report=page==='report',away=reference||home||board||report;
+ if(away){closeActionPanel();closeComparison();closeHelp();closeFiles();toggleHistory(false);}
  $('landing').hidden=!home;document.body.classList.toggle('is-home',home);
- $('commands-page').hidden=!reference;$('workspace').hidden=reference||home;
+ $('commands-page').hidden=!reference;$('workspace').hidden=away;$('board-page').hidden=!board;$('report-page').hidden=!report;
  $('project-name').hidden=home;$('nav-how').hidden=!home;
  $('nav-workspace').textContent=home?'Open playground':'Workspace';
- for(const element of document.querySelectorAll('.workspace-bar,.project-actions,.status-bar'))element.hidden=reference||home;
- $('nav-workspace').removeAttribute('aria-current');$('guide-toggle').removeAttribute('aria-current');
+ for(const element of document.querySelectorAll('.workspace-bar,.project-actions'))element.hidden=away;
+ document.querySelector('.status-bar').hidden=reference||home;
+ for(const id of ['nav-workspace','guide-toggle','nav-jobs','nav-report'])$(id).removeAttribute('aria-current');
+ if(board||report){$(board?'nav-jobs':'nav-report').setAttribute('aria-current','page');Promise.resolve(ensureWorkspace()).then(()=>report&&state?api('/api/state'):null).then(()=>{if(currentPage()==='jobs')renderBoard();if(currentPage()==='report')renderReport();if(focus)$(board?'board-heading':'report-heading').focus();});}
  if(reference){$('guide-toggle').setAttribute('aria-current','page');renderReference();if(focus)$('command-detail').querySelector('h2').focus();}
- else if(!home){$('nav-workspace').setAttribute('aria-current','page');if(focus&&state)(view().bare?$('output'):$('command')).focus();}
+ else if(!home&&!board&&!report){$('nav-workspace').setAttribute('aria-current','page');if(focus&&state)(view().bare?$('output'):$('command')).focus();}
  else if(focus){
   const target=location.hash&&!location.hash.startsWith('#/')?document.getElementById(location.hash.slice(1)):null;
   if(target&&target.closest('#landing')){if(target.tagName==='DETAILS')target.open=true;target.setAttribute('tabindex','-1');target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
   else{window.scrollTo(0,0);$('home-heading').focus({preventScroll:true});}
  }
- document.title=home?'GitCraft | Make Git make sense':reference?'GitCraft | Commands':'GitCraft | Split Workbench';
- const skip=document.querySelector('.skip');skip.textContent=home?'Skip to introduction':reference?'Skip to command explanation':'Skip to the terminal';skip.href=home?'#home-heading':reference?'#command-detail':'#command';
- if(!home)ensureWorkspace();
+ document.title=home?'GitCraft | Make Git make sense':reference?'GitCraft | Commands':board?'GitCraft | Job board':report?'GitCraft | Job report':'GitCraft | Bench';
+ const skip=document.querySelector('.skip');skip.textContent=home?'Skip to introduction':reference?'Skip to command explanation':board?'Skip to jobs':report?'Skip to the report':'Skip to the terminal';skip.href=home?'#home-heading':reference?'#command-detail':board?'#board-heading':report?'#report-heading':'#command';
+ if(!home&&!board&&!report)ensureWorkspace();
 }
 
-document.querySelector('.skip').addEventListener('click',event=>{event.preventDefault();(currentPage()==='home'?$('home-heading'):currentPage()==='commands'?$('command-detail').querySelector('h2'):state&&view().bare?$('output'):$('command')).focus();});
+document.querySelector('.skip').addEventListener('click',event=>{event.preventDefault();(currentPage()==='home'?$('home-heading'):currentPage()==='commands'?$('command-detail').querySelector('h2'):currentPage()==='jobs'?$('board-heading'):currentPage()==='report'?$('report-heading'):state&&view().bare?$('output'):$('command')).focus();});
 $('command-search').addEventListener('input',()=>renderReference({detail:false}));
 window.addEventListener('hashchange',()=>showPage(true));
 restoreControls();showPage();

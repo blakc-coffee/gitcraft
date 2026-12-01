@@ -8,11 +8,12 @@
   <link rel="stylesheet" href="/tokens.css">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/landing.css">
+  <link rel="stylesheet" href="/workshop.css">
   <script type="module" src="/app.js"></script>
  </head>
  <body class="is-home"><a class="skip" href="#home-heading">Skip to introduction</a>
   <header class="app-header"><a class="brand" href="#/home" aria-label="GitCraft home">GitCraft</a>
-   <nav class="top-nav" aria-label="Main navigation"><a id="nav-how" href="#how-it-works">How it works</a><a id="nav-workspace" href="#/workspace">Open playground</a><a id="guide-toggle" href="#/commands">Commands</a>
+   <nav class="top-nav" aria-label="Main navigation"><a id="nav-how" href="#how-it-works">How it works</a><a id="nav-jobs" href="#/jobs">Job board</a><a id="nav-workspace" href="#/workspace">Open playground</a><a id="nav-report" href="#/report" hidden>Job report</a><a id="guide-toggle" href="#/commands">Commands</a>
    </nav><span id="project-name" class="project-name" hidden>little-leaf-books · practice project</span>
   </header>
   <main id="landing" class="landing" aria-labelledby="home-heading">
@@ -132,6 +133,7 @@ python -S -m gitcraft.server</code></pre>
   <main id="workspace" aria-busy="true" hidden>
    <nav class="tool-rail" aria-label="Workspace tools"><span class="rail-label">WORKSPACE</span><button id="files-toggle" aria-expanded="false">Files</button><button id="history-toggle" aria-expanded="false">History</button><button id="compare-toggle" aria-expanded="false" aria-controls="compare-panel">Compare</button><button id="help-toggle" aria-expanded="false">Help</button><button id="share-toggle" aria-expanded="false" aria-controls="action-panel">Share work</button><span class="rail-foot">Local practice<br>Nothing runs for you.</span>
    </nav>
+   <aside id="job-panel" class="job-panel" aria-label="Current job" hidden></aside>
    <aside class="files-panel" aria-label="Project files">
     <div class="section-label">
      <h2 id="files-heading" tabindex="-1">Files</h2><button id="files-help" class="text-button" aria-label="Explain working files">Explain</button><button id="close-files" class="text-button">Close</button>
@@ -243,6 +245,26 @@ This runs real Git in your local practice repository. Nothing runs until you sub
   <div class="project-actions"><label><span class="sr-only">Current branch</span><select id="branch"></select></label><button id="new-branch" class="text-button" aria-expanded="false" aria-controls="action-panel">New branch…</button><span>Work locally. Share when you choose.</span>
   </div>
   <div id="action-panel" class="action-panel workspace-action" role="dialog" aria-labelledby="action-heading" hidden></div>
+  <main id="board-page" class="board-page" aria-labelledby="board-heading" hidden>
+   <section class="board-jobs" aria-labelledby="board-heading">
+    <div class="board-head">
+     <div><span class="label">Little Leaf Books</span><h1 id="board-heading" tabindex="-1">Job board</h1><p>Take any job off the board. The crew keeps working while you do.</p></div>
+     <div id="board-filters" class="board-filters" role="group" aria-label="Filter jobs"><button data-filter="all" aria-pressed="true">All</button><button data-filter="first" aria-pressed="false">Good first</button><button data-filter="conflict" aria-pressed="false">Conflicts</button><button data-filter="undo" aria-pressed="false">Undo</button><button data-filter="sharing" aria-pressed="false">Sharing</button></div>
+    </div>
+    <p id="board-count" class="sr-only" role="status"></p>
+    <ul id="job-list" class="job-list"></ul>
+   </section>
+   <aside class="board-side" aria-label="The crew">
+    <section class="crew-card"><h2>The crew</h2>
+     <p><span class="who w-sam" aria-hidden="true">S</span><span><b>Sam</b> · design. Edits the page and styles.</span></p>
+     <p><span class="who w-priya" aria-hidden="true">P</span><span><b>Priya</b> · development. Refactors and reviews.</span></p>
+     <p><span class="who w-ci" aria-hidden="true">CI</span><span><b>CI bot</b> · checks the page on Shared after every push.</span></p>
+    </section>
+    <p class="board-note">Teammates act when you do something (commit, push, merge), never on a timer. Each job is checked on Shared, not on the commands you typed, so any valid fix counts.</p>
+   </aside></main>
+  <main id="report-page" class="report-page" aria-labelledby="report-heading" hidden>
+   <h1 id="report-heading" class="sr-only" tabindex="-1">Job report</h1>
+   <div id="report-content" class="report-content"></div></main>
   <main id="commands-page" class="commands-page" aria-labelledby="commands-heading" hidden>
    <div class="reference-heading">
     <div>

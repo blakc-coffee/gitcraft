@@ -177,10 +177,10 @@ Transfer task (later, outside the core): a real GitHub repo where an Actions bot
 - [x] Incidents 1, 2, 5 as the first three specs; each tested against two valid solution paths.
 
 ### M3. Screens
-- [ ] Team inbox.
-- [ ] Workspace with ticket/chat panel and live state map.
-- [ ] Post-incident review.
-- [ ] Hint ladder (3 levels) per incident.
+- [x] Team inbox.
+- [x] Workspace with ticket/chat panel and live state map.
+- [x] Post-incident review.
+- [x] Hint ladder (3 levels) per incident.
 
 ### M4. Learner test
 - [ ] Observe 5 learners on incidents 1, 2, 5; record where they get stuck. No new incidents until this is done.

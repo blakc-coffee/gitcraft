@@ -4,6 +4,8 @@ export let drafts={},draftStorageAvailable=true,needsReconnect=false;
 export let actionTrigger=null;
 export const transcripts={you:'',sam:'',origin:''},commandHistory={you:[],sam:[],origin:[]};
 export let historyCursor=0;
+// Hint ladder position per job id (0-3). Mutated in place, like transcripts.
+export const hintLevels={};
 export let commandError=null;
 export let compareBranch='main';
 export let previewKey='';

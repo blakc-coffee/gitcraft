@@ -46,6 +46,10 @@ GitCraft creates **Little Leaf Books**, a fictional bookshop project, for you. Y
 
 **Practice is temporary.** Stopping the server removes its practice repositories. Browser editor drafts may remain locally, but they are not a backup of your commits or practice session. Your personal projects and this source checkout are separate from the disposable practice repositories.
 
+## Take a job from the job board
+
+Open **Job board** in the top navigation. Each job is an ordinary ticket from the Little Leaf Books crew (Sam, Priya and a CI bot). While you work, a teammate acts at the worst moment: they push first, edit the same line, or add something your change breaks. They act when you do something (commit, push, merge), never on a timer. The bench shows the ticket, crew chat, a state map and up to three hints. A job is delivered when Shared main has everyone's work, has no conflict markers and passes the CI page check, however you got there. Then **Job report** shows the timeline and what would have prevented the problem. Jobs today: Saturday hours (push rejected), the shop tagline (same-line conflict), and the intro class rename (clean merge, broken page).
+
 ## Find your way around
 
 ![Workspace with bookshop notes and native Git output.](gitcraft/web/assets/workspace.jpg)
@@ -206,7 +210,7 @@ The server uses Python's standard library; the frontend is plain HTML, CSS, and 
 | `gitcraft/incidents.py`, `gitcraft/scenarios/*.json` | Incident drills: JSON ticket specs, bot teammates (Sam, Priya) acting with real Git in their own clones on learner events, the CI bot's read-only page check, outcome checks and the review timeline. |
 | `gitcraft/server.py` | HTTP API, per-session labs, hosting limits and static app serving. |
 | `Dockerfile`, `Caddyfile` | Container image and example TLS proxy for hosting. |
-| `gitcraft/web/` | Landing page, workspace and command reference. `app.js` routes between pages; `js/*.mjs` holds one module per feature (store, API, panels, editor, terminal, workspace, reference); `tokens.css` holds the design tokens. |
+| `gitcraft/web/` | Landing page, job board, bench (workspace), job report and command reference. `app.js` routes between pages; `js/*.mjs` holds one module per feature (store, API, panels, editor, terminal, workspace, reference, board, job, report); `tokens.css` holds the design tokens and `workshop.css` the job screens. |
 | `tests/` | Backend/native Git regression checks and JavaScript logic checks. |
 
 Run Python checks with Git available on PATH:
