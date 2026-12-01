@@ -17,6 +17,7 @@ import threading
 import time
 from urllib.parse import urlsplit
 from .engine import LabError, create_lab
+from .incidents import catalogue, create_incident_lab, load_specs
 
 STATIC = Path(__file__).parent / "web"
 APP_MODULES = ("dom", "store", "api", "panels", "editor", "terminal", "workspace", "reference")
@@ -134,6 +135,24 @@ class Sessions:
         if old is not None and old.root.parent == session.directory:
             remove_tree(old.root)
 
+    def open_incident(self, session, spec, fresh=False):
+        key = "incident:" + spec["id"]
+        if fresh or key not in session.labs:
+            lab = create_incident_lab(session.directory, spec)
+            lab.max_commits = self.limits.commits_per_session
+            old = session.labs.get(key)
+            session.labs[key] = lab
+            if old is not None:
+                remove_tree(old.root)
+        session.lab = session.labs[key]
+
+    def board(self, session, specs):
+        cards = catalogue(specs)
+        for card in cards:
+            lab = session.labs.get("incident:" + card["id"])
+            card["status"] = "new" if lab is None else "resolved" if lab.resolved_at is not None else "open"
+        return cards
+
     def switch(self, session, mission):
         if mission not in session.labs:
             session.labs[mission] = self._new_lab(session, mission)
@@ -170,6 +189,7 @@ def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=
         secure_cookie = any(origin.startswith("https://") for origin in origins)
     mission = default_mission or (initial_lab.mission if initial_lab is not None else "staging")
     sessions = Sessions(root, limits, mission, initial_lab)
+    specs = load_specs()
     limiter = RateLimiter(limits.requests_per_minute)
 
     class Handler(BaseHTTPRequestHandler):
@@ -247,6 +267,12 @@ def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=
                         return self.send(503, {"error": "GitCraft is full right now. Try again in a few minutes."})
                 with session.lock:
                     return self.send(200, {"state": session.lab.state()}, cookie=cookie)
+            if self.path == "/api/incidents":
+                session = self.session()
+                if session is None:
+                    return self.send(403, {"error": "Refresh the page before trying again."})
+                with session.lock:
+                    return self.send(200, {"incidents": sessions.board(session, specs)})
             if path.startswith("/preview/"):
                 parts = path.strip("/").split("/")
                 session = self.session()
@@ -307,6 +333,12 @@ def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=
                         if body.get("mission") not in MISSIONS:
                             raise LabError("Choose one of the two lessons.")
                         sessions.switch(session, body["mission"])
+                        result = {"state": session.lab.state()}
+                    elif self.path == "/api/incident":
+                        spec = specs.get(body.get("id"))
+                        if spec is None:
+                            raise LabError("Choose a ticket from the job board.")
+                        sessions.open_incident(session, spec, body.get("fresh") is True)
                         result = {"state": session.lab.state()}
                     elif self.path == "/api/command":
                         result = lab.command(body.get("actor"), body.get("command"))

@@ -1,6 +1,6 @@
 # Incident drills: learning Git through realistic team problems
 
-Status: design only (30 November 2026). Nothing here is implemented. Assumes a hosted backend that runs real Git (see "Hosting prerequisites").
+Status: design 30 November 2026; build progress is tracked by the checkboxes under "Build tasks" and in `docs/BUILD-LOG.md`. Assumes a hosted backend that runs real Git (see "Hosting prerequisites").
 
 ## Goal
 Students meet the Git problems that happen on real teams: rejected pushes, conflicts, clean merges that break, lost work, force-push damage. They resolve these with real Git, then see what happened and why. No scores, no penalties, unlimited help.
@@ -169,12 +169,12 @@ Transfer task (later, outside the core): a real GitHub repo where an Actions bot
 - [x] Dockerfile (non-root, `tmpfs` labs, no outbound network) + Caddy config.
 
 ### M2. Incident engine
-- [ ] Scenario spec (JSON) loader and validator.
-- [ ] Team of bot actors with their own clones (Sam, Priya) and the CI bot.
-- [ ] Event emitter in `Lab.command()` and `Lab.edit()`; trigger matcher.
-- [ ] Outcome checker (content contains, no conflict markers, commit reachable from Shared `main`, project check passes).
-- [ ] Event log for the review timeline.
-- [ ] Incidents 1, 2, 5 as the first three specs; each tested against two valid solution paths.
+- [x] Scenario spec (JSON) loader and validator.
+- [x] Team of bot actors with their own clones (Sam, Priya) and the CI bot.
+- [x] Event emitter in `Lab.command()` and `Lab.edit()`; trigger matcher.
+- [x] Outcome checker (content contains, no conflict markers, commit reachable from Shared `main`, project check passes).
+- [x] Event log for the review timeline.
+- [x] Incidents 1, 2, 5 as the first three specs; each tested against two valid solution paths.
 
 ### M3. Screens
 - [ ] Team inbox.

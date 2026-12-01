@@ -1,0 +1,39 @@
+{
+  "id": "class-rename",
+  "number": 5,
+  "title": "Rename the intro class",
+  "areas": ["conflict", "sharing"],
+  "ticket": "Our style guide now calls the opening paragraph style \"lead\". Rename the intro class to lead in index.html and styles.css, and publish it. The page must still look right.",
+  "chat": [
+    {"from": "priya", "text": "Small rename for the style guide: .intro becomes .lead."},
+    {"from": "sam", "text": "I'm adding a 'new arrivals' note to the shelf section later."}
+  ],
+  "triggers": [
+    {
+      "on": "commit",
+      "actions": [
+        {"actor": "sam", "file": "index.html", "replace": ["      </ul>\n    </section>", "      </ul>\n      <p class=\"intro\">New arrivals every Thursday.</p>\n    </section>"]},
+        {"actor": "sam", "commit": "Mention Thursday new arrivals"},
+        {"actor": "sam", "push": true}
+      ],
+      "chat": [{"from": "sam", "text": "Added the new arrivals note under the shelf list, same style as the intro."}]
+    }
+  ],
+  "checks": [
+    {"type": "contains", "file": "styles.css", "text": ".lead", "label": "Shared main has the .lead style"},
+    {"type": "not_contains", "file": "index.html", "text": "class=\"intro\"", "label": "No element still uses the old intro class"},
+    {"type": "contains", "file": "index.html", "text": "New arrivals every Thursday", "label": "Shared main keeps Sam's new arrivals note"},
+    {"type": "bot_commits_reachable", "label": "Every teammate commit is still on Shared main"},
+    {"type": "no_conflict_markers", "label": "No conflict markers in any file"},
+    {"type": "page_check", "label": "CI page check passes"}
+  ],
+  "hints": [
+    "Git said the merge was clean. Does a clean merge mean the page is correct? Read the CI bot's message.",
+    "Sam's new paragraph uses the class you just renamed. Search index.html for intro after merging Shared.",
+    "Change Sam's line to <p class=\"lead\">New arrivals every Thursday.</p>, then git add index.html, git commit -m \"Use lead for new arrivals\", git push."
+  ],
+  "review": {
+    "what": "Your rename and Sam's new paragraph touched different lines, so Git merged them without a conflict. But Sam's paragraph still used the old class name, so the combined page was broken. Only the page check noticed.",
+    "prevent": "After every merge, check the combined result (preview it, run the checks) before pushing. A clean merge only means the lines did not overlap."
+  }
+}

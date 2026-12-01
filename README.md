@@ -203,6 +203,7 @@ The server uses Python's standard library; the frontend is plain HTML, CSS, and 
 | Location | Purpose |
 | --- | --- |
 | `gitcraft/engine.py` | Disposable repositories, bounded native Git commands, state inspection, and recovery. |
+| `gitcraft/incidents.py`, `gitcraft/scenarios/*.json` | Incident drills: JSON ticket specs, bot teammates (Sam, Priya) acting with real Git in their own clones on learner events, the CI bot's read-only page check, outcome checks and the review timeline. |
 | `gitcraft/server.py` | HTTP API, per-session labs, hosting limits and static app serving. |
 | `Dockerfile`, `Caddyfile` | Container image and example TLS proxy for hosting. |
 | `gitcraft/web/` | Landing page, workspace and command reference. `app.js` routes between pages; `js/*.mjs` holds one module per feature (store, API, panels, editor, terminal, workspace, reference); `tokens.css` holds the design tokens. |

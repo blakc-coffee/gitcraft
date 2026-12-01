@@ -1,0 +1,40 @@
+{
+  "id": "tagline-conflict",
+  "number": 2,
+  "title": "Fix the shop tagline",
+  "goodFirst": true,
+  "areas": ["conflict", "sharing"],
+  "ticket": "The big heading should mention where we are. Change it to something like \"Find your next good read in Leafton.\" and publish it to Shared.",
+  "chat": [
+    {"from": "priya", "text": "Marketing wants Leafton in the tagline (the h1 in index.html)."},
+    {"from": "sam", "text": "I'm also giving the tagline its own style today."}
+  ],
+  "triggers": [
+    {
+      "on": "commit",
+      "actions": [
+        {"actor": "sam", "file": "index.html", "replace": ["<h1>Find your next good read.</h1>", "<h1 class=\"tagline\">Find your next good read.</h1>"]},
+        {"actor": "sam", "file": "styles.css", "replace": ["h1 { font-size: 42px;", ".tagline { letter-spacing: -0.5px; }\nh1 { font-size: 42px;"]},
+        {"actor": "sam", "commit": "Give the tagline its own class"},
+        {"actor": "sam", "push": true}
+      ],
+      "chat": [{"from": "sam", "text": "Tagline now has class=\"tagline\" with tighter letter spacing. Pushed."}]
+    }
+  ],
+  "checks": [
+    {"type": "contains", "file": "index.html", "text": "Leafton", "label": "Shared main has your tagline text"},
+    {"type": "contains", "file": "index.html", "text": "class=\"tagline\"", "label": "Shared main keeps Sam's tagline class"},
+    {"type": "bot_commits_reachable", "label": "Every teammate commit is still on Shared main"},
+    {"type": "no_conflict_markers", "label": "No conflict markers in any file"},
+    {"type": "page_check", "label": "CI page check passes"}
+  ],
+  "hints": [
+    "Both of you changed the same line. Git cannot guess which parts to keep, so it asks you.",
+    "After merging Shared, open index.html. Between <<<<<<< and >>>>>>> you will see both versions of the line. Write one line that keeps your words and Sam's class, delete the marker lines, save, then stage and commit.",
+    "The resolved line can be: <h1 class=\"tagline\">Find your next good read in Leafton.</h1> Then: git add index.html, git commit -m \"Merge Sam's tagline class\", git push."
+  ],
+  "review": {
+    "what": "You and Sam edited the same line in index.html. Git merged everything else automatically but stopped on that line, because only a person can decide how two intentions fit together.",
+    "prevent": "Say in team chat which lines you are about to touch, and integrate Shared often so overlapping edits stay small."
+  }
+}

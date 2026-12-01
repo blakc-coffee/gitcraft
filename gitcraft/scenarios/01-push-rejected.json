@@ -1,0 +1,39 @@
+{
+  "id": "push-rejected",
+  "number": 1,
+  "title": "Add Saturday hours to the README",
+  "goodFirst": true,
+  "areas": ["sharing"],
+  "ticket": "Customers keep asking when we open at the weekend. Add our Saturday hours (10:00 to 16:00) to README.md and get it onto Shared before Friday's release.",
+  "chat": [
+    {"from": "priya", "text": "Can you take the Saturday hours ticket? It's a one-line change in README.md."},
+    {"from": "sam", "text": "FYI I'm tidying the footer today, so I'll be pushing too."}
+  ],
+  "triggers": [
+    {
+      "on": "commit",
+      "actions": [
+        {"actor": "sam", "file": "index.html", "replace": ["<footer>A fictional shop. A real project to experiment with.</footer>", "<footer>Little Leaf Books · 12 Elm Row, Leafton</footer>"]},
+        {"actor": "sam", "commit": "Put the shop address in the footer"},
+        {"actor": "sam", "push": true}
+      ],
+      "chat": [{"from": "sam", "text": "New footer with our address is on Shared."}]
+    }
+  ],
+  "checks": [
+    {"type": "contains", "file": "README.md", "text": "Saturday", "label": "Shared main has the Saturday hours"},
+    {"type": "contains", "file": "index.html", "text": "12 Elm Row", "label": "Shared main still has Sam's footer"},
+    {"type": "bot_commits_reachable", "label": "Every teammate commit is still on Shared main"},
+    {"type": "no_conflict_markers", "label": "No conflict markers in any file"},
+    {"type": "page_check", "label": "CI page check passes"}
+  ],
+  "hints": [
+    "Read the push message carefully. What does Shared have that your copy does not?",
+    "Your copy needs Sam's commit before Shared will accept yours. Get the new commits, combine them with your work, then push again.",
+    "Run git fetch origin, then git merge origin/main, then git push."
+  ],
+  "review": {
+    "what": "Sam pushed while you were working, so Shared main moved ahead of your copy. Git refused your push instead of silently discarding Sam's commit.",
+    "prevent": "Fetch before you push (or before you start), so you learn about teammates' commits while they are easy to combine."
+  }
+}

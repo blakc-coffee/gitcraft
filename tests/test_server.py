@@ -263,3 +263,31 @@ class HostedSessionTests(unittest.TestCase):
         with self.assertRaises(HTTPError) as error:
             self.open_session(url)
         self.assertEqual(error.exception.code, 503)
+
+
+class IncidentRouteTests(unittest.TestCase):
+    start = HostedSessionTests.start
+    open_session = HostedSessionTests.open_session
+    post = HostedSessionTests.post
+
+    def test_board_open_and_isolated_incident(self):
+        _, url = self.start()
+        cookie = self.open_session(url)[0].split(";")[0]
+        with urlopen(Request(url + "/api/incidents", headers={"Cookie": cookie})) as response:
+            board = json.load(response)["incidents"]
+        self.assertEqual([card["number"] for card in board][:3], [1, 2, 5])
+        self.assertTrue(all(card["status"] == "new" and "hints" not in card for card in board))
+        state = self.post(url, "/api/incident", {"id": "push-rejected"}, cookie)["state"]
+        self.assertEqual(state["incident"]["id"], "push-rejected")
+        self.assertIn("priya", state["views"])
+        with self.assertRaises(HTTPError) as error:
+            self.post(url, "/api/incident", {"id": "../etc"}, cookie)
+        self.assertEqual(error.exception.code, 400)
+        with self.assertRaises(HTTPError) as error:
+            self.post(url, "/api/command", {"actor": "sam", "command": "git status"}, cookie)
+        self.assertEqual(error.exception.code, 400)
+        with urlopen(Request(url + "/api/incidents", headers={"Cookie": cookie})) as response:
+            self.assertEqual(json.load(response)["incidents"][0]["status"], "open")
+        with self.assertRaises(HTTPError) as error:
+            urlopen(url + "/api/incidents")
+        self.assertEqual(error.exception.code, 403)
