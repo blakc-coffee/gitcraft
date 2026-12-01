@@ -41,3 +41,26 @@ Reconnect inspects actual state after an uncertain connection, never repeats a m
 The default root and #/home introduce GitCraft with an asymmetric charcoal/amber hero, self-hosted Manrope, genuine product previews, a short native-Git usage sequence, a single-learner collaboration explanation and local setup/FAQ. Workspace and Commands retain their original hash paths and typography. The brand returns Home. Preview buttons change captured images only; native CSS/Web Animations add short entry, scroll-entry and image-selection feedback, with content visible by default and static reduced motion. Existing theme alternatives remain future options.
 
 The saved Herding warm-charcoal reference informed surfaces and spacing; the established square amber app controls take precedence over its gradient/rounded components. Product screenshots are genuine disposable-session captures. Detailed source provenance, routing decision, council and verification are in docs/LANDING-DESIGN.md.
+
+## Landing page direction locked: Blueprint (30 November 2026)
+
+The user selected and locked the **Blueprint** concept for the landing page: `artifacts/landing-concepts/blueprint.html`, with reference captures `blueprint-hero.png` and `blueprint-full.png` (1440px, laptop only). Light graph-paper ground (`#f4f2ea`), navy ink (`#17306e`), blue line (`#2f6fdb`), orange-red marker (`#e2552d`) for HEAD and focus; monospace labels with system sans headings; square 1.5px-bordered buttons; a commit graph drawn as an annotated technical drawing with a title block; steps as "Sheet 01–03". This replaces the charcoal/amber Manrope landing (the Workspace and Commands app screens are not covered by this decision). Riso Zine and Night Garden were the rejected alternatives. Not yet implemented in `gitcraft/web/`.
+
+## Theme locked: Workshop (2 December 2026)
+
+Supersedes the Blueprint landing lock above. The user chose **Workshop** for the whole product (landing page and app). Reference mockups at 1440px (laptop only) in `artifacts/app-themes/`: `workshop-landing`, `workshop-board` (job board), `workshop` (bench / workspace), `workshop-review` (job report), with tokens in `workshop-tokens.css`.
+
+- **Palette:** kraft `#d9c4a3` / `#cdb48d` with a faint dot texture, paper `#fbf7ef` / `#f1e7d4`, ink `#2b2118`, muted `#6f5d48` (`#54452f` on kraft), stamp red-orange `#b3390b` (you, on hold; darkened from the mockup's `#c2410c` so it passes 4.5:1 on paper), green `#3f6212` (done), Sam `#1d4ed8`, Priya `#7e22ce`, steel `#334155` (terminal).
+- **Type:** slab serif for headings (Rockwell / Roboto Slab / Georgia), system sans for body, monospace for code and labels.
+- **Pieces:** 2px ink borders with offset shadows; job tags with a peg hole; rubber stamps for status (ON HOLD / OPEN / DONE / DELIVERED); sticky notes for teammate messages; steel terminal; small tilts only on tags and notes, never on the editor or terminal.
+- **Vocabulary:** Job board, Bench, Manual (field guide), Job reports. Teammates are "the crew".
+- **Guardrail:** the decoration stays on cards around the work. The editor and terminal stay flat, untilted and high-contrast so the app doesn't become messy as screens grow.
+
+Rejected alternatives: Blueprint, Transit, Control tower, Soft clay, Notebook, Night IDE, Team thread, Riso Zine, Night Garden.
+
+### Implemented in M0 (2 December 2026)
+
+- `gitcraft/web/tokens.css` holds the Workshop tokens. The workspace and command screens keep their layout but now read their colours from these tokens; the terminal is a dark steel scope inside the light workspace. All text/background pairs used were checked at 4.5:1 or better.
+- The landing page (`#/home`) is rebuilt in Workshop style in `index.html` + `landing.css`. It describes only what ships today (bookshop project, real Git, your copy and Sam's copy, Shared, help, undo); job tickets and teammates who act on their own are milestone M2 and are not claimed. It has no JavaScript of its own; the old preview switcher, scroll animations, screenshots routes and Manrope font were removed.
+- Slab headings use Rockwell where installed and fall back to Georgia; no font file is shipped.
+- The full Workshop layout for the bench (workspace), job board and job report is milestone M3.

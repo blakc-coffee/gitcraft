@@ -1,0 +1,45 @@
+/* Workshop design tokens: the single source of colour and type for every GitCraft screen.
+   See DESIGN.md, "Theme locked: Workshop". */
+:root {
+  color-scheme: light;
+
+  /* Workshop palette */
+  --ws-kraft: #d9c4a3;
+  --ws-kraft-deep: #cdb48d;
+  --ws-paper: #fbf7ef;
+  --ws-paper-2: #f1e7d4;
+  --ws-ink: #2b2118;
+  --ws-soft: #6f5d48;          /* muted text on paper surfaces */
+  --ws-soft-on-kraft: #54452f; /* muted text on kraft backgrounds (keeps 4.5:1) */
+  --ws-stamp: #b3390b;         /* you, on hold, primary accent */
+  --ws-green: #3f6212;         /* done, delivered */
+  --ws-sam: #1d4ed8;
+  --ws-priya: #7e22ce;
+  --ws-steel: #334155;         /* terminal */
+  --ws-note: #fff7b8;          /* sticky notes */
+  --ws-rule: rgb(43 33 24 / 0.28);
+  --ws-lift: 4px 5px 0 rgb(43 33 24 / 0.25);
+
+  --ws-serif: Rockwell, "Roboto Slab", Georgia, serif;
+  --ws-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --ws-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  /* Names used by the workspace and command screens (style.css) */
+  --bg: var(--ws-paper-2);
+  --surface: var(--ws-paper);
+  --canvas: #fffdf8;
+  --ink: var(--ws-ink);
+  --muted: var(--ws-soft);
+  --line: var(--ws-rule);
+  --accent: var(--ws-stamp);
+  --accent-hover: #9a3108;
+  --on-accent: var(--ws-paper);
+  --soft: #eadcc1;
+  --focus: var(--ws-stamp);
+  --sam: var(--ws-sam);
+  --remote: var(--ws-steel);
+  --error: #a3200f;
+  --scroll-thumb: #a8916f;
+  --scroll-thumb-hover: #8a7556;
+  --scroll-track: var(--ws-paper-2);
+}

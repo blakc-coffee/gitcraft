@@ -4,7 +4,7 @@
 
 Edit a small bookshop website, run real Git commands, and explore separate copies of the same project. GitCraft is an interactive playground: you choose what to change, when to commit, and what to share. There are no required lessons, scores, or penalties for asking for help.
 
-![GitCraft landing page introducing the playground, a real workspace preview, and a short guide to getting started.](docs/screenshots/landing.png)
+![GitCraft landing page in the Workshop theme: the headline “Learn Git by doing the work.” beside an example task card, a Git terminal and a tip.](docs/screenshots/landing.png)
 
 *Home explains the playground. Open playground takes you into the real Git workspace.*
 
@@ -34,7 +34,7 @@ python -S -m gitcraft.server
 
 Open **[http://127.0.0.1:8765/](http://127.0.0.1:8765/)** in your browser, then choose **Open playground**. If that port is occupied, use `python -S -m gitcraft.server --port 8766` and open the address printed by the server. On Windows, `py -3` can replace `python` if that is how Python is installed.
 
-The landing page includes a short walkthrough, real product previews, collaboration basics, and local setup guidance. Its preview controls show captured examples; they never run Git commands.
+The landing page includes a short walkthrough, collaboration basics, and local setup guidance. Its example terminal is a static illustration; it never runs Git commands.
 
 - **Home:** `/#/home` (also the default at `/`).
 - **Workspace:** `/#/workspace`.
@@ -175,13 +175,13 @@ Beginner learning outcomes have not yet been validated in a learner study. Futur
 
 ## Development and checks
 
-The server uses Python's standard library; the frontend is plain HTML, CSS, and JavaScript modules. The landing page uses self-hosted Manrope ([OFL license](gitcraft/web/assets/manrope-OFL.txt)), native CSS/Web Animations, and reduced-motion support. No frontend framework or animation dependency is required.
+The server uses Python's standard library; the frontend is plain HTML, CSS, and JavaScript modules with no build step. Every screen takes its colours and type from the Workshop design tokens in `gitcraft/web/tokens.css` (see DESIGN.md). No frontend framework or animation dependency is required.
 
 | Location | Purpose |
 | --- | --- |
 | `gitcraft/engine.py` | Disposable repositories, bounded native Git commands, state inspection, and recovery. |
 | `gitcraft/server.py` | Local HTTP API and static app serving. |
-| `gitcraft/web/` | Landing page, workspace, command reference, styles, and interaction logic. |
+| `gitcraft/web/` | Landing page, workspace and command reference. `app.js` routes between pages; `js/*.mjs` holds one module per feature (store, API, panels, editor, terminal, workspace, reference); `tokens.css` holds the design tokens. |
 | `tests/` | Backend/native Git regression checks and JavaScript logic checks. |
 
 Run Python checks with Git available on PATH:

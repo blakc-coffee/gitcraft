@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 from .engine import LabError, create_lab
 
 STATIC = Path(__file__).parent / "web"
+APP_MODULES = ("dom", "store", "api", "panels", "editor", "terminal", "workspace", "reference")
 
 
 def make_server(root, port=8765, initial_lab=None):
@@ -63,18 +64,13 @@ def make_server(root, port=8765, initial_lab=None):
                 except LabError:
                     return self.send(404, {"error": "Preview file not available."})
             files = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
+                     "/tokens.css": ("tokens.css", "text/css"),
                      "/style.css": ("style.css", "text/css"),
+                     "/landing.css": ("landing.css", "text/css"),
                      "/lessons.mjs": ("lessons.mjs", "text/javascript"),
-                     "/playground.mjs": ("playground.mjs", "text/javascript")}
-            files["/connection.mjs"] = ("connection.mjs", "text/javascript")
-            files.update({
-                "/landing.css": ("landing.css", "text/css"),
-                "/landing.mjs": ("landing.mjs", "text/javascript"),
-                "/assets/manrope.ttf": ("assets/manrope.ttf", "font/ttf"),
-                "/assets/workspace.jpg": ("assets/workspace.jpg", "image/jpeg"),
-                "/assets/collaboration.jpg": ("assets/collaboration.jpg", "image/jpeg"),
-                "/assets/commands.jpg": ("assets/commands.jpg", "image/jpeg"),
-            })
+                     "/playground.mjs": ("playground.mjs", "text/javascript"),
+                     "/connection.mjs": ("connection.mjs", "text/javascript")}
+            files.update({f"/js/{name}.mjs": (f"js/{name}.mjs", "text/javascript") for name in APP_MODULES})
             if self.path not in files:
                 return self.send(404, {"error": "Page not found."})
             name, mime = files[self.path]

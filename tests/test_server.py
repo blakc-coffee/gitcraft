@@ -34,24 +34,19 @@ class ServerTests(unittest.TestCase):
         return urlopen(request)
 
     def test_browser_assets_and_security_headers(self):
-        for path in ("/", "/app.js", "/style.css", "/lessons.mjs", "/playground.mjs", "/connection.mjs", "/landing.css", "/landing.mjs"):
+        for path in ("/", "/app.js", "/tokens.css", "/style.css", "/landing.css", "/lessons.mjs", "/playground.mjs", "/connection.mjs"):
             with urlopen(self.url + path) as response:
                 self.assertEqual(response.status, 200)
                 self.assertIn("frame-ancestors 'none'", response.headers["Content-Security-Policy"])
 
-    def test_landing_assets_are_bounded_and_binary(self):
+    def test_app_modules_are_served_and_unknown_paths_are_not(self):
         with urlopen(self.url + "/api/state") as response:
             before = json.load(response)["state"]
-        for path, mime, signature in (
-            ("/assets/workspace.jpg", "image/jpeg", b"\xff\xd8"),
-            ("/assets/collaboration.jpg", "image/jpeg", b"\xff\xd8"),
-            ("/assets/commands.jpg", "image/jpeg", b"\xff\xd8"),
-            ("/assets/manrope.ttf", "font/ttf", b"\x00\x01\x00\x00"),
-        ):
-            with self.subTest(path=path), urlopen(self.url + path) as response:
-                self.assertEqual(response.headers["Content-Type"], mime)
-                self.assertTrue(response.read().startswith(signature))
-        for path in ("/assets/../server.py", "/assets/unknown.jpg"):
+        for name in ("dom", "store", "api", "panels", "editor", "terminal", "workspace", "reference"):
+            with self.subTest(module=name), urlopen(f"{self.url}/js/{name}.mjs") as response:
+                self.assertEqual(response.headers["Content-Type"], "text/javascript; charset=utf-8")
+                self.assertIn(b"export ", response.read())
+        for path in ("/js/../server.py", "/js/unknown.mjs", "/landing.mjs", "/assets/manrope.ttf"):
             with self.subTest(path=path), self.assertRaises(HTTPError) as error:
                 urlopen(self.url + path)
             self.assertEqual(error.exception.code, 404)
