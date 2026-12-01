@@ -1,0 +1,94 @@
+{
+  "id": "deleted-section",
+  "number": 4,
+  "title": "Update the On our shelf list",
+  "areas": [
+    "conflict"
+  ],
+  "ticket": "Add \"The Quiet Orchard\" to the On our shelf list in index.html. The owner wants the list on the home page this month.",
+  "chat": [
+    {
+      "from": "sam",
+      "text": "New stock: The Quiet Orchard. Please add it to the shelf list."
+    },
+    {
+      "from": "priya",
+      "text": "I'm doing a small refactor of the home page this afternoon."
+    }
+  ],
+  "triggers": [
+    {
+      "on": "commit",
+      "actions": [
+        {
+          "actor": "priya",
+          "file": "index.html",
+          "delete_text": "    <section>\n      <h2>On our shelf</h2>\n      <ul>\n        <li>Slow Sunday Stories</li>\n        <li>A Pocket Guide to Trees</li>\n        <li>The Last Light</li>\n      </ul>\n    </section>\n"
+        },
+        {
+          "actor": "priya",
+          "file": "README.md",
+          "replace": [
+            "## Explore",
+            "Shelf list moves to the events page next sprint.\n## Explore"
+          ]
+        },
+        {
+          "actor": "priya",
+          "commit": "Remove the shelf section from the home page"
+        },
+        {
+          "actor": "priya",
+          "push": true
+        }
+      ],
+      "chat": [
+        {
+          "from": "priya",
+          "text": "Removed the shelf section, it's moving to the events page. Shout if you still need it."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "type": "contains",
+      "file": "index.html",
+      "text": "The Quiet Orchard",
+      "label": "Shared main lists The Quiet Orchard"
+    },
+    {
+      "type": "contains",
+      "file": "index.html",
+      "text": "On our shelf",
+      "label": "The shelf section is on the home page, as the owner asked"
+    },
+    {
+      "type": "contains",
+      "file": "README.md",
+      "text": "Shelf list moves",
+      "label": "Priya's README note is kept"
+    },
+    {
+      "type": "bot_commits_reachable",
+      "label": "Every teammate commit is still on Shared main"
+    },
+    {
+      "type": "no_conflict_markers",
+      "label": "No conflict markers in any file"
+    },
+    {
+      "type": "page_check",
+      "label": "CI page check passes"
+    }
+  ],
+  "hints": [
+    "Priya deleted the block you edited. Git shows your version on one side of the markers and nothing on the other.",
+    "The ticket says the owner wants the list this month, so keep your version of the section. Priya's README note is a separate file and merged cleanly.",
+    "In index.html keep the lines between <<<<<<< and =======, delete the marker lines and the empty other side, then git add index.html, git commit -m \"Keep the shelf list\", git push."
+  ],
+  "review": {
+    "what": "Priya removed a section you were editing. A delete against an edit is a conflict: Git cannot know whether the section should live.",
+    "prevent": "Before deleting or moving shared content, say so in team chat; before editing, check whether anyone is refactoring that area."
+  }
+}

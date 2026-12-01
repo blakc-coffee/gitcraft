@@ -1,0 +1,121 @@
+{
+  "id": "three-way-footer",
+  "number": 6,
+  "title": "Three people, one footer",
+  "areas": [
+    "conflict",
+    "sharing"
+  ],
+  "ticket": "Add \"Open Saturdays\" to the footer and publish it.",
+  "chat": [
+    {
+      "from": "priya",
+      "text": "Footer should say we're open Saturdays."
+    },
+    {
+      "from": "sam",
+      "text": "I'm adding our address to the footer as well."
+    }
+  ],
+  "triggers": [
+    {
+      "on": "save",
+      "actions": [
+        {
+          "actor": "sam",
+          "file": "index.html",
+          "replace": [
+            "<footer>A fictional shop. A real project to experiment with.</footer>",
+            "<footer>A fictional shop. A real project to experiment with. · 12 Elm Row</footer>"
+          ]
+        },
+        {
+          "actor": "sam",
+          "commit": "Add the address to the footer"
+        },
+        {
+          "actor": "sam",
+          "push": true
+        }
+      ],
+      "chat": [
+        {
+          "from": "sam",
+          "text": "Address is in the footer on Shared."
+        }
+      ]
+    },
+    {
+      "on": "commit",
+      "actions": [
+        {
+          "actor": "priya",
+          "sync": true
+        },
+        {
+          "actor": "priya",
+          "file": "index.html",
+          "replace": [
+            "<footer>A fictional shop. A real project to experiment with. · 12 Elm Row</footer>",
+            "<footer>A fictional shop. A real project to experiment with. · 12 Elm Row · 01234 567890</footer>"
+          ]
+        },
+        {
+          "actor": "priya",
+          "commit": "Add the phone number to the footer"
+        },
+        {
+          "actor": "priya",
+          "push": true
+        }
+      ],
+      "chat": [
+        {
+          "from": "priya",
+          "text": "And the phone number, on top of Sam's address. Pushed."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "type": "contains",
+      "file": "index.html",
+      "text": "Open Saturdays",
+      "label": "Shared main says Open Saturdays"
+    },
+    {
+      "type": "contains",
+      "file": "index.html",
+      "text": "12 Elm Row",
+      "label": "Sam's address is kept"
+    },
+    {
+      "type": "contains",
+      "file": "index.html",
+      "text": "01234 567890",
+      "label": "Priya's phone number is kept"
+    },
+    {
+      "type": "bot_commits_reachable",
+      "label": "Every teammate commit is still on Shared main"
+    },
+    {
+      "type": "no_conflict_markers",
+      "label": "No conflict markers in any file"
+    },
+    {
+      "type": "page_check",
+      "label": "CI page check passes"
+    }
+  ],
+  "hints": [
+    "Two teammates changed the footer before you. Shared already combines their work; you need to add yours on top.",
+    "Get Shared, merge it, and write one footer line that has the address, the phone number and your text.",
+    "One valid line: <footer>A fictional shop. A real project to experiment with. · 12 Elm Row · 01234 567890 · Open Saturdays</footer>"
+  ],
+  "review": {
+    "what": "Sam and Priya both changed the footer, one after the other, before you published. Your edit was based on an older footer, so it conflicted with their combined line.",
+    "prevent": "Pull before starting on a busy file, and keep shared lines like the footer short-lived: small commits, pushed soon."
+  }
+}

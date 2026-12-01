@@ -1,0 +1,92 @@
+{
+  "id": "wrong-file",
+  "number": 7,
+  "title": "Quick typo fix",
+  "areas": [
+    "undo"
+  ],
+  "ticket": "README on Shared says \"bokshop\". You already committed the fix locally, but that commit also caught the red debug outline you were using in styles.css. Publish only the typo fix.",
+  "seed": [
+    {
+      "actor": "sam",
+      "file": "README.md",
+      "replace": [
+        "A fictional bookshop website",
+        "A fictional bokshop website"
+      ]
+    },
+    {
+      "actor": "sam",
+      "commit": "Update README intro"
+    },
+    {
+      "actor": "sam",
+      "push": true
+    },
+    {
+      "actor": "you",
+      "sync": true
+    },
+    {
+      "actor": "you",
+      "file": "README.md",
+      "replace": [
+        "A fictional bokshop website",
+        "A fictional bookshop website"
+      ]
+    },
+    {
+      "actor": "you",
+      "file": "styles.css",
+      "replace": [
+        "* { box-sizing: border-box; }",
+        "* { box-sizing: border-box; outline: 1px solid red; }"
+      ]
+    },
+    {
+      "actor": "you",
+      "commit": "Fix typo"
+    }
+  ],
+  "chat": [
+    {
+      "from": "priya",
+      "text": "Typo in README on Shared: bokshop. Can you push your fix?"
+    }
+  ],
+  "triggers": [],
+  "checks": [
+    {
+      "type": "contains",
+      "file": "README.md",
+      "text": "A fictional bookshop website",
+      "label": "Shared main has the typo fix"
+    },
+    {
+      "type": "never_in_history",
+      "text": "outline: 1px solid red",
+      "label": "The debug outline never reached Shared"
+    },
+    {
+      "type": "bot_commits_reachable",
+      "label": "Every teammate commit is still on Shared main"
+    },
+    {
+      "type": "no_conflict_markers",
+      "label": "No conflict markers in any file"
+    },
+    {
+      "type": "page_check",
+      "label": "CI page check passes"
+    }
+  ],
+  "hints": [
+    "Your last commit is not pushed yet, so you can still change it. What would undo the commit but keep your edits?",
+    "Undo the last commit while keeping the changes (reset --soft or --mixed), then commit only README.md.",
+    "git reset --soft HEAD~1, git restore --staged styles.css, git restore styles.css, git commit -m \"Fix typo\", git push."
+  ],
+  "review": {
+    "what": "A commit captured more than you meant. Because it was still local, undoing it was safe and invisible to the team.",
+    "prevent": "Run git status and git diff --staged before every commit, and stage files by name instead of everything."
+  }
+}

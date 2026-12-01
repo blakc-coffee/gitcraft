@@ -186,8 +186,8 @@ Transfer task (later, outside the core): a real GitHub repo where an Actions bot
 - [ ] Observe 5 learners on incidents 1, 2, 5; record where they get stuck. No new incidents until this is done.
 
 ### M5. Wider command set and remaining incidents
-- [ ] Whitelist: pull, stash, reflog, `reset --soft/--hard <ref>`, revert, cherry-pick, rebase (`--continue`/`--abort`), `push --force-with-lease`/`--force`, `branch -m`. Fuzz-test the parser.
-- [ ] Incidents 3, 4, 6–14.
+- [x] Whitelist: pull, stash, reflog, `reset --soft/--hard <ref>`, revert, cherry-pick, rebase (`--continue`/`--abort`), `push --force-with-lease`/`--force`, `branch -m`. Fuzz-test the parser.
+- [x] Incidents 3, 4, 6–14 (each tested on two valid paths plus a wrong path where one exists).
 
 ### M6. Transfer
 - [ ] Real GitHub repo + Actions bot that opens a conflicting PR.

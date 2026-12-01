@@ -1,0 +1,191 @@
+{
+  "id": "stale-branch",
+  "number": 11,
+  "title": "Long-running events branch",
+  "areas": [
+    "history",
+    "sharing"
+  ],
+  "ticket": "Your events branch is 6 commits behind main. Bring it up to date with main and push it as events so Priya can review it.",
+  "seed": [
+    {
+      "actor": "you",
+      "switch_new": "events"
+    },
+    {
+      "actor": "you",
+      "file": "index.html",
+      "replace": [
+        "    <footer>",
+        "    <section class=\"events\">\n      <h2>Events</h2>\n      <p>Story time every Saturday at 11:00.</p>\n    </section>\n    <footer>"
+      ]
+    },
+    {
+      "actor": "you",
+      "file": "styles.css",
+      "replace": [
+        "footer { margin-top: 48px; font-family: sans-serif; font-size: 12px; }\n",
+        "footer { margin-top: 48px; font-family: sans-serif; font-size: 12px; }\n.events { margin-top: 36px; }\n"
+      ]
+    },
+    {
+      "actor": "you",
+      "commit": "Start the events page"
+    },
+    {
+      "actor": "sam",
+      "file": "README.md",
+      "replace": [
+        "# Little Leaf Books",
+        "# Little Leaf Books (Leafton)"
+      ]
+    },
+    {
+      "actor": "sam",
+      "commit": "Name the town"
+    },
+    {
+      "actor": "sam",
+      "push": true
+    },
+    {
+      "actor": "priya",
+      "sync": true
+    },
+    {
+      "actor": "priya",
+      "file": "README.md",
+      "replace": [
+        "## Files",
+        "## Project files"
+      ]
+    },
+    {
+      "actor": "priya",
+      "commit": "Rename files heading"
+    },
+    {
+      "actor": "priya",
+      "push": true
+    },
+    {
+      "actor": "sam",
+      "sync": true
+    },
+    {
+      "actor": "sam",
+      "file": "styles.css",
+      "replace": [
+        "li { padding: 5px 0; }",
+        "li { padding: 6px 0; }"
+      ]
+    },
+    {
+      "actor": "sam",
+      "commit": "Loosen list spacing"
+    },
+    {
+      "actor": "sam",
+      "push": true
+    },
+    {
+      "actor": "priya",
+      "sync": true
+    },
+    {
+      "actor": "priya",
+      "file": "index.html",
+      "replace": [
+        "<li>The Last Light</li>",
+        "<li>The Last Light (signed)</li>"
+      ]
+    },
+    {
+      "actor": "priya",
+      "commit": "Signed copy"
+    },
+    {
+      "actor": "priya",
+      "push": true
+    },
+    {
+      "actor": "sam",
+      "sync": true
+    },
+    {
+      "actor": "sam",
+      "file": "styles.css",
+      "replace": [
+        "h2 { font-size: 22px;",
+        "h2 { font-size: 24px;"
+      ]
+    },
+    {
+      "actor": "sam",
+      "commit": "Larger section headings"
+    },
+    {
+      "actor": "sam",
+      "push": true
+    },
+    {
+      "actor": "priya",
+      "sync": true
+    },
+    {
+      "actor": "priya",
+      "file": "README.md",
+      "replace": [
+        "## Explore",
+        "## Try it"
+      ]
+    },
+    {
+      "actor": "priya",
+      "commit": "Rename explore heading"
+    },
+    {
+      "actor": "priya",
+      "push": true
+    }
+  ],
+  "chat": [
+    {
+      "from": "priya",
+      "text": "Main has moved a lot. Please update events before I review."
+    }
+  ],
+  "triggers": [],
+  "checks": [
+    {
+      "type": "contains",
+      "file": "index.html",
+      "text": "Story time",
+      "label": "Shared events has your events page",
+      "branch": "events"
+    },
+    {
+      "type": "bot_commits_reachable",
+      "label": "Shared events includes all 6 new main commits",
+      "branch": "events"
+    },
+    {
+      "type": "page_check",
+      "label": "The events branch passes the page check",
+      "branch": "events"
+    },
+    {
+      "type": "no_conflict_markers",
+      "label": "No conflict markers in any file"
+    }
+  ],
+  "hints": [
+    "Your branch started from an old main. Fetch to see what changed.",
+    "Either merge origin/main into events, or replay events on top of origin/main with rebase. Both are fine here: events is not shared yet.",
+    "git fetch origin, git merge origin/main (or git rebase origin/main), git push -u origin events."
+  ],
+  "review": {
+    "what": "Main kept moving while you worked. The longer a branch waits, the more it has to catch up on.",
+    "prevent": "Integrate main into long-running branches often, and split big features into smaller branches."
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "id": "reset-hard",
+  "number": 9,
+  "title": "Clean up drafts",
+  "areas": [
+    "undo"
+  ],
+  "ticket": "You ran git reset --hard to clean up and it wiped your staff picks commit. Get it back and publish it to Shared.",
+  "seed": [
+    {
+      "actor": "you",
+      "file": "index.html",
+      "replace": [
+        "    <p class=\"intro\">A small bookshop for curious readers.</p>",
+        "    <p class=\"intro\">A small bookshop for curious readers.</p>\n    <p class=\"intro\">Staff picks: The Last Light.</p>"
+      ]
+    },
+    {
+      "actor": "you",
+      "commit": "Add staff picks"
+    },
+    {
+      "actor": "you",
+      "reset_hard": "HEAD~1"
+    }
+  ],
+  "chat": [
+    {
+      "from": "sam",
+      "text": "Weren't you adding staff picks? I can't see them anywhere."
+    }
+  ],
+  "triggers": [],
+  "checks": [
+    {
+      "type": "contains",
+      "file": "index.html",
+      "text": "Staff picks",
+      "label": "Shared main has the staff picks"
+    },
+    {
+      "type": "bot_commits_reachable",
+      "label": "Every teammate commit is still on Shared main"
+    },
+    {
+      "type": "no_conflict_markers",
+      "label": "No conflict markers in any file"
+    },
+    {
+      "type": "page_check",
+      "label": "CI page check passes"
+    }
+  ],
+  "hints": [
+    "The commit is no longer on any branch, but Git keeps a diary of where HEAD has been.",
+    "git reflog lists recent positions. The staff picks commit is one step back.",
+    "git reset --hard HEAD@{1} (or git branch rescue HEAD@{1}, then merge it), then git push."
+  ],
+  "review": {
+    "what": "reset --hard moved your branch away from a commit and discarded its files. The commit still existed and the reflog remembered it.",
+    "prevent": "Before reset --hard, check git status and git log; prefer a branch or stash when unsure. Uncommitted edits are not in the reflog."
+  }
+}

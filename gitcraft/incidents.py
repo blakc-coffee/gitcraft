@@ -17,7 +17,8 @@ BOTS = ("sam", "priya")
 TEAM = {"sam": "Sam", "priya": "Priya", "ci": "CI bot"}
 EVENTS = {"save", "commit", "push", "push_rejected", "fetch", "merge", "merge_conflict",
           "pull", "rebase", "rebase_conflict", "reset", "revert", "cherry-pick", "stash", "switch", "branch"}
-CHECKS = {"contains", "not_contains", "no_conflict_markers", "bot_commits_reachable", "page_check"}
+CHECKS = {"contains", "not_contains", "no_conflict_markers", "bot_commits_reachable", "page_check", "linear", "never_in_history"}
+ACTIONS = ("replace", "write", "commit", "push", "force_push", "delete_text", "sync", "reset_hard", "switch_new")
 MARKER = re.compile(r"^(?:<{7}|={7}|>{7})(?: |$)", re.MULTILINE)
 
 
@@ -68,14 +69,16 @@ def validate(spec):
     for check in spec["checks"]:
         _require(check.get("type") in CHECKS, f"{spec['id']}: unknown check {check.get('type')!r}")
         _require(isinstance(check.get("label"), str), f"{spec['id']}: check label")
-        if check["type"] in ("contains", "not_contains"):
-            _require(isinstance(check.get("file"), str) and isinstance(check.get("text"), str), f"{spec['id']}: check file/text")
+        if check["type"] in ("contains", "not_contains", "never_in_history"):
+            _require(isinstance(check.get("text"), str) and (check["type"] == "never_in_history" or isinstance(check.get("file"), str)),
+                     f"{spec['id']}: check file/text")
+        _require(re.fullmatch(r"[a-z][a-z0-9-]{0,31}", check.get("branch", "main")), f"{spec['id']}: check branch")
     return spec
 
 
 def _validate_action(spec_id, action):
     _require(action.get("actor") in BOTS + ("you",), f"{spec_id}: action actor")
-    kinds = [key for key in ("replace", "write", "commit", "push", "force_push", "delete_text") if key in action]
+    kinds = [key for key in ACTIONS if key in action]
     _require(len(kinds) == 1, f"{spec_id}: each action does exactly one thing")
     if "replace" in action:
         _require(isinstance(action.get("file"), str) and isinstance(action["replace"], list) and len(action["replace"]) == 2,
@@ -117,6 +120,7 @@ class IncidentLab(Lab):
         for actor in BOTS + ("you",):
             self._must(actor, "fetch", "origin")
             self._git(actor, "merge", "--ff-only", "origin/main")
+        self.base_shared = self._must("origin", "rev-parse", "main")
 
     def _reset_incident(self):
         self.fired = []
@@ -204,6 +208,15 @@ class IncidentLab(Lab):
             path.write_text(text.replace(old, new, 1), encoding="utf-8")
             if record:
                 self._log(actor, "save", f"Saved {action['file']}")
+        elif "sync" in action:
+            self._must(actor, "fetch", "origin")
+            self._must(actor, "merge", "--ff-only", "origin/main")
+        elif "reset_hard" in action:
+            self._must(actor, "reset", "--hard", action["reset_hard"])
+            if record:
+                self._log(actor, "command", f"git reset --hard {action['reset_hard']}")
+        elif "switch_new" in action:
+            self._must(actor, "switch", "-c", action["switch_new"])
         elif "write" in action:
             (folder / action["file"]).write_text(action["write"], encoding="utf-8")
             if record:
@@ -212,7 +225,7 @@ class IncidentLab(Lab):
             self._must(actor, "add", "--all")
             self._must(actor, "commit", "-m", action["commit"])
             oid = self._must(actor, "rev-parse", "HEAD")
-            if record and actor in BOTS:
+            if actor in BOTS:  # seeded teammate commits must survive too
                 self.bot_commits.append({"actor": actor, "id": oid, "message": action["commit"]})
             if record:
                 self._log(actor, "command", f'git commit -m "{action["commit"]}"')
@@ -235,8 +248,8 @@ class IncidentLab(Lab):
                 self._log(actor, "command", command)
                 self._run_ci()
 
-    def _shared_files(self):
-        return {name: self._text("origin", "main", name) for name in self.files}
+    def _shared_files(self, branch="main"):
+        return {name: self._text("origin", branch, name) for name in self.files}
 
     def _run_ci(self):
         problems = page_check(self._shared_files())
@@ -250,6 +263,11 @@ class IncidentLab(Lab):
     # ----- outcome ---------------------------------------------------------
     def _check(self, check, files):
         kind = check["type"]
+        branch = check.get("branch", "main")
+        if branch != "main":
+            files = self._shared_files(branch)
+        if kind in ("bot_commits_reachable", "linear") and self._ref("origin", branch) is None:
+            return False
         if kind == "contains":
             return (files.get(check["file"]) or "").find(check["text"]) >= 0
         if kind == "not_contains":
@@ -257,8 +275,13 @@ class IncidentLab(Lab):
         if kind == "no_conflict_markers":
             return not any(text and MARKER.search(text) for text in files.values())
         if kind == "bot_commits_reachable":
-            return all(self._git("origin", "merge-base", "--is-ancestor", commit["id"], "main")["code"] == 0
+            return all(self._git("origin", "merge-base", "--is-ancestor", commit["id"], branch)["code"] == 0
                        for commit in self.bot_commits)
+        if kind == "linear":
+            return not self._must("origin", "rev-list", "--merges", f"{self.base_shared}..{branch}")
+        if kind == "never_in_history":
+            # Every commit reachable from any Shared branch, not just the tip.
+            return not self._must("origin", "log", "--all", "--format=%H", "-S" + check["text"])
         if kind == "page_check":
             return not page_check(files)
         raise LabError("Unknown check.")

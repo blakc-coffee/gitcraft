@@ -1,0 +1,72 @@
+{
+  "id": "commit-on-main",
+  "number": 8,
+  "title": "Start the events page",
+  "areas": [
+    "undo",
+    "history"
+  ],
+  "ticket": "You started the events page this morning but committed it on main by mistake. Priya reviews new pages first: publish it as a branch named events, and leave Shared main as it is.",
+  "seed": [
+    {
+      "actor": "you",
+      "file": "index.html",
+      "replace": [
+        "    <footer>",
+        "    <section class=\"events\">\n      <h2>Events</h2>\n      <p>Story time every Saturday at 11:00.</p>\n    </section>\n    <footer>"
+      ]
+    },
+    {
+      "actor": "you",
+      "file": "styles.css",
+      "replace": [
+        "footer { margin-top: 48px; font-family: sans-serif; font-size: 12px; }\n",
+        "footer { margin-top: 48px; font-family: sans-serif; font-size: 12px; }\n.events { margin-top: 36px; }\n"
+      ]
+    },
+    {
+      "actor": "you",
+      "commit": "Start the events page"
+    }
+  ],
+  "chat": [
+    {
+      "from": "priya",
+      "text": "Push the events page as a branch called events and I'll review it."
+    }
+  ],
+  "triggers": [],
+  "checks": [
+    {
+      "type": "contains",
+      "file": "index.html",
+      "text": "Story time",
+      "label": "Shared has the events page on branch events",
+      "branch": "events"
+    },
+    {
+      "type": "not_contains",
+      "file": "index.html",
+      "text": "Story time",
+      "label": "Shared main does not have it yet"
+    },
+    {
+      "type": "page_check",
+      "label": "The events branch passes the page check",
+      "branch": "events"
+    },
+    {
+      "type": "no_conflict_markers",
+      "label": "No conflict markers in any file"
+    }
+  ],
+  "hints": [
+    "A branch is just a name for a commit. Can you give your current commit a second name?",
+    "Create the events branch where you are, then move main back to Shared's main. Push only events.",
+    "git branch events, git reset --hard origin/main, git switch events, git push -u origin events."
+  ],
+  "review": {
+    "what": "The commit was right but on the wrong branch. Branch names are movable labels, so you could add a new label and move main back.",
+    "prevent": "Check the branch in git status before committing; create the branch first (git switch -c) when starting new work."
+  }
+}

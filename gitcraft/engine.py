@@ -24,7 +24,14 @@ PROJECT_FILES = {
 }
 
 
-COMMIT_COMMANDS = ("commit", "merge")
+COMMIT_COMMANDS = ("commit", "merge", "pull", "revert", "cherry-pick", "rebase")
+# Commands that never change repositories; everything else saves an undo point.
+READ_ONLY = ("status", "diff", "log", "show", "remote", "reflog")
+BRANCH = r"[A-Za-z][A-Za-z0-9_-]{0,31}"
+# A revision: a branch, origin/branch, a commit id, HEAD~n / HEAD^ or a reflog entry.
+# Never begins with "-", so it can never be read as an option.
+REVISION = (r"(?:(?:origin/)?" + BRANCH + r"|[0-9a-f]{7,40}|HEAD)"
+            r"(?:~[0-9]{1,2}|\^{1,3}|@\{[0-9]{1,3}\})?")
 
 
 class LabError(ValueError):
@@ -77,7 +84,8 @@ class Lab:
             [self.git, "--no-pager", "-c", "core.hooksPath=" + str(self.hooks),
              "-c", "core.autocrlf=false", "-c", "commit.gpgsign=false",
              "-c", "tag.gpgsign=false", "-c", "credential.helper=",
-             "-c", "core.fsmonitor=false", *args], cwd=repo, env=self.env,
+             "-c", "core.fsmonitor=false", "-c", "pull.rebase=false",
+             "-c", "rebase.autoStash=false", *args], cwd=repo, env=self.env,
             stdin=subprocess.DEVNULL if input_data is None else None,
             input=input_data, capture_output=True, text=input_data is None,
             encoding="utf-8" if input_data is None else None,
@@ -165,7 +173,9 @@ class Lab:
             return args
         if len(args) == 3 and args[:2] == ["commit", "-m"] and args[2].strip():
             return args
-        branch = r"[A-Za-z][A-Za-z0-9_-]{0,31}"
+        branch = BRANCH
+        if self._wider(args):
+            return args
         if len(args) == 2 and args[0] in ("branch", "switch") and re.fullmatch(branch, args[1]):
             return args
         if len(args) == 3 and args[:2] == ["switch", "-c"] and re.fullmatch(branch, args[2]):
@@ -188,18 +198,62 @@ class Lab:
             return args
         raise LabError("That command form is outside this prototype. No command ran. Open Command reference for supported forms.")
 
+    @staticmethod
+    def _wider(args):
+        """Exact shapes for recovery and history commands (M5).
+
+        Never interactive or scriptable: no -i, --exec/-x, -c, config or aliases.
+        Free text (messages) appears only in the position after -m.
+        """
+        exact = {("pull",), ("pull", "origin", "main"), ("pull", "--rebase"), ("pull", "--rebase", "origin", "main"),
+                 ("pull", "--no-rebase"), ("stash",), ("stash", "push"), ("stash", "list"), ("stash", "pop"),
+                 ("stash", "apply"), ("stash", "drop"), ("reflog",), ("rebase", "--continue"), ("rebase", "--abort"),
+                 ("revert", "--continue"), ("revert", "--abort"), ("cherry-pick", "--continue"),
+                 ("cherry-pick", "--abort"), ("push", "--force"), ("push", "--force-with-lease"),
+                 ("commit", "--amend", "--no-edit"), ("log", "--oneline", "--graph")}
+        if tuple(args) in exact:
+            return True
+        n = len(args)
+        rev = lambda value: re.fullmatch(REVISION, value) is not None
+        name = lambda value: re.fullmatch(BRANCH, value) is not None
+        if n == 4 and args[:3] == ["stash", "push", "-m"] and args[3].strip():
+            return True
+        if n == 4 and args[:3] == ["commit", "--amend", "-m"] and args[3].strip():
+            return True
+        if n == 3 and args[0] == "reset" and args[1] in ("--soft", "--mixed", "--hard") and rev(args[2]):
+            return True
+        if n == 2 and args[0] in ("revert", "cherry-pick", "rebase") and rev(args[1]):
+            return True
+        if n == 3 and args[:2] == ["revert", "--no-edit"] and rev(args[2]):
+            return True
+        if n == 4 and args[0] == "push" and args[1] in ("--force", "--force-with-lease") and args[2] == "origin" and name(args[3]):
+            return True
+        if n == 3 and args[:2] == ["branch", "-m"] and name(args[2]):
+            return True
+        if n == 4 and args[:2] == ["branch", "-m"] and name(args[2]) and name(args[3]):
+            return True
+        if n == 3 and args[0] == "branch" and name(args[1]) and rev(args[2]):
+            return True
+        if n == 4 and args[:2] == ["switch", "-c"] and name(args[2]) and rev(args[3]):
+            return True
+        if n == 3 and args[:2] == ["log", "--oneline"] and rev(args[2]):
+            return True
+        if n == 2 and args[0] == "show" and rev(args[1]):
+            return True
+        return False
+
     def command(self, actor, command):
         with self.lock:
             self._actor(actor, writable=True)
             args = self._arguments(command)
-            creates_branch = (args[0] == "branch" and len(args) == 2 and not args[1].startswith("-")) or args[:2] == ["switch", "-c"]
+            creates_branch = (args[0] == "branch" and len(args) in (2, 3) and not args[1].startswith("-")) or args[:2] == ["switch", "-c"]
             if creates_branch and len(self._must(actor, "for-each-ref", "--format=%(refname)", "refs/heads").splitlines()) >= 12:
                 raise LabError("This small playground supports up to 12 branches per workspace.")
             if args[0] in COMMIT_COMMANDS:
                 if self.max_commits is not None and self.commits_made >= self.max_commits:
                     raise LabError("This session reached its commit limit. Restore the lesson or start a new one.")
                 self.commits_made += 1
-            if args[0] in ("add", "restore", "commit", "fetch", "push", "merge", "switch") or creates_branch:
+            if args[0] not in READ_ONLY and not (args[0] == "branch" and not creates_branch and args[1:2] != ["-m"])                     and args[:2] != ["stash", "list"]:
                 self._save_undo()
             result = self._git(actor, *args)
             public = {key: result[key] for key in ("code", "output")}

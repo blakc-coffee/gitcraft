@@ -1,0 +1,83 @@
+{
+  "id": "brand-colour",
+  "number": 3,
+  "title": "Make the shop name match the brand colour",
+  "areas": [
+    "conflict"
+  ],
+  "ticket": "Our brand colour is green #3f6212. Make the shop name (.shop-name in styles.css) use it and publish the change.",
+  "chat": [
+    {
+      "from": "priya",
+      "text": "Brand guide says the shop name is green #3f6212. Can you do it?"
+    },
+    {
+      "from": "sam",
+      "text": "I'm experimenting with the shop name style today too."
+    }
+  ],
+  "triggers": [
+    {
+      "on": "commit",
+      "actions": [
+        {
+          "actor": "sam",
+          "file": "styles.css",
+          "replace": [
+            ".shop-name { font-family: sans-serif; font-size: 14px; }",
+            ".shop-name { font-family: sans-serif; font-size: 14px; color: #1d4ed8; letter-spacing: 0.05em; }"
+          ]
+        },
+        {
+          "actor": "sam",
+          "commit": "Try a blue shop name with spacing"
+        },
+        {
+          "actor": "sam",
+          "push": true
+        }
+      ],
+      "chat": [
+        {
+          "from": "sam",
+          "text": "Pushed a blue shop name with wider letter spacing. Just an idea!"
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "type": "contains",
+      "file": "styles.css",
+      "text": "#3f6212",
+      "label": "Shared main uses the brand green"
+    },
+    {
+      "type": "not_contains",
+      "file": "styles.css",
+      "text": "#1d4ed8",
+      "label": "No other colour is left on the shop name"
+    },
+    {
+      "type": "bot_commits_reachable",
+      "label": "Every teammate commit is still on Shared main"
+    },
+    {
+      "type": "no_conflict_markers",
+      "label": "No conflict markers in any file"
+    },
+    {
+      "type": "page_check",
+      "label": "CI page check passes"
+    }
+  ],
+  "hints": [
+    "Git stopped because two people changed the same CSS line. Which value is right is not Git's decision. Read the ticket again.",
+    "Keep the brand green from the ticket. Sam's letter spacing does not contradict the ticket, so you may keep it. Remove the markers, stage, commit, push.",
+    "One valid line: .shop-name { font-family: sans-serif; font-size: 14px; color: #3f6212; letter-spacing: 0.05em; }"
+  ],
+  "review": {
+    "what": "You and Sam set different colours on the same line. Git cannot know which is correct; the ticket (the brand guide) decides.",
+    "prevent": "When a conflict is about a decision, check the requirement or ask the teammate, then record the reason in the merge commit message."
+  }
+}

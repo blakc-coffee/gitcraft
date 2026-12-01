@@ -275,7 +275,7 @@ class IncidentRouteTests(unittest.TestCase):
         cookie = self.open_session(url)[0].split(";")[0]
         with urlopen(Request(url + "/api/incidents", headers={"Cookie": cookie})) as response:
             board = json.load(response)["incidents"]
-        self.assertEqual([card["number"] for card in board][:3], [1, 2, 5])
+        self.assertEqual([card["number"] for card in board], list(range(1, 15)))
         self.assertTrue(all(card["status"] == "new" and "hints" not in card for card in board))
         state = self.post(url, "/api/incident", {"id": "push-rejected"}, cookie)["state"]
         self.assertEqual(state["incident"]["id"], "push-rejected")

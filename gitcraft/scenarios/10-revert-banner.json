@@ -1,0 +1,98 @@
+{
+  "id": "revert-banner",
+  "number": 10,
+  "title": "Revert last week's banner",
+  "areas": [
+    "undo",
+    "sharing"
+  ],
+  "ticket": "Last week's \"50% off\" banner was a mistake. Take it off the site. Sam and Priya have already pulled main, so do not rewrite shared history.",
+  "seed": [
+    {
+      "actor": "sam",
+      "file": "index.html",
+      "replace": [
+        "    <p class=\"shop-name\">Little Leaf Books</p>",
+        "    <p class=\"shop-name\">Little Leaf Books</p>\n    <p class=\"banner\">Everything 50% off this week!</p>"
+      ]
+    },
+    {
+      "actor": "sam",
+      "file": "styles.css",
+      "replace": [
+        ".shop-name {",
+        ".banner { color: #b3390b; }\n.shop-name {"
+      ]
+    },
+    {
+      "actor": "sam",
+      "commit": "Add sale banner"
+    },
+    {
+      "actor": "sam",
+      "push": true
+    },
+    {
+      "actor": "priya",
+      "sync": true
+    },
+    {
+      "actor": "priya",
+      "file": "README.md",
+      "replace": [
+        "## Explore",
+        "Reviewed by Priya.\n## Explore"
+      ]
+    },
+    {
+      "actor": "priya",
+      "commit": "Note the review"
+    },
+    {
+      "actor": "priya",
+      "push": true
+    }
+  ],
+  "chat": [
+    {
+      "from": "sam",
+      "text": "Oops, that sale banner was never approved. Can you take it off?"
+    }
+  ],
+  "triggers": [],
+  "checks": [
+    {
+      "type": "not_contains",
+      "file": "index.html",
+      "text": "50% off",
+      "label": "The banner is off the page"
+    },
+    {
+      "type": "contains",
+      "file": "README.md",
+      "text": "Reviewed by Priya",
+      "label": "Priya's later commit is kept"
+    },
+    {
+      "type": "bot_commits_reachable",
+      "label": "Every teammate commit is still on Shared main"
+    },
+    {
+      "type": "no_conflict_markers",
+      "label": "No conflict markers in any file"
+    },
+    {
+      "type": "page_check",
+      "label": "CI page check passes"
+    }
+  ],
+  "hints": [
+    "The bad commit is already shared and others built on it. Removing it from history would break their copies.",
+    "Make a new commit that does the opposite of the banner commit. Git can write it for you.",
+    "Find the banner commit with git log --oneline, then git revert <id>, then git push."
+  ],
+  "review": {
+    "what": "The mistake was already on Shared with a commit on top. A revert adds an undo commit, so everyone's history stays valid.",
+    "prevent": "Use revert for shared commits and reset only for local ones. Review risky changes before they reach main."
+  }
+}

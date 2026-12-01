@@ -48,7 +48,7 @@ GitCraft creates **Little Leaf Books**, a fictional bookshop project, for you. Y
 
 ## Take a job from the job board
 
-Open **Job board** in the top navigation. Each job is an ordinary ticket from the Little Leaf Books crew (Sam, Priya and a CI bot). While you work, a teammate acts at the worst moment: they push first, edit the same line, or add something your change breaks. They act when you do something (commit, push, merge), never on a timer. The bench shows the ticket, crew chat, a state map and up to three hints. A job is delivered when Shared main has everyone's work, has no conflict markers and passes the CI page check, however you got there. Then **Job report** shows the timeline and what would have prevented the problem. Jobs today: Saturday hours (push rejected), the shop tagline (same-line conflict), and the intro class rename (clean merge, broken page).
+Open **Job board** in the top navigation. Each job is an ordinary ticket from the Little Leaf Books crew (Sam, Priya and a CI bot). While you work, a teammate acts at the worst moment: they push first, edit the same line, or add something your change breaks. They act when you do something (commit, push, merge), never on a timer. The bench shows the ticket, crew chat, a state map and up to three hints. A job is delivered when Shared main has everyone's work, has no conflict markers and passes the CI page check, however you got there. Then **Job report** shows the timeline and what would have prevented the problem. There are 14 jobs: rejected pushes, same-line and delete/edit conflicts, a three-person conflict, a clean merge that breaks the page, a wrong file in a commit, a commit on the wrong branch, work lost to `reset --hard`, reverting a shared commit, a stale branch, a linear-history rebase, a teammate's force-push, and a secret key committed by mistake. Some jobs start with history already in place (for example a local commit you have not pushed yet); others wait for your first save or commit before a teammate acts.
 
 ## Find your way around
 
@@ -194,7 +194,7 @@ Fixed limits in `server.Limits`: 400 commit/merge commands per lab, 240 requests
 GitCraft is a **local-first prototype** with an opt-in hosted mode. Commands run native Git, but the environment is intentionally limited:
 
 - Three supplied project files, up to 8 KB each; up to 12 branches per workspace and 60 visible known commits.
-- Practice supports inspection, staging, commits, branches, fetch, merge, and push to local Shared. Not every option of these Git commands is accepted.
+- Practice supports inspection, staging, commits (including `--amend`), branches (including `branch -m` and `branch <name> <rev>`), fetch, merge, pull (`--rebase` too), push (including `--force-with-lease` and `--force`), stash, reflog, `reset --soft/--mixed/--hard <rev>`, revert, cherry-pick and rebase onto a revision (`--continue`/`--abort`). Each is an exact allowed shape; interactive rebase, `--exec`/`-x`, `-c`, `config` and aliases are never accepted. A fuzz test (`tests/test_parser_fuzz.py`) checks that random and malformed input is rejected or maps to an allowed shape.
 - No arbitrary repository imports, external remotes, GitHub login, live multiplayer between learners, AI grading, or production execution hosting. `origin` here points to local Shared, not GitHub.
 - Installing Git, using an ordinary terminal, authenticating with a hosting service, and team review require practice outside this app. A suggested [real-Git transfer task](docs/TRANSFER-TASK.md) is included.
 
@@ -207,7 +207,7 @@ The server uses Python's standard library; the frontend is plain HTML, CSS, and 
 | Location | Purpose |
 | --- | --- |
 | `gitcraft/engine.py` | Disposable repositories, bounded native Git commands, state inspection, and recovery. |
-| `gitcraft/incidents.py`, `gitcraft/scenarios/*.json` | Incident drills: JSON ticket specs, bot teammates (Sam, Priya) acting with real Git in their own clones on learner events, the CI bot's read-only page check, outcome checks and the review timeline. |
+| `gitcraft/incidents.py`, `gitcraft/scenarios/*.json`, `scripts/write_scenarios.py` (source of specs 03–14) | Incident drills: JSON ticket specs, bot teammates (Sam, Priya) acting with real Git in their own clones on learner events, the CI bot's read-only page check, outcome checks and the review timeline. |
 | `gitcraft/server.py` | HTTP API, per-session labs, hosting limits and static app serving. |
 | `Dockerfile`, `Caddyfile` | Container image and example TLS proxy for hosting. |
 | `gitcraft/web/` | Landing page, job board, bench (workspace), job report and command reference. `app.js` routes between pages; `js/*.mjs` holds one module per feature (store, API, panels, editor, terminal, workspace, reference, board, job, report); `tokens.css` holds the design tokens and `workshop.css` the job screens. |

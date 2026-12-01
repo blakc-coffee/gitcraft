@@ -1,0 +1,86 @@
+{
+  "id": "force-pushed",
+  "number": 13,
+  "title": "Who deleted my commit?",
+  "areas": [
+    "sharing",
+    "undo"
+  ],
+  "ticket": "Your gift-card note vanished from Shared: Priya force-pushed this morning. Put it back without wiping Priya's work.",
+  "seed": [
+    {
+      "actor": "you",
+      "file": "README.md",
+      "replace": [
+        "## Files",
+        "Gift cards available at the till.\n## Files"
+      ]
+    },
+    {
+      "actor": "you",
+      "commit": "Mention gift cards"
+    },
+    {
+      "actor": "you",
+      "push": true
+    },
+    {
+      "actor": "priya",
+      "file": "index.html",
+      "replace": [
+        "<footer>A fictional shop. A real project to experiment with.</footer>",
+        "<footer>A fictional shop. A real project to experiment with. · 01234 567890</footer>"
+      ]
+    },
+    {
+      "actor": "priya",
+      "commit": "Add phone number"
+    },
+    {
+      "actor": "priya",
+      "force_push": true
+    }
+  ],
+  "chat": [
+    {
+      "from": "priya",
+      "text": "Sorry! My push was rejected so I used --force. Did I break something?"
+    }
+  ],
+  "triggers": [],
+  "checks": [
+    {
+      "type": "contains",
+      "file": "README.md",
+      "text": "Gift cards",
+      "label": "Shared main has your gift-card note again"
+    },
+    {
+      "type": "contains",
+      "file": "index.html",
+      "text": "01234 567890",
+      "label": "Priya's phone number is kept"
+    },
+    {
+      "type": "bot_commits_reachable",
+      "label": "Every teammate commit is still on Shared main"
+    },
+    {
+      "type": "no_conflict_markers",
+      "label": "No conflict markers in any file"
+    },
+    {
+      "type": "page_check",
+      "label": "CI page check passes"
+    }
+  ],
+  "hints": [
+    "Your own clone still has your commit. Shared lost it, not you.",
+    "Combine Shared's new main with your main, then push normally. Another --force would wipe Priya's commit.",
+    "git fetch origin, git merge origin/main, git push."
+  ],
+  "review": {
+    "what": "Priya's --force replaced Shared main with her branch, dropping your commit. Your clone kept it, so nothing was really lost.",
+    "prevent": "Use git push --force-with-lease instead of --force: it refuses when Shared has commits you have not seen. Protect main on real hosts."
+  }
+}

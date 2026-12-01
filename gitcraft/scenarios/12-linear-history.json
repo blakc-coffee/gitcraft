@@ -1,0 +1,104 @@
+{
+  "id": "linear-history",
+  "number": 12,
+  "title": "Team asks for linear history",
+  "areas": [
+    "history",
+    "conflict"
+  ],
+  "ticket": "Team rule: main stays linear, no merge commits. Publish your two local commits on top of Shared main.",
+  "seed": [
+    {
+      "actor": "sam",
+      "file": "index.html",
+      "replace": [
+        "<h1>Find your next good read.</h1>",
+        "<h1>Find your next favourite read.</h1>"
+      ]
+    },
+    {
+      "actor": "sam",
+      "commit": "Warmer tagline"
+    },
+    {
+      "actor": "sam",
+      "push": true
+    },
+    {
+      "actor": "you",
+      "file": "README.md",
+      "replace": [
+        "## Files",
+        "Open Saturday 10:00 to 16:00.\n## Files"
+      ]
+    },
+    {
+      "actor": "you",
+      "commit": "Add Saturday hours"
+    },
+    {
+      "actor": "you",
+      "file": "index.html",
+      "replace": [
+        "<h1>Find your next good read.</h1>",
+        "<h1>Find your next good read in Leafton.</h1>"
+      ]
+    },
+    {
+      "actor": "you",
+      "commit": "Mention Leafton"
+    }
+  ],
+  "chat": [
+    {
+      "from": "priya",
+      "text": "Reminder: rebase, don't merge, so main stays a straight line."
+    }
+  ],
+  "triggers": [],
+  "checks": [
+    {
+      "type": "contains",
+      "file": "README.md",
+      "text": "Saturday",
+      "label": "Shared main has your Saturday hours"
+    },
+    {
+      "type": "contains",
+      "file": "index.html",
+      "text": "Leafton",
+      "label": "Shared main has your Leafton tagline"
+    },
+    {
+      "type": "contains",
+      "file": "index.html",
+      "text": "favourite",
+      "label": "Sam's tagline wording is kept"
+    },
+    {
+      "type": "linear",
+      "label": "No merge commits were added to Shared main"
+    },
+    {
+      "type": "bot_commits_reachable",
+      "label": "Every teammate commit is still on Shared main"
+    },
+    {
+      "type": "no_conflict_markers",
+      "label": "No conflict markers in any file"
+    },
+    {
+      "type": "page_check",
+      "label": "CI page check passes"
+    }
+  ],
+  "hints": [
+    "Rebase replays your commits one by one on top of Shared. It can stop on a commit that conflicts.",
+    "When it stops, fix the file, stage it, and continue. git rebase --abort puts everything back if you want to start over.",
+    "git fetch origin, git rebase origin/main, fix index.html to <h1>Find your next favourite read in Leafton.</h1>, git add index.html, git rebase --continue, git push."
+  ],
+  "review": {
+    "what": "Rebase rewrote your two local commits on top of Sam's. The second one touched Sam's line, so the rebase paused there for you.",
+    "prevent": "Rebase only commits that are not shared yet, and rebase often so each replay is small."
+  }
+}
