@@ -10,6 +10,7 @@
 .stamp.hold { color: var(--ws-stamp); } .stamp.open { color: var(--ws-soft); } .stamp.done { color: var(--ws-green); }
 .box { width: 18px; height: 18px; border: 2px solid var(--ws-ink); display: grid; place-items: center; font: 700 12px/1 var(--ws-sans); flex: none; margin-top: 2px; background: var(--ws-paper); }
 .box.ok { background: #e3ecd2; color: var(--ws-green); }
+.box.wait { border-style: dashed; color: var(--ws-soft); }
 .job-checks { list-style: none; padding: 0; margin: 0; }
 .job-checks li { display: flex; gap: 10px; padding: 5px 0; font-size: 13px; line-height: 19px; }
 

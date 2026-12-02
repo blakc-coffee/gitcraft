@@ -258,7 +258,7 @@ class Lab:
             result = self._git(actor, *args)
             public = {key: result[key] for key in ("code", "output")}
             self.events.append({"actor": actor, "command": command, **public})
-            self._after_command(actor, args, public)
+            self._after_command(actor, args, public, command)
             return {**public, "state": self.state()}
 
     # Event hooks for subclasses (incident drills). Called under self.lock,
@@ -266,7 +266,7 @@ class Lab:
     def _after_edit(self, actor, name):
         pass
 
-    def _after_command(self, actor, args, result):
+    def _after_command(self, actor, args, result, command):
         pass
 
     def teammate(self):

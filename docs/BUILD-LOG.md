@@ -36,8 +36,8 @@ All requested milestones (M1, M2, M3, M5) are done and committed. Both usage win
 
 1. **Build and run the Docker image** once Docker Desktop is running: `docker build -t gitcraft .` then the `docker run` line in the Dockerfile header. Check that labs land on the tmpfs and the container has no egress (attach it only to an `--internal` network behind Caddy).
 2. **M4 learner study** on incidents 1, 2, 5 before trusting the other 11 incidents' wording and hints.
-3. **Commands reference** (`js/reference.mjs`) still documents the original 16 commands. The new shapes work in the terminal but have no reference pages yet.
-4. The bench state map shows `Every teammate commit is still on Shared main` as ticked before any teammate has acted (vacuously true). Decide whether unchecked-until-triggered reads better.
+3. ~~Commands reference documents only the original 16 commands.~~ Done in the follow-up below.
+4. ~~Teammate check ticked before any teammate acted.~~ Done in the follow-up below.
 5. Incidents 7–14 start from seeded history instead of a trigger (for example, the commit on `main` already exists). Decide whether some should instead wait for a learner event.
 6. Hints and checks are sent to the browser with the state; a curious learner can read them in dev tools. Fine for learning; revisit if scores ever matter (they do not today).
 
@@ -66,3 +66,14 @@ All requested milestones (M1, M2, M3, M5) are done and committed. Both usage win
    *Alternatives:* deny-listing dangerous flags (fails open on anything forgotten); running Git in a full sandbox (gVisor/firejail; still recommended for hosting, complements the allow-list); Hypothesis for fuzzing (better shrinking, but a new dependency). Standard practice for exposing a CLI to untrusted users is allow-list + sandbox; this has the allow-list, and the Dockerfile adds the container layer.
 2. **Big-O:** parsing O(n) in command length (≤512 chars); `never_in_history` is O(history) via `git log -S` on Shared; `linear` is O(k) commits since the incident started.
 3. **RAM:** unchanged at runtime; the fuzz test runs in about 1.5 s and holds one command at a time.
+
+## Follow-up session (2 December 2026, morning, interactive)
+
+Checked the scheduled run's work in the browser at 1440×900: job board (14 jobs), job LL-02 played end to end through the real API (Sam pushed right after the learner's commit, push rejected, fetch, merge conflict, resolved, pushed, all five checks passed, DELIVERED), and the job report. No console errors from the app.
+
+Fixed:
+- **Timeline text:** learner commands are now logged as typed (whitespace collapsed) instead of `shlex.join` output, which showed messages with apostrophes as `'Merge Sam'"'"'s …'`. `Lab._after_command` now also receives the original command text.
+- **Teammate check before teammates act:** `bot_commits_reachable` reports `ok: null` (waiting) until a teammate has committed or all triggers have fired; the bench shows a dashed "…" box and "waiting for a teammate" to screen readers. `resolved` is unchanged (it already required every trigger to have fired).
+- **Command reference:** 6 new pages (rebase, cherry-pick, reflog, reset, revert, stash) in a new "Undo & recover" group plus the Branch group; `pull` is no longer reference-only; extra examples for `commit --amend`, `branch -m` and `push --force-with-lease`. Every example except `git init` (reference-only) was checked against the engine's parser and is accepted. The search label no longer hard-codes a count.
+
+Still open: Docker image not built (Docker Desktop not running); M4 and M6 need the user; items 5 and 6 above.

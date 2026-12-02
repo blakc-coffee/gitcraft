@@ -19,7 +19,13 @@ export const referenceChecks={
  push:['git status','Check local tracking information, then inspect Shared separately.'],
  init:['git status','Confirm that Git recognizes the folder as a repository.'],
  clone:['git status','Run this inside the cloned folder.'],
- pull:['git status','Check the branch and any remaining work after integration.']
+ pull:['git status','Check the branch and any remaining work after integration.'],
+ rebase:['git log --oneline --graph','Your commits should now sit on top of the target, in a straight line.'],
+ 'cherry-pick':['git log --oneline','Look for the copied commit at the top of your branch.'],
+ reflog:['git log --oneline','After moving back with reset, check the commits you expected are there.'],
+ reset:['git status','See what is now staged, unstaged or gone.'],
+ revert:['git log --oneline','Look for the new Revert commit above the original one.'],
+ stash:['git stash list','Check what is still put aside.']
 };
 export function renderReference({detail=true}={}){
  const selected=location.hash.split('/')[2]||'status';

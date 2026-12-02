@@ -8,7 +8,6 @@ from pathlib import Path
 import copy
 import json
 import re
-import shlex
 import uuid
 from .engine import Lab, LabError
 
@@ -169,10 +168,11 @@ class IncidentLab(Lab):
         self._log(actor, "save", f"Saved {name}")
         self._emit("save")
 
-    def _after_command(self, actor, args, result):
+    def _after_command(self, actor, args, result, command):
         name = args[0]
         ok = result["code"] == 0
-        self._log(actor, "command", "git " + shlex.join(args), ok)
+        # Show the command as the learner typed it, not a shell-quoted rewrite.
+        self._log(actor, "command", " ".join(command.split()), ok)
         if name == "push":
             self._emit("push" if ok else "push_rejected")
             if ok:
@@ -288,9 +288,15 @@ class IncidentLab(Lab):
 
     def outcome(self):
         files = self._shared_files()
-        checks = [{"label": check["label"], "ok": self._check(check, files)} for check in self.spec["checks"]]
         triggered = len(self.fired) == len(self.spec["triggers"])
-        return {"checks": checks, "triggered": triggered, "resolved": triggered and all(c["ok"] for c in checks)}
+        checks = []
+        for check in self.spec["checks"]:
+            # "Every teammate commit survives" is only meaningful once a teammate has
+            # committed; before that it reads as waiting, not as a pass.
+            waiting = check["type"] == "bot_commits_reachable" and not self.bot_commits and not triggered
+            checks.append({"label": check["label"], "ok": None if waiting else self._check(check, files)})
+        return {"checks": checks, "triggered": triggered,
+                "resolved": triggered and all(c["ok"] for c in checks)}
 
     # ----- undo / restore keep incident memory consistent with the repos ----
     def _save_undo(self):
