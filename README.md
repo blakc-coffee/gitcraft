@@ -189,6 +189,16 @@ Fixed limits in `server.Limits`: 400 commit/merge commands per lab, 240 requests
 
 `Dockerfile` builds a `python:3.12-slim` + Git image that runs as a non-root user with labs on `tmpfs`; its header shows the `docker run` flags. `Caddyfile` is an example TLS reverse proxy. The server needs no outbound network.
 
+### Free hosting on Render
+
+`render.yaml` is a Render Blueprint for one free Docker web service. Render builds the `Dockerfile` and provides HTTPS, so the `Caddyfile` is not used there. Render also sets two environment variables that the server reads by itself: `PORT` for the listen port and `RENDER_EXTERNAL_URL` as the allowed origin, so no configuration is needed.
+
+1. Push this repository to GitHub. The Blueprint deploys the default branch.
+2. In the Render Dashboard choose **New > Blueprint**, pick the repository and apply it.
+3. Open the `https://<name>.onrender.com` address Render shows.
+
+What the free plan means for learners: the service sleeps after 15 idle minutes, and the first visit after that waits up to about a minute while it wakes. Sleeping or restarting wipes every practice lab. That is acceptable because labs are temporary anyway, but learners lose an unfinished job. Sessions live in one process, so keep it to one instance. `GITCRAFT_MAX_SESSIONS=20` is a cautious starting value, not a measured limit for 512 MB and 0.1 CPU. After the first deploy, check in Render's request logs that the rate limiter sees real client addresses (it uses the last `X-Forwarded-For` entry).
+
 ## Current limits
 
 GitCraft is a **local-first prototype** with an opt-in hosted mode. Commands run native Git, but the environment is intentionally limited:
@@ -196,7 +206,7 @@ GitCraft is a **local-first prototype** with an opt-in hosted mode. Commands run
 - Three supplied project files, up to 8 KB each; up to 12 branches per workspace and 60 visible known commits.
 - Practice supports inspection, staging, commits (including `--amend`), branches (including `branch -m` and `branch <name> <rev>`), fetch, merge, pull (`--rebase` too), push (including `--force-with-lease` and `--force`), stash, reflog, `reset --soft/--mixed/--hard <rev>`, revert, cherry-pick and rebase onto a revision (`--continue`/`--abort`). Each is an exact allowed shape; interactive rebase, `--exec`/`-x`, `-c`, `config` and aliases are never accepted. A fuzz test (`tests/test_parser_fuzz.py`) checks that random and malformed input is rejected or maps to an allowed shape.
 - No arbitrary repository imports, external remotes, GitHub login, live multiplayer between learners, AI grading, or production execution hosting. `origin` here points to local Shared, not GitHub.
-- Installing Git, using an ordinary terminal, authenticating with a hosting service, and team review require practice outside this app. A suggested [real-Git transfer task](docs/TRANSFER-TASK.md) is included.
+- Installing Git, using an ordinary terminal, authenticating with a hosting service, and team review require practice outside this app. A suggested [real-Git transfer task](docs/TRANSFER-TASK.md) is included, plus a GitHub template in [`transfer/`](transfer/TICKET.md) where an Actions bot opens a conflicting pull request.
 
 Beginner learning outcomes have not yet been validated in a learner study. Future plans are proposals, not shipped functionality.
 

@@ -190,4 +190,4 @@ Transfer task (later, outside the core): a real GitHub repo where an Actions bot
 - [x] Incidents 3, 4, 6–14 (each tested on two valid paths plus a wrong path where one exists).
 
 ### M6. Transfer
-- [ ] Real GitHub repo + Actions bot that opens a conflicting PR.
+- [ ] Real GitHub repo + Actions bot that opens a conflicting PR. Kit ready in `transfer/` (tested locally); not yet run on GitHub.

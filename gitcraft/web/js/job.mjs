@@ -2,7 +2,7 @@
 import {$,esc} from '/js/dom.mjs';
 import {api} from '/js/api.mjs';
 import {counts} from '/playground.mjs';
-import {hintLevels,state} from '/js/store.mjs';
+import {state} from '/js/store.mjs';
 import {render} from '/js/workspace.mjs';
 
 export const CREW={you:['Y','You'],sam:['S','Sam'],priya:['P','Priya'],ci:['CI','CI bot'],team:['✓','Team']};
@@ -28,11 +28,11 @@ export function renderJob(){
  $('workspace').classList.toggle('has-job',!!job);panel.hidden=!job;$('nav-report').hidden=!job;
  if(!job){last=lastJob=null;panel.replaceChildren();return;}
  if(lastJob!==job.id)last=null;
- const level=hintLevels[job.id]||0,map=stateMap(state.views),[tone,label]=stampFor(job);
+ const level=job.hints.length,map=stateMap(state.views),[tone,label]=stampFor(job);
  panel.innerHTML=`<article class="job-ticket" aria-labelledby="job-title"><span class="label">Job ${job.number} · Little Leaf Books</span><h2 id="job-title" tabindex="-1">${esc(job.title)}</h2><p>${esc(job.ticket)}</p><h3 class="label">Done when Shared main has</h3><ul class="job-checks">${job.checks.map(check=>`<li><span class="box${check.ok?' ok':check.ok===null?' wait':''}" aria-hidden="true">${check.ok?'✓':check.ok===null?'…':''}</span><span>${esc(check.label)}<span class="sr-only">${check.ok?': true now':check.ok===null?': waiting for a teammate':': not yet'}</span></span></li>`).join('')}</ul><div class="job-foot"><span class="stamp ${tone}">${label}</span>${job.resolved?'<a class="ws-button" href="#/report">Read the job report</a>':''}</div></article>`+
  `<section class="job-map" aria-labelledby="map-heading"><h3 id="map-heading">State map</h3><p class="job-map-note">Highlighted rows changed with your last action.</p><dl>${map.map(([key,name,value])=>`<div class="${last&&last[key]!==value?'changed':''}"><dt>${name}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl></section>`+
  `<section class="job-chat" aria-labelledby="chat-heading"><h3 id="chat-heading">Crew chat</h3><ol>${job.chat.map(message=>`<li class="chat-note chat-${message.from}">${who(message.from)}<p><b>${esc(CREW[message.from]?.[1]||message.from)}:</b> ${esc(message.text)}</p></li>`).join('')}</ol></section>`+
- `<section class="job-hints" aria-labelledby="hint-heading"><h3 id="hint-heading">Hints</h3>${job.hints.slice(0,level).map((hint,index)=>`<p id="hint-${index+1}" tabindex="-1"><span class="label">Hint ${index+1}</span> ${esc(hint)}</p>`).join('')}${level<job.hints.length?`<button id="next-hint">${level?'Another hint':'Show a hint'} (${level+1} of ${job.hints.length})</button>`:'<p class="job-map-note">That is every hint. The Manual has each command in detail.</p>'}</section>`+
+ `<section class="job-hints" aria-labelledby="hint-heading"><h3 id="hint-heading">Hints</h3>${job.hints.map((hint,index)=>`<p id="hint-${index+1}" tabindex="-1"><span class="label">Hint ${index+1}</span> ${esc(hint)}</p>`).join('')}${level<job.hintCount?`<button id="next-hint">${level?'Another hint':'Show a hint'} (${level+1} of ${job.hintCount})</button>`:'<p class="job-map-note">That is every hint. The Manual has each command in detail.</p>'}</section>`+
  `<p class="job-leave"><a href="#/jobs">Job board</a><button id="free-practice" class="text-button">Free practice</button><button id="restart-job" class="text-button">Restart job</button></p>`;
  last=Object.fromEntries(map.map(([key,,value])=>[key,value]));lastJob=job.id;
  const chat=panel.querySelector('.job-chat ol');chat.scrollTop=chat.scrollHeight;
@@ -40,9 +40,9 @@ export function renderJob(){
 
 $('job-panel').addEventListener('click',async event=>{
  const job=state?.incident;if(!job)return;
- if(event.target.closest('#next-hint')){hintLevels[job.id]=(hintLevels[job.id]||0)+1;renderJob();$('hint-'+hintLevels[job.id])?.focus();}
+ if(event.target.closest('#next-hint')&&await api('/api/hint',{})){render();$('hint-'+state.incident.hints.length)?.focus();}
  if(event.target.closest('#free-practice')&&await api('/api/switch',{mission:'playground'})){render();$('command').focus();}
  if(event.target.closest('#restart-job')&&confirm('Restart this job? Your work on it and the crew’s actions are reset.')){
-  if(await api('/api/incident',{id:job.id,fresh:true})){hintLevels[job.id]=0;render();$('job-title').focus();}
+  if(await api('/api/incident',{id:job.id,fresh:true})){render();$('job-title').focus();}
  }
 });

@@ -1,5 +1,7 @@
 # Try an unfamiliar task in ordinary Git
 
+For practice on real GitHub (pull requests, Actions, a teammate bot), use the template in [`transfer/`](../transfer/TICKET.md) instead. The task below needs no GitHub account.
+
 This is a formative assessment guide for the two-exercise prototype. It does not cover the full planned curriculum.
 
 ## Setup, separate from the assessment

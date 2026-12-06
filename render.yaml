@@ -1,0 +1,14 @@
+# Render Blueprint: one free Docker web service. Render builds ./Dockerfile,
+# provides HTTPS, sets PORT and RENDER_EXTERNAL_URL (used as the allowed origin).
+# The free plan sleeps after 15 idle minutes; waking wipes all practice labs.
+services:
+  - type: web
+    name: gitcraft
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      # Sessions live in one process, so it must stay a single instance.
+      # 20 is a cautious guess for 512 MB / 0.1 CPU, not a measured limit.
+      - key: GITCRAFT_MAX_SESSIONS
+        value: "20"

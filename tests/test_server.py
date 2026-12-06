@@ -5,7 +5,10 @@ import threading
 import unittest
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
+from gitcraft.incidents import load_specs
 from gitcraft.server import Limits, make_server
+
+SPECS = load_specs()
 
 
 class ServerTests(unittest.TestCase):
@@ -280,6 +283,9 @@ class IncidentRouteTests(unittest.TestCase):
         state = self.post(url, "/api/incident", {"id": "push-rejected"}, cookie)["state"]
         self.assertEqual(state["incident"]["id"], "push-rejected")
         self.assertIn("priya", state["views"])
+        self.assertEqual((state["incident"]["hints"], state["incident"]["review"]), ([], None))
+        hinted = self.post(url, "/api/hint", {}, cookie)["state"]["incident"]
+        self.assertEqual(hinted["hints"], [SPECS["push-rejected"]["hints"][0]])
         with self.assertRaises(HTTPError) as error:
             self.post(url, "/api/incident", {"id": "../etc"}, cookie)
         self.assertEqual(error.exception.code, 400)

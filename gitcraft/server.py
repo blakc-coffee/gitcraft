@@ -345,6 +345,10 @@ def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=
                         result = lab.command(body.get("actor"), body.get("command"))
                     elif self.path == "/api/edit":
                         result = {"state": lab.edit(body.get("actor"), body.get("file"), body.get("content"))}
+                    elif self.path == "/api/hint":
+                        if not hasattr(lab, "hint"):
+                            raise LabError("Hints belong to jobs. Take one from the job board.")
+                        result = {"state": lab.hint()}
                     elif self.path == "/api/teammate":
                         result = lab.teammate()
                     elif self.path == "/api/undo":
@@ -372,7 +376,8 @@ def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--port", type=int, default=int(os.environ.get("GITCRAFT_PORT", "8765")))
+    # PORT is what hosting platforms such as Render set; GITCRAFT_PORT wins if both exist.
+    parser.add_argument("--port", type=int, default=int(os.environ.get("GITCRAFT_PORT") or os.environ.get("PORT") or "8765"))
     parser.add_argument("--bind", default=os.environ.get("GITCRAFT_BIND", "127.0.0.1"),
                         help="address to listen on (0.0.0.0 inside a container)")
     parser.add_argument("--origin", action="append", default=None,
@@ -385,7 +390,9 @@ def main():
     parser.add_argument("--labs-dir", default=os.environ.get("GITCRAFT_LABS_DIR"),
                         help="parent directory for lab repositories (default: system temp)")
     args = parser.parse_args()
-    origins = args.origin or [o.strip() for o in os.environ.get("GITCRAFT_ORIGINS", "").split(",") if o.strip()]
+    # On Render the public URL is known without configuration (RENDER_EXTERNAL_URL).
+    from_env = os.environ.get("GITCRAFT_ORIGINS") or os.environ.get("RENDER_EXTERNAL_URL", "")
+    origins = args.origin or [o.strip() for o in from_env.split(",") if o.strip()]
     for origin in origins:
         parts = urlsplit(origin)
         if parts.scheme not in ("http", "https") or not parts.netloc or parts.path not in ("", "/"):

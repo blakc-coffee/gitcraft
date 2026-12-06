@@ -34,12 +34,12 @@ All requested milestones (M1, M2, M3, M5) are done and committed. Both usage win
 
 ## Where to resume / open questions
 
-1. **Build and run the Docker image** once Docker Desktop is running: `docker build -t gitcraft .` then the `docker run` line in the Dockerfile header. Check that labs land on the tmpfs and the container has no egress (attach it only to an `--internal` network behind Caddy).
+1. ~~**Build and run the Docker image**~~ Done in the second follow-up below. Original note: `docker build -t gitcraft .` then the `docker run` line in the Dockerfile header. Check that labs land on the tmpfs and the container has no egress (attach it only to an `--internal` network behind Caddy).
 2. **M4 learner study** on incidents 1, 2, 5 before trusting the other 11 incidents' wording and hints.
 3. ~~Commands reference documents only the original 16 commands.~~ Done in the follow-up below.
 4. ~~Teammate check ticked before any teammate acted.~~ Done in the follow-up below.
-5. Incidents 7–14 start from seeded history instead of a trigger (for example, the commit on `main` already exists). Decide whether some should instead wait for a learner event.
-6. Hints and checks are sent to the browser with the state; a curious learner can read them in dev tools. Fine for learning; revisit if scores ever matter (they do not today).
+5. ~~Decided in the second follow-up below.~~ Incidents 7–14 start from seeded history instead of a trigger (for example, the commit on `main` already exists). Decide whether some should instead wait for a learner event.
+6. ~~Done in the second follow-up below.~~ Hints and checks are sent to the browser with the state; a curious learner can read them in dev tools. Fine for learning; revisit if scores ever matter (they do not today).
 
 ## CS Breakdown
 
@@ -77,3 +77,22 @@ Fixed:
 - **Command reference:** 6 new pages (rebase, cherry-pick, reflog, reset, revert, stash) in a new "Undo & recover" group plus the Branch group; `pull` is no longer reference-only; extra examples for `commit --amend`, `branch -m` and `push --force-with-lease`. Every example except `git init` (reference-only) was checked against the engine's parser and is accepted. The search label no longer hard-codes a count.
 
 Still open: Docker image not built (Docker Desktop not running); M4 and M6 need the user; items 5 and 6 above.
+
+## Second follow-up (6 December 2026, interactive)
+
+Done:
+- **Docker image built and run.** `docker build -t gitcraft .` succeeded (image 319 MB). Ran it with the flags in the Dockerfile header (`--read-only`, tmpfs `/labs` and `/tmp`, `--cap-drop ALL`, `no-new-privileges`, `--pids-limit 256`, `--memory 512m`): `GET /` 200, a session cookie was issued, job LL-01 opened and `git status` ran (all 200). Labs landed on the 512 MB tmpfs at `/labs`; the process runs as uid 10001. On a `docker network create --internal` network the container could not reach `1.1.1.1:443` (OSError) or resolve `github.com`, so it has no egress there.
+- **Hints and the review stay on the server until earned (item 6).** State now carries only the hints the learner asked for (`hints`) plus `hintCount`; `POST /api/hint` reveals the next one. Restart (a fresh lab) hides them again; Undo does not. The post-incident review (`what`, `prevent`, graphs) is sent only once the job is resolved. Check labels still go to the browser, because they are the job's stated goals. Checked in the built-in browser: LL-01 showed "Show a hint (1 of 3)", one click showed hint 1 with focus on it, `/api/state` had 1 hint and `review: null`, Restart went back to 0 hints. No console errors.
+- **Incidents 7–14 stay seeded (item 5), on purpose.** Each ticket describes something that has already happened ("you already committed", "you ran git reset --hard", "Priya force-pushed this morning", "last week's banner"). Waiting for a learner event would contradict the ticket text. Incidents 1–6, where the teammate acts during the job, keep their triggers.
+- **M6 transfer kit (prepared, not run on GitHub).** `transfer/` is a template repository: the bench's bookshop files (a test keeps them identical to `PROJECT_FILES`), `TICKET.md` for the learner, `.github/workflows/sam.yml` (manual "Start the drill": Sam's bot pushes `sam/saturday-hours` and opens a pull request with `gh pr create`, token limited to `contents: write` and `pull-requests: write`) and `.github/workflows/check.yml` (the same page check as the bench CI bot, `contents: read`). `tests/test_transfer.py` plays the drill with real local Git: Sam's branch conflicts in README.md after the learner's hours land on main, the check fails on the markers, and after resolving it passes with "Job delivered". Nothing was pushed to GitHub. Running it for real needs a GitHub repository of the user's and the setting "Allow GitHub Actions to create and approve pull requests".
+
+Still open: M4 learner study (needs learners); running the M6 kit on a real GitHub repository (needs the user's account).
+
+## Render free-tier prep (6 December 2026)
+
+- `Dockerfile`: creates `/labs` owned by the app user (a host without `--tmpfs` could not write labs before) and no longer pins `GITCRAFT_PORT`, so the platform's `PORT` is used.
+- `server.py`: port is `GITCRAFT_PORT`, else `PORT`, else 8765. Allowed origin is `GITCRAFT_ORIGINS`, else Render's `RENDER_EXTERNAL_URL`, so a Render deploy needs no configuration and runs in hosted mode (30-minute idle expiry).
+- `render.yaml`: one free Docker web service, health check `/`, `GITCRAFT_MAX_SESSIONS=20` (a cautious guess, not measured). `.dockerignore` now leaves out `transfer/`.
+- README: "Free hosting on Render" steps and what sleeping means for learners.
+
+Run locally the way Render would (`-e PORT=10000 -e RENDER_EXTERNAL_URL=http://127.0.0.1:10000 --memory 512m --cpus 0.1`, no tmpfs, writable root): `/labs` owned by uid 10001; the server took about 20 s to print its ready line; then `GET /` 200, new session 4.9 s, open job LL-01 7.8 s, `git status` 0.76 s, `git fetch origin` 3.3 s, hint 0.49 s, a foreign Origin refused with 403; 24.6 MiB memory and 3.9 MB of labs for one session. One learner at a time, measured on this laptop with Docker's CPU cap, not on Render itself. Not yet deployed: that needs the repository on GitHub and a Render account.

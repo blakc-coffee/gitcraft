@@ -117,6 +117,16 @@ class IncidentOne(unittest.TestCase):
         drill.lab.restore()
         self.assertEqual(len(drill.outcome()["chat"]), len(SPECS["push-rejected"]["chat"]))
 
+    def test_hints_and_review_stay_on_the_server_until_earned(self):
+        drill = Drill(self, "push-rejected")
+        state = drill.outcome()
+        self.assertEqual((state["hints"], state["hintCount"], state["review"]), ([], 3, None))
+        for shown in (1, 2, 3, 3):
+            self.assertEqual(len(drill.lab.hint()["incident"]["hints"]), shown)
+        self.assertEqual(drill.outcome()["hints"], SPECS["push-rejected"]["hints"])
+        drill.lab.restore()
+        self.assertEqual(drill.outcome()["hints"], [])
+
 
 class IncidentTwo(unittest.TestCase):
     LINE = '    <h1 class="tagline">Find your next good read in Leafton.</h1>'

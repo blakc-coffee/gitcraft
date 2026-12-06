@@ -1,0 +1,16 @@
+# The CI page check: the same rules as GitCraft's CI bot. Reads files; runs no page code.
+name: Page check
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  page-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 .github/check.py .

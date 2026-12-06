@@ -103,6 +103,8 @@ def catalogue(specs):
 class IncidentLab(Lab):
     def __init__(self, root, spec):
         self.spec = copy.deepcopy(spec)
+        # Hints stay on the server until asked for; Undo does not hide one again.
+        self.hints_shown = 0
         self._reset_incident()
         super().__init__(root, "playground")
         self.initial_incident = self._incident_snapshot()
@@ -159,6 +161,11 @@ class IncidentLab(Lab):
 
     def teammate(self):
         raise LabError("Teammates act by themselves in incident drills.")
+
+    def hint(self):
+        with self.lock:
+            self.hints_shown = min(self.hints_shown + 1, len(self.spec["hints"]))
+            return self.state()
 
     # ----- events ----------------------------------------------------------
     def _log(self, actor, kind, text, ok=True):
@@ -315,6 +322,7 @@ class IncidentLab(Lab):
         with self.lock:
             super().restore()
             self._load_incident(self.initial_incident)
+            self.hints_shown = 0
             return self.state()
 
     def state(self):
@@ -331,9 +339,12 @@ class IncidentLab(Lab):
             result["feedback"] = spec["ticket"] if not outcome["resolved"] else "Ticket resolved. Open the job report to see what happened."
             result["incident"] = {
                 "id": spec["id"], "number": spec["number"], "title": spec["title"], "ticket": spec["ticket"],
-                "areas": spec["areas"], "chat": self.chat, "hints": spec["hints"], **outcome,
+                "areas": spec["areas"], "chat": self.chat, **outcome,
+                "hints": spec["hints"][:self.hints_shown], "hintCount": len(spec["hints"]),
                 "timeline": self.timeline, "botCommits": self.bot_commits,
-                "review": {**spec["review"], "graphBefore": self.graph_before, "graphAfter": self.graph_after}}
+                # The review explains the answer, so it is sent only once the job is delivered.
+                "review": {**spec["review"], "graphBefore": self.graph_before, "graphAfter": self.graph_after}
+                if outcome["resolved"] else None}
             return result
 
 

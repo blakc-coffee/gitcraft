@@ -5,3 +5,4 @@ scripts
 *.pdf
 __pycache__
 .git
+transfer
