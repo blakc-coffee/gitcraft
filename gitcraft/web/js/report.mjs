@@ -3,7 +3,7 @@ import {$,esc} from '/js/dom.mjs';
 import {state} from '/js/store.mjs';
 import {stampFor,who} from '/js/job.mjs';
 
-const AUTHORS={Learner:'you',Sam:'sam',Priya:'priya'};
+const AUTHORS={Learner:'you','Dohn Joe':'sam',Priya:'priya'};
 
 function graphList(graph,caption){
  if(!graph)return `<figure class="mini-graph"><figcaption>${caption}</figcaption><p>Not recorded.</p></figure>`;

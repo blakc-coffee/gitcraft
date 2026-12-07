@@ -9,7 +9,7 @@ Students meet the Git problems that happen on real teams: rejected pushes, confl
 
 ### Alternatives
 - **A. Incident drills.** Each scenario is a declarative spec: a starting repo, a bot teammate who acts on learner events, a realistic ticket, and checks on the real Git state that say whether the incident is resolved. Prior art: Killercoda/Katacoda (scenario plus verify script), Oh My Git!.
-- **B. Simulated sprint.** A long-running project with a ticket board and several bots (Sam, Priya, a CI bot) committing on a timer. Conflicts arise naturally from overlapping tickets.
+- **B. Simulated sprint.** A long-running project with a ticket board and several bots (Dohn Joe, Priya, a CI bot) committing on a timer. Conflicts arise naturally from overlapping tickets.
 - **C. Real cohort.** Students paired in shared repos on the server or a real GitHub org; conflicts happen between people; an instructor dashboard watches.
 
 ### Critique
@@ -36,7 +36,7 @@ Scores (1–5) are design judgements, not measurements.
 flowchart LR
   L["Learner command<br>(whitelisted real git)"] --> E["Engine.command"]
   E -->|event| T["Trigger matcher"]
-  T -->|fires| B["Bot teammates<br>(real git as Sam/Priya)"]
+  T -->|fires| B["Bot teammates<br>(real git as Dohn Joe/Priya)"]
   B --> R[("Shared bare repo")]
   E --> R
   R --> V["Checks<br>(on repo state, not commands)"]
@@ -44,8 +44,8 @@ flowchart LR
   V -->|not yet| H["Hint ladder (3 levels)"]
 ```
 
-1. **Ticket.** Each drill opens with a team-chat style task, for example: "Add Saturday hours to the footer before the release. FYI, Sam is redesigning the footer today." The learner knows a teammate exists but not when they will act.
-2. **Triggers fire on learner events, not on a timer.** Example: after the learner's first local commit, Sam pushes to Shared. The interruption arrives at the worst moment without timing pressure.
+1. **Ticket.** Each drill opens with a team-chat style task, for example: "Add Saturday hours to the footer before the release. FYI, Dohn Joe is redesigning the footer today." The learner knows a teammate exists but not when they will act.
+2. **Triggers fire on learner events, not on a timer.** Example: after the learner's first local commit, Dohn Joe pushes to Shared. The interruption arrives at the worst moment without timing pressure.
 3. **Bots run real Git** in their own clones on the server, so learners see genuine `! [rejected] (fetch first)` messages and genuine conflict markers.
 4. **Conflicts are resolved in the editor.** Learners edit `<<<<<<<` / `=======` / `>>>>>>>` by hand. A one-click "accept theirs/ours" is only the last hint level.
 5. **Checks test outcomes, never the command sequence.** Merge, rebase and cherry-pick all pass. A drill is resolved when:
@@ -60,11 +60,11 @@ flowchart LR
 
 | # | Incident | What it teaches |
 |---|---|---|
-| 1 | Push rejected because Sam pushed first | fetch, merge, push |
+| 1 | Push rejected because Dohn Joe pushed first | fetch, merge, push |
 | 2 | Same line edited by both people | reading and resolving conflict markers |
 | 3 | Both changed the same CSS colour; ticket says "keep the brand colour" | resolving means deciding, not deleting |
-| 4 | Sam deleted the section you edited | delete/modify conflicts |
-| 5 | Merges cleanly but breaks: Sam renamed a CSS class you still use | conflict-free is not correct; the CI bot catches it |
+| 4 | Dohn Joe deleted the section you edited | delete/modify conflicts |
+| 5 | Merges cleanly but breaks: Dohn Joe renamed a CSS class you still use | conflict-free is not correct; the CI bot catches it |
 | 6 | Committed on `main` instead of a branch | branch + reset to move the commit |
 | 7 | `reset --hard` destroyed work | recovery with `reflog` |
 | 8 | Team requires linear history | rebase, conflict mid-rebase, `--continue` / `--abort` |
@@ -97,7 +97,7 @@ Current `server.py` serves one global lab and only trusts `127.0.0.1`/`localhost
 
 ## Top risks
 1. **Wider whitelist increases attack surface** (`rebase --exec`, `-i`). Exact command shapes only, fuzz-test the parser with random and malformed input, non-root container with no network.
-2. **Drills feel artificial or learners get stuck.** Realistic ticket text, event triggers instead of timers, 3-level hints, "show me what Sam did", debrief.
+2. **Drills feel artificial or learners get stuck.** Realistic ticket text, event triggers instead of timers, 3-level hints, "show me what Dohn Joe did", debrief.
 3. **Checks reject valid solutions.** Check outcomes only (content, reachability, project check). Test each drill against at least two valid solution paths.
 
 ## Standard practice
@@ -120,7 +120,7 @@ Supersedes the drill ladder and milestones above where they differ.
 - **Existing practice collections** ([Git katas](https://github.com/praqma-training/gitkatas), [When Git Attacks](https://github.com/steveperkins/when-git-attacks), [Microsoft Learn conflict exercise](https://learn.microsoft.com/en-us/training/modules/branch-merge-git/4-exercise-resolve-merge-conflicts)) are mostly isolated setup-script exercises with instructions. GitCraft differs by giving no recipe: a teammate causes the problem in a running project, and checks read the real repo state.
 
 ## Not a course: the team inbox
-- The learner **joins the Little Leaf Books team**: You, Sam (designer), Priya (developer) and a CI bot.
+- The learner **joins the Little Leaf Books team**: You, Dohn Joe (designer), Priya (developer) and a CI bot.
 - The home screen is a **team inbox** of tickets and messages, not a lesson list. Tickets are ordinary work ("Add Saturday hours", "Update the reading list"). Incidents happen *while doing that work*, because a teammate acts at the worst moment.
 - **No order is enforced.** Any ticket can be picked. Each ticket card shows which Git areas it may touch (undo, conflict, sharing, history) so learners can choose. A few tickets are marked "good first ticket".
 - **No instructions on how to fix.** The ticket states the outcome the team needs. A **field guide** (the existing Commands reference) and the 3-level hint ladder are available on request.
@@ -130,12 +130,12 @@ Supersedes the drill ladder and milestones above where they differ.
 
 | # | Ticket the learner sees | What actually happens | Real-life skill |
 |---|---|---|---|
-| 1 | Add Saturday hours to README | Sam pushed first; your push is rejected | fetch vs pull, merge, push |
-| 2 | Fix the shop tagline | Sam edited the same line | resolve conflict markers |
-| 3 | Make the header match the brand colour | Sam changed the same CSS value to something else | resolving is a decision, read the ticket |
+| 1 | Add Saturday hours to README | Dohn Joe pushed first; your push is rejected | fetch vs pull, merge, push |
+| 2 | Fix the shop tagline | Dohn Joe edited the same line | resolve conflict markers |
+| 3 | Make the header match the brand colour | Dohn Joe changed the same CSS value to something else | resolving is a decision, read the ticket |
 | 4 | Update the "On our shelf" list | Priya deleted that section in a refactor | delete/modify conflict |
 | 5 | Rename the intro class | Merges cleanly; CI bot reports the page is broken | semantic conflict, check before pushing |
-| 6 | Three people, one footer | Sam and Priya both pushed footer changes before you | multi-person conflict, merge order |
+| 6 | Three people, one footer | Dohn Joe and Priya both pushed footer changes before you | multi-person conflict, merge order |
 | 7 | Quick typo fix | You "accidentally" committed the wrong file (scenario seeds it) | undo last local commit (`reset --soft`), unstage |
 | 8 | Start the events page | Your commit landed on `main`, not a branch | move a commit to a new branch |
 | 9 | Clean up drafts | A `reset --hard` wipes an hour of work | `reflog` recovery |
@@ -149,7 +149,7 @@ Transfer task (later, outside the core): a real GitHub repo where an Actions bot
 
 ## Screens
 1. **Team inbox:** ticket cards, teammate messages, "good first ticket" markers, resolved tickets with links to their review.
-2. **Workspace:** ticket and team chat on the left, file editor in the middle, native-Git terminal on the right, and a **live state map** (Working / Staged / Commits for You, plus Shared and Sam/Priya) that highlights what the last command changed.
+2. **Workspace:** ticket and team chat on the left, file editor in the middle, native-Git terminal on the right, and a **live state map** (Working / Staged / Commits for You, plus Shared and Dohn Joe/Priya) that highlights what the last command changed.
 3. **Post-incident review:** two-lane timeline (you vs teammates), before/after commit graph, the outcome checks, and one "what would have prevented this" note.
 4. **Field guide:** the existing command reference, restyled in Blueprint.
 5. **Landing page:** the locked Blueprint concept.
@@ -170,7 +170,7 @@ Transfer task (later, outside the core): a real GitHub repo where an Actions bot
 
 ### M2. Incident engine
 - [x] Scenario spec (JSON) loader and validator.
-- [x] Team of bot actors with their own clones (Sam, Priya) and the CI bot.
+- [x] Team of bot actors with their own clones (Dohn Joe, Priya) and the CI bot.
 - [x] Event emitter in `Lab.command()` and `Lab.edit()`; trigger matcher.
 - [x] Outcome checker (content contains, no conflict markers, commit reachable from Shared `main`, project check passes).
 - [x] Event log for the review timeline.

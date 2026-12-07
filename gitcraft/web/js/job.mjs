@@ -5,7 +5,7 @@ import {counts} from '/playground.mjs';
 import {state} from '/js/store.mjs';
 import {render} from '/js/workspace.mjs';
 
-export const CREW={you:['Y','You'],sam:['S','Sam'],priya:['P','Priya'],ci:['CI','CI bot'],team:['✓','Team']};
+export const CREW={you:['Y','You'],sam:['D','Dohn Joe'],priya:['P','Priya'],ci:['CI','CI bot'],team:['✓','Team']};
 export const who=actor=>{const [initial,name]=CREW[actor]||['?',actor];return `<span class="who w-${CREW[actor]?actor:'team'}" aria-hidden="true" title="${esc(name)}">${esc(initial)}</span>`;};
 export const stampFor=job=>job.resolved?['done','DELIVERED']:job.triggered?['hold','ON HOLD']:['open','OPEN'];
 const short=id=>id?id.slice(0,7):'none';
@@ -18,7 +18,7 @@ export function stateMap(views){
   ['staged','Your staging area',`${total.prepared} staged file${total.prepared===1?'':'s'}`],
   ['commits','Your commits',`${you.branch||'detached HEAD'} at ${tip(you)}`],
   ['shared','Shared main',tip(views.origin)],
-  ['sam','Sam’s copy',tip(views.sam)],
+  ['sam','Dohn Joe’s copy',tip(views.sam)],
   ['priya','Priya’s copy',tip(views.priya)]];
 }
 

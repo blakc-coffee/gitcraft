@@ -95,7 +95,7 @@ class CollaborationTests(unittest.TestCase):
     def test_manual_teammate_workspace_commands_are_real(self):
         self.lab.edit("sam", "schedule.md", TARGET)
         self.lab.command("sam", "git add schedule.md")
-        self.assertEqual(self.lab.command("sam", 'git commit -m "Sam changes time"')["code"], 0)
+        self.assertEqual(self.lab.command("sam", 'git commit -m "Dohn Joe changes time"')["code"], 0)
         self.assertEqual(self.lab._must("you", "show", "HEAD:schedule.md"), INITIAL.strip())
         with self.assertRaises(LabError):
             self.lab.command("origin", "git status")

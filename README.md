@@ -14,7 +14,7 @@ Edit a small bookshop website, run real Git commands, and explore separate copie
 
 - **Explore a real Git workspace:** edit the bookshop files, inspect diffs, stage chosen content, and create commits.
 - **See the different versions:** compare your working file, staging area, and last commit without changing them.
-- **Understand collaboration:** switch between Your workspace, Sam's independent copy, and Shared to explore push, fetch, merge, and conflicts.
+- **Understand collaboration:** switch between Your workspace, Dohn Joe's independent copy, and Shared to explore push, fetch, merge, and conflicts.
 - **Get help without handing over control:** command examples and branch/sharing helpers fill the terminal; you still execute the command.
 - **Recover and keep exploring:** use one-step playground Undo, reconnect after an uncertain response, and inspect the actual repository state.
 
@@ -48,7 +48,7 @@ GitCraft creates **Little Leaf Books**, a fictional bookshop project, for you. Y
 
 ## Take a job from the job board
 
-Open **Job board** in the top navigation. Each job is an ordinary ticket from the Little Leaf Books crew (Sam, Priya and a CI bot). While you work, a teammate acts at the worst moment: they push first, edit the same line, or add something your change breaks. They act when you do something (commit, push, merge), never on a timer. The bench shows the ticket, crew chat, a state map and up to three hints. A job is delivered when Shared main has everyone's work, has no conflict markers and passes the CI page check, however you got there. Then **Job report** shows the timeline and what would have prevented the problem. There are 14 jobs: rejected pushes, same-line and delete/edit conflicts, a three-person conflict, a clean merge that breaks the page, a wrong file in a commit, a commit on the wrong branch, work lost to `reset --hard`, reverting a shared commit, a stale branch, a linear-history rebase, a teammate's force-push, and a secret key committed by mistake. Some jobs start with history already in place (for example a local commit you have not pushed yet); others wait for your first save or commit before a teammate acts.
+Open **Job board** in the top navigation. Each job is an ordinary ticket from the Little Leaf Books crew (Dohn Joe, Priya and a CI bot). While you work, a teammate acts at the worst moment: they push first, edit the same line, or add something your change breaks. They act when you do something (commit, push, merge), never on a timer. The bench shows the ticket, crew chat, a state map and up to three hints. A job is delivered when Shared main has everyone's work, has no conflict markers and passes the CI page check, however you got there. Then **Job report** shows the timeline and what would have prevented the problem. There are 14 jobs: rejected pushes, same-line and delete/edit conflicts, a three-person conflict, a clean merge that breaks the page, a wrong file in a commit, a commit on the wrong branch, work lost to `reset --hard`, reverting a shared commit, a stale branch, a linear-history rebase, a teammate's force-push, and a secret key committed by mistake. Some jobs start with history already in place (for example a local commit you have not pushed yet); others wait for your first save or commit before a teammate acts.
 
 ## Find your way around
 
@@ -60,13 +60,13 @@ Open **Job board** in the top navigation. Each job is an ordinary ticket from th
 | --- | --- |
 | **Home / GitCraft brand** | Explains the playground and how to start, without resetting an active session. |
 | **Workspace** | Opens the editor and Git terminal. Type a command, then press Enter or **Run command**. |
-| **Your workspace / Sam's workspace / Shared** | Switches between two independent copies and their shared repository. Switching does not fetch, merge, or make edits. You control both people. |
+| **Your workspace / Dohn Joe's workspace / Shared** | Switches between two independent copies and their shared repository. Switching does not fetch, merge, or make edits. You control both people. |
 | **File tabs + Save file** | Opens `index.html`, `styles.css`, or `README.md`. Saving writes a draft to the working file; it does not stage or commit it. |
 | **Compare versions** | Shows the working file, prepared/staged content, or last committed content. These versions can differ. |
 | **Commands** | Opens searchable explanations and examples. Your editor draft and terminal transcript stay in place. |
 | **Files** | Opens file states and optional staging/commit helpers. Close returns focus to Files. |
 | **History** | Shows actual commits and branch references. Select a commit to inspect its files; **Text view** provides a list. |
-| **Compare** | Compares a branch across Your workspace, Sam and Shared, including remembered remote refs and uncommitted work. Reading it runs no commands. |
+| **Compare** | Compares a branch across Your workspace, Dohn Joe and Shared, including remembered remote refs and uncommitted work. Reading it runs no commands. |
 | **Help** | Offers explanations and optional ideas to explore. |
 | **New branch / Share work** | New branch sits beside the branch selector; Share work stays in the sidebar. Both compose commands for the terminal; you still submit them yourself. |
 | **Undo action** | Restores the whole playground to before its last mutating action, including other workspaces and Shared. This is one-step recovery, not standard Git undo. |
@@ -105,9 +105,9 @@ Each entry explains when to use the command, what changes, what stays unchanged,
 
 Open **Compare** in the left sidebar after a commit, push, or fetch. Choose a branch to see where its saved commit has reached, what each person remembers about Shared, and any uncommitted work in their current checkout.
 
-![Comparison after a push: Your workspace and Shared have the new commit, while Sam's branch and remembered Shared ref still point to the earlier commit.](docs/screenshots/compare-workspaces.png)
+![Comparison after a push: Your workspace and Shared have the new commit, while Dohn Joe's branch and remembered Shared ref still point to the earlier commit.](docs/screenshots/compare-workspaces.png)
 
-This helps explain why pushing does not update Sam's files, or why fetching does not merge a branch. Browser drafts are labelled separately from saved files. **What is this useful for?** inside the drawer explains the distinctions. On small screens, scroll the comparison table sideways.
+This helps explain why pushing does not update Dohn Joe's files, or why fetching does not merge a branch. Browser drafts are labelled separately from saved files. **What is this useful for?** inside the drawer explains the distinctions. On small screens, scroll the comparison table sideways.
 
 Opening Compare does not fetch, merge, stage or save anything; it uses the latest state inspected by GitCraft. Different commit IDs are not treated as proof that a branch is ahead or behind. Close the drawer or press Escape to return to the workspace.
 
@@ -118,21 +118,21 @@ One learner controls **two independent clones**. A push does not instantly updat
 | Place | What lives there |
 | --- | --- |
 | **Your workspace** | Your working files, staging area, local branches, and commits. |
-| **Sam's workspace** | Another copy with its own files, staging area, branches, and commits. You make Sam's contributions yourself. |
+| **Dohn Joe's workspace** | Another copy with its own files, staging area, branches, and commits. You make Dohn Joe's contributions yourself. |
 | **Shared** | A local bare repository holding published history. It has no working folder to edit; inspect it through History. |
 
-After the first-commit example, move your opening-hours change to Sam:
+After the first-commit example, move your opening-hours change to Dohn Joe:
 
-1. In **Your workspace**, run `git push origin main`. This publishes committed work to Shared; it does not send unsaved edits or change Sam's files.
-2. Switch to **Sam's workspace** and inspect `index.html`. Switching alone has not received your update.
-3. Run `git fetch origin`. Sam now knows about published commits, but her working files have not been merged.
-4. Run `git merge origin/main`, then `git status`. Sam's branch now includes your change. Open `index.html` to inspect it.
+1. In **Your workspace**, run `git push origin main`. This publishes committed work to Shared; it does not send unsaved edits or change Dohn Joe's files.
+2. Switch to **Dohn Joe's workspace** and inspect `index.html`. Switching alone has not received your update.
+3. Run `git fetch origin`. Dohn Joe now knows about published commits, but their working files have not been merged.
+4. Run `git merge origin/main`, then `git status`. Dohn Joe's branch now includes your change. Open `index.html` to inspect it.
 
-![Sam's workspace after explicitly fetching and merging the opening-hours commit from Shared.](docs/screenshots/collaboration.png)
+![Dohn Joe's workspace after explicitly fetching and merging the opening-hours commit from Shared.](docs/screenshots/collaboration.png)
 
-To explore the other direction, stay in Sam's workspace, add a short visit note to `README.md`, and save it. Run `git add README.md`, `git commit -m "Document the opening hours"`, and `git push origin main`. Return to Your workspace and run `git fetch origin`, then open **History** before merging.
+To explore the other direction, stay in Dohn Joe's workspace, add a short visit note to `README.md`, and save it. Run `git add README.md`, `git commit -m "Document the opening hours"`, and `git push origin main`. Return to Your workspace and run `git fetch origin`, then open **History** before merging.
 
-![History after receiving Sam's published commit: origin/main is ahead of the current local main branch.](docs/screenshots/history.png)
+![History after receiving Dohn Joe's published commit: origin/main is ahead of the current local main branch.](docs/screenshots/history.png)
 
 *This is a real fetched state: Shared's known branch has moved, while your local main has not yet integrated the commit.*
 
@@ -217,7 +217,7 @@ The server uses Python's standard library; the frontend is plain HTML, CSS, and 
 | Location | Purpose |
 | --- | --- |
 | `gitcraft/engine.py` | Disposable repositories, bounded native Git commands, state inspection, and recovery. |
-| `gitcraft/incidents.py`, `gitcraft/scenarios/*.json`, `scripts/write_scenarios.py` (source of specs 03–14) | Incident drills: JSON ticket specs, bot teammates (Sam, Priya) acting with real Git in their own clones on learner events, the CI bot's read-only page check, outcome checks and the review timeline. |
+| `gitcraft/incidents.py`, `gitcraft/scenarios/*.json`, `scripts/write_scenarios.py` (source of specs 03–14) | Incident drills: JSON ticket specs, bot teammates (Dohn Joe, Priya) acting with real Git in their own clones on learner events, the CI bot's read-only page check, outcome checks and the review timeline. |
 | `gitcraft/server.py` | HTTP API, per-session labs, hosting limits and static app serving. |
 | `Dockerfile`, `Caddyfile` | Container image and example TLS proxy for hosting. |
 | `gitcraft/web/` | Landing page, job board, bench (workspace), job report and command reference. `app.js` routes between pages; `js/*.mjs` holds one module per feature (store, API, panels, editor, terminal, workspace, reference, board, job, report); `tokens.css` holds the design tokens and `workshop.css` the job screens. |

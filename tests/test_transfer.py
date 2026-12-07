@@ -51,7 +51,7 @@ class TransferKit(unittest.TestCase):
         self.assertEqual(git(root, "init").returncode, 0)
         git(root, "add", "--all")
         git(root, "commit", "-m", "Template")
-        # Sam's pull request branch, made by the same script the workflow runs.
+        # Dohn Joe's pull request branch, made by the same script the workflow runs.
         git(root, "switch", "-c", "sam/saturday-hours")
         sam.main(root)
         git(root, "commit", "-am", "Add Saturday hours and story time")
@@ -65,7 +65,7 @@ class TransferKit(unittest.TestCase):
         self.assertEqual(git(root, "merge", "--ff-only", "hours").returncode, 0)
         self.assertIn("Job open", check.job_status({"README.md": readme.read_text(encoding="utf-8"),
                                                     "index.html": (root / "index.html").read_text(encoding="utf-8")}))
-        # Sam's branch now conflicts with main in README.md.
+        # Dohn Joe's branch now conflicts with main in README.md.
         git(root, "switch", "sam/saturday-hours")
         merged = git(root, "merge", "main")
         self.assertNotEqual(merged.returncode, 0)
@@ -81,7 +81,7 @@ class TransferKit(unittest.TestCase):
             elif not inside:
                 lines.append(line)
         readme.write_text("\n".join(lines), encoding="utf-8", newline="\n")
-        git(root, "commit", "-am", "Merge main into Sam's branch; keep the owner's hours")
+        git(root, "commit", "-am", "Merge main into Dohn Joe's branch; keep the owner's hours")
         git(root, "switch", "main")
         self.assertEqual(git(root, "merge", "--no-edit", "sam/saturday-hours").returncode, 0)
         self.assertEqual(check.main(root), 0)

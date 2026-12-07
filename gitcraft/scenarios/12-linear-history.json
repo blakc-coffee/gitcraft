@@ -73,7 +73,7 @@
       "type": "contains",
       "file": "index.html",
       "text": "favourite",
-      "label": "Sam's tagline wording is kept"
+      "label": "Dohn Joe's tagline wording is kept"
     },
     {
       "type": "linear",
@@ -98,7 +98,7 @@
     "git fetch origin, git rebase origin/main, fix index.html to <h1>Find your next favourite read in Leafton.</h1>, git add index.html, git rebase --continue, git push."
   ],
   "review": {
-    "what": "Rebase rewrote your two local commits on top of Sam's. The second one touched Sam's line, so the rebase paused there for you.",
+    "what": "Rebase rewrote your two local commits on top of Dohn Joe's. The second one touched Dohn Joe's line, so the rebase paused there for you.",
     "prevent": "Rebase only commits that are not shared yet, and rebase often so each replay is small."
   }
 }

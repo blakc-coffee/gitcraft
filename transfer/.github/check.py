@@ -37,8 +37,8 @@ def job_status(files):
     if hours != [OWNER_HOURS]:
         return f"Job open: README should have exactly one hours line, {OWNER_HOURS!r} (found {hours})."
     if SAM_WORK not in html:
-        return "Job open: Sam's story-time item is not here yet. Land Sam's pull request without losing it."
-    return "Job delivered: the owner's hours and Sam's story time are both on this branch."
+        return "Job open: Dohn Joe's story-time item is not here yet. Land Dohn Joe's pull request without losing it."
+    return "Job delivered: the owner's hours and Dohn Joe's story time are both on this branch."
 
 
 def main(root):

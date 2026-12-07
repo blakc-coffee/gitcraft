@@ -22,7 +22,7 @@ Three independent council proposals and one peer-review round favored optional, 
 
 ## Bounded execution experiment
 
-If a suitable evaluation key and plan are available, use one browser runtime containing three separate repositories: You, Sam, and bare Shared. Do not boot a runtime per actor. Never put personal repository credentials in the fixture.
+If a suitable evaluation key and plan are available, use one browser runtime containing three separate repositories: You, Dohn Joe, and bare Shared. Do not boot a runtime per actor. Never put personal repository credentials in the fixture.
 
 Compare browser execution against the current native engine for:
 

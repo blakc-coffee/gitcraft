@@ -12,4 +12,4 @@ A fictional bookshop website for practising Git with a real, small project.
 
 Edit the files yourself. Preview your saved work. Prepare the changes you want to keep, then save a snapshot with a message.
 
-Try a different design on a branch, or switch to Sam's workspace and make a separate contribution. There is no required outcome.
+Try a different design on a branch, or switch to Dohn Joe's workspace and make a separate contribution. There is no required outcome.

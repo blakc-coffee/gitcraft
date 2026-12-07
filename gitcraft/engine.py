@@ -20,7 +20,7 @@ ACCESS = "Step-free entrance: north door.\n"
 PROJECT_FILES = {
     "index.html": '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Little Leaf Books</title>\n  <link rel="stylesheet" href="styles.css">\n</head>\n<body>\n  <main>\n    <p class="shop-name">Little Leaf Books</p>\n    <h1>Find your next good read.</h1>\n    <p class="intro">A small bookshop for curious readers.</p>\n    <section>\n      <h2>On our shelf</h2>\n      <ul>\n        <li>Slow Sunday Stories</li>\n        <li>A Pocket Guide to Trees</li>\n        <li>The Last Light</li>\n      </ul>\n    </section>\n    <footer>A fictional shop. A real project to experiment with.</footer>\n  </main>\n</body>\n</html>\n',
     "styles.css": '* { box-sizing: border-box; }\nbody {\n  margin: 0;\n  padding: 48px 24px;\n  background: #f6f1e7;\n  color: #293e32;\n  font-family: Georgia, serif;\n  line-height: 1.7;\n}\nmain { max-width: 620px; margin: auto; }\n.shop-name { font-family: sans-serif; font-size: 14px; }\nh1 { font-size: 42px; line-height: 1.15; font-weight: normal; }\n.intro { font-size: 18px; }\nsection { margin-top: 36px; border-top: 1px solid #b8c6b3; padding-top: 20px; }\nh2 { font-size: 22px; font-weight: normal; }\nli { padding: 5px 0; }\nfooter { margin-top: 48px; font-family: sans-serif; font-size: 12px; }\n',
-    "README.md": '# Little Leaf Books\n\nA fictional bookshop website for practising Git with a real, small project.\n\n## Files\n\n- index.html: the page and its reading list.\n- styles.css: the page colours, spacing and type.\n- README.md: notes about the project.\n\n## Explore\n\nEdit the files yourself. Preview your saved work. Prepare the changes you want to keep, then save a snapshot with a message.\n\nTry a different design on a branch, or switch to Sam\'s workspace and make a separate contribution. There is no required outcome.\n'
+    "README.md": '# Little Leaf Books\n\nA fictional bookshop website for practising Git with a real, small project.\n\n## Files\n\n- index.html: the page and its reading list.\n- styles.css: the page colours, spacing and type.\n- README.md: notes about the project.\n\n## Explore\n\nEdit the files yourself. Preview your saved work. Prepare the changes you want to keep, then save a snapshot with a message.\n\nTry a different design on a branch, or switch to Dohn Joe\'s workspace and make a separate contribution. There is no required outcome.\n'
 }
 
 
@@ -122,7 +122,7 @@ class Lab:
             self._must("you", "push", "-u", "origin", "main")
             self._must("you", "clone", "--no-hardlinks", str(self.repos / "origin"),
                        str(self.repos / "sam"))
-            self._identity("sam", "Sam")
+            self._identity("sam", "Dohn Joe")
 
     def _identity(self, actor, name):
         self._must(actor, "config", "user.name", name)
@@ -272,11 +272,11 @@ class Lab:
     def teammate(self):
         with self.lock:
             if self.mission != "collaboration":
-                raise LabError("Sam joins in the collaboration exercise.")
+                raise LabError("Dohn Joe joins in the collaboration exercise.")
             if self.sam_commit:
-                raise LabError("Sam's update has already been published. Restore the lesson to repeat it.")
+                raise LabError("Dohn Joe's update has already been published. Restore the lesson to repeat it.")
             if self._must("sam", "status", "--porcelain"):
-                raise LabError("Sam has unsaved work. Commit or restore it before publishing the authored update.")
+                raise LabError("Dohn Joe has unsaved work. Commit or restore it before publishing the authored update.")
             self._save_undo()
             (self.repos / "sam" / "accessibility.md").write_text(ACCESS, encoding="utf-8")
             self._must("sam", "add", "--", "accessibility.md")
@@ -285,7 +285,7 @@ class Lab:
             result = self._git("sam", "push", "origin", "main")
             if result["code"]:
                 self.sam_commit = None
-                raise LabError("Sam could not push. Restore the lesson and try the intended sequence.")
+                raise LabError("Dohn Joe could not push. Restore the lesson and try the intended sequence.")
             public = {key: result[key] for key in ("code", "output")}
             self.events.append({"actor": "sam", "command": "Authored teammate update", **public})
             return {**public, "state": self.state()}
@@ -529,13 +529,13 @@ class Lab:
                 remote = self._ref("origin", "main")
                 retains = bool(self.sam_commit) and self._git("you", "merge-base", "--is-ancestor", self.sam_commit, "HEAD")["code"] == 0
                 complete = saved and clean and retains and self._text("you", "HEAD", "accessibility.md") == ACCESS and remote == self._ref("you", "HEAD")
-                feedback = "Publish the 11:00 start time while keeping Sam's step-free entrance update."
+                feedback = "Publish the 11:00 start time while keeping Dohn Joe's step-free entrance update."
                 if self.sam_commit and views["you"]["tracking"] != remote:
                     feedback = "Origin has changed. Your locally remembered origin/main may be out of date. What would refresh that knowledge?"
                 elif self.sam_commit and not retains:
-                    feedback = "Your clone knows about Sam's update, but your current branch has not integrated it yet."
+                    feedback = "Your clone knows about Dohn Joe's update, but your current branch has not integrated it yet."
                 elif retains and remote != self._ref("you", "HEAD"):
-                    feedback = "Your branch includes Sam's commit. Check the project contents, then publish the combined work."
+                    feedback = "Your branch includes Dohn Joe's commit. Check the project contents, then publish the combined work."
             if complete:
                 feedback = "Task complete. Explain what changed, what stayed local, and how you verified the result."
             return {"lessonId": self.root.name, "mission": self.mission, "canUndo": self.undo_available, "views": views, "complete": complete,

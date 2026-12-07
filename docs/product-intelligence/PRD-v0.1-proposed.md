@@ -37,7 +37,7 @@ The desired outcome is independent foundational use: inspect, create intentional
 
 Existing tools already cover visual command practice and multiple repositories. [Learn Git Branching](https://github.com/pcottle/learnGitBranching) provides visual exercises; [Oh My Git!](https://ohmygit.org/) combines real Git and multi-repository learning. GitCraft's differentiation remains a testable proposition: coherent practice that teaches diagnosis and then demonstrates transfer after help disappears.
 
-The strongest product moment is not watching a graph animate. It is a learner saying: “Sam has pushed a change, my local information is stale, and I know how to inspect and integrate it without losing either contribution.”
+The strongest product moment is not watching a graph animate. It is a learner saying: “Dohn Joe has pushed a change, my local information is stale, and I know how to inspect and integrate it without losing either contribution.”
 
 Keep the product only if this outcome is meaningfully better or easier to attain than with a simpler exercise pack or established tools. A more attractive interface, more commands, and more lessons are insufficient proof.
 
@@ -58,11 +58,11 @@ A browser-native Git/WASM implementation is an alternative execution substrate f
 
 The learning loop is a concrete task → selected prediction → edit or command → native output and relevant state evidence → explanation or hint → retry → unfamiliar task with less assistance. Predictions appear only at important conceptual changes.
 
-Begin with a small text project. When collaboration becomes relevant, introduce three distinct places: **Your workspace**, **Sam's workspace**, and **Origin**. The first two are independent clones with separate files, staging areas, branches, and locally known remote state. Origin is a bare repository, inspected through history/refs without working files or staging.
+Begin with a small text project. When collaboration becomes relevant, introduce three distinct places: **Your workspace**, **Dohn Joe's workspace**, and **Origin**. The first two are independent clones with separate files, staging areas, branches, and locally known remote state. Origin is a bare repository, inspected through history/refs without working files or staging.
 
-The learner can explicitly take control of either person's workspace in early lessons. Switching is a teaching feature, not a Git command. The active repository remains unmistakable. Later, Sam performs deterministic authored actions and the learner loses privileged access to Sam's internals. There is no live multiplayer and no invented AI persona required.
+The learner can explicitly take control of either person's workspace in early lessons. Switching is a teaching feature, not a Git command. The active repository remains unmistakable. Later, Dohn Joe performs deterministic authored actions and the learner loses privileged access to Dohn Joe's internals. There is no live multiplayer and no invented AI persona required.
 
-One example: both people start from the same revision. Sam commits and pushes an accessibility correction. The learner has independently changed the schedule. The learner's attempted push is rejected. They inspect what they know, fetch, integrate both intentions, resolve an overlap if present, and verify the remote result. A later assessment repeats the underlying problem with different files and no observer view.
+One example: both people start from the same revision. Dohn Joe commits and pushes an accessibility correction. The learner has independently changed the schedule. The learner's attempted push is rejected. They inspect what they know, fetch, integrate both intentions, resolve an overlap if present, and verify the remote result. A later assessment repeats the underlying problem with different files and no observer view.
 
 The exercise must reveal unchanged state too. A teammate's push does not refresh the learner's clone. Fetch is not automatically integration. A branch is not a person's workspace. Removing conflict markers does not establish that the result is correct. These are the teaching opportunities that justify multiple perspectives.
 

@@ -9,7 +9,7 @@ Web. Local prototype: Python standard library, native Git, buildless HTML/CSS/Ja
 Absolute beginners and learners who know commands but struggle with collaboration. Help them understand, inspect and recover shared Git work. Browser-first exploration should eventually transfer to an ordinary real-Git task. No learner efficacy has been established.
 
 ## Current experience
-A full-window file workspace with a fictional bookshop website: index.html, styles.css and README.md. Learners author edits themselves, save files, preview the result, prepare selected content and explicitly commit it. They control separate You and Sam clones connected to Shared. Switching views, opening help, previewing and inspecting history do not author changes. Graph/history, file versions, explanations and commands are optional disclosures. No lesson gates or canned edits.
+A full-window file workspace with a fictional bookshop website: index.html, styles.css and README.md. Learners author edits themselves, save files, preview the result, prepare selected content and explicitly commit it. They control separate You and Dohn Joe clones connected to Shared. Switching views, opening help, previewing and inspecting history do not author changes. Graph/history, file versions, explanations and commands are optional disclosures. No lesson gates or canned edits.
 
 ## Constraints
 Single local learner; native Git source of truth; supplied project files only; no hosted hostile-code execution. Unlimited help, no scores, lives, timers or attempt penalties. One-step whole-playground Undo is an application convenience. Existing legacy exercise fixtures remain regression coverage, not the current home experience.

@@ -22,18 +22,18 @@
   ],
   "checks": [
     {"type": "contains", "file": "README.md", "text": "Saturday", "label": "Shared main has the Saturday hours"},
-    {"type": "contains", "file": "index.html", "text": "12 Elm Row", "label": "Shared main still has Sam's footer"},
+    {"type": "contains", "file": "index.html", "text": "12 Elm Row", "label": "Shared main still has Dohn Joe's footer"},
     {"type": "bot_commits_reachable", "label": "Every teammate commit is still on Shared main"},
     {"type": "no_conflict_markers", "label": "No conflict markers in any file"},
     {"type": "page_check", "label": "CI page check passes"}
   ],
   "hints": [
     "Read the push message carefully. What does Shared have that your copy does not?",
-    "Your copy needs Sam's commit before Shared will accept yours. Get the new commits, combine them with your work, then push again.",
+    "Your copy needs Dohn Joe's commit before Shared will accept yours. Get the new commits, combine them with your work, then push again.",
     "Run git fetch origin, then git merge origin/main, then git push."
   ],
   "review": {
-    "what": "Sam pushed while you were working, so Shared main moved ahead of your copy. Git refused your push instead of silently discarding Sam's commit.",
+    "what": "Dohn Joe pushed while you were working, so Shared main moved ahead of your copy. Git refused your push instead of silently discarding Dohn Joe's commit.",
     "prevent": "Fetch before you push (or before you start), so you learn about teammates' commits while they are easy to combine."
   }
 }

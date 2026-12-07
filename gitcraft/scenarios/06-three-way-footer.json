@@ -72,7 +72,7 @@
       "chat": [
         {
           "from": "priya",
-          "text": "And the phone number, on top of Sam's address. Pushed."
+          "text": "And the phone number, on top of Dohn Joe's address. Pushed."
         }
       ]
     }
@@ -88,7 +88,7 @@
       "type": "contains",
       "file": "index.html",
       "text": "12 Elm Row",
-      "label": "Sam's address is kept"
+      "label": "Dohn Joe's address is kept"
     },
     {
       "type": "contains",
@@ -115,7 +115,7 @@
     "One valid line: <footer>A fictional shop. A real project to experiment with. · 12 Elm Row · 01234 567890 · Open Saturdays</footer>"
   ],
   "review": {
-    "what": "Sam and Priya both changed the footer, one after the other, before you published. Your edit was based on an older footer, so it conflicted with their combined line.",
+    "what": "Dohn Joe and Priya both changed the footer, one after the other, before you published. Your edit was based on an older footer, so it conflicted with their combined line.",
     "prevent": "Pull before starting on a busy file, and keep shared lines like the footer short-lived: small commits, pushed soon."
   }
 }

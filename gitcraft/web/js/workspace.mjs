@@ -43,7 +43,7 @@ function renderWorkspace(){
  $('open-goal-file').textContent=current.bare?'Open your workspace notes':'Open project notes';
  $('compare-toggle').hidden=!state.views.sam||!state.views.origin;
  document.querySelectorAll('[data-actor]').forEach(button=>{button.hidden=!state.views[button.dataset.actor];button.setAttribute('aria-pressed',String(button.dataset.actor===actor));});
- $('workspace-note').textContent=current.bare?'Lab observation: the actual shared repository.':actor==='sam'?'Sam’s independent copy. Your copy stays separate.':'Your independent copy. Shared changes arrive only when you fetch.';
+ $('workspace-note').textContent=current.bare?'Lab observation: the actual shared repository.':actor==='sam'?'Dohn Joe’s independent copy. Your copy stays separate.':'Your independent copy. Shared changes arrive only when you fetch.';
  const branches=current.graph.refs.filter(ref=>ref.name.startsWith('refs/heads/')).map(ref=>shortRef(ref.name));
  $('branch').innerHTML=branches.map(branch=>`<option value="${esc(branch)}">${esc(branch)}</option>`).join('');$('branch').value=current.branch;
  $('branch-description').textContent=current.bare?'Shared is a bare repository, with no working folder.':`Viewing ${names[actor].toLowerCase()} on ${current.branch||'detached HEAD'}.`;

@@ -1,4 +1,4 @@
-"""Sam's scripted change for the transfer drill: wrong Saturday hours plus a story-time item.
+"""Dohn Joe's scripted change for the transfer drill: wrong Saturday hours plus a story-time item.
 
 The hours line sits exactly where the learner's ticket asks for the owner's hours,
 so the two pull requests conflict in README.md once either one is merged.
@@ -18,7 +18,7 @@ def main(root):
         path = Path(root) / name
         text = path.read_text(encoding="utf-8")
         if old not in text:
-            sys.exit(f"Sam could not find {old!r} in {name}; has the template changed?")
+            sys.exit(f"Dohn Joe could not find {old!r} in {name}; has the template changed?")
         path.write_text(text.replace(old, new, 1), encoding="utf-8", newline="\n")
 
 

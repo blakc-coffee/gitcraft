@@ -33,7 +33,7 @@ class BrandColour(unittest.TestCase):
         drill.run("git merge origin/main", ok=False)
         drill.resolve("styles.css", self.LINE)
         drill.run("git add styles.css")
-        drill.run('git commit -m "Keep brand green, take Sam spacing"')
+        drill.run('git commit -m "Keep brand green, take Dohn Joe spacing"')
         drill.run("git push")
         delivered(self, drill)
 
@@ -92,7 +92,7 @@ class ThreeWayFooter(unittest.TestCase):
     def start(self):
         drill = Drill(self, "three-way-footer")
         drill.edit("index.html", "experiment with.</footer>", "experiment with. · Open Saturdays</footer>")
-        self.assertEqual(len(drill.outcome()["botCommits"]), 1)  # Sam acted on the save
+        self.assertEqual(len(drill.outcome()["botCommits"]), 1)  # Dohn Joe acted on the save
         drill.run("git add index.html")
         drill.run('git commit -m "Open Saturdays"')
         self.assertEqual(len(drill.outcome()["botCommits"]), 2)  # Priya acted on the commit

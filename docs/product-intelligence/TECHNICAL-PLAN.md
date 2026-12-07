@@ -73,7 +73,7 @@ Hints use the actual changed and unchanged facts. Explanations should be short a
 
 Checkpoint all repositories, working files including untracked content, indexes, operation state, refs/config within the lab, and the scenario event cursor. Pause the action queue while capturing/restoring; verify completeness before publishing a checkpoint. Replay uses recorded actor order and fixture version; it need not reproduce wall-clock timestamps or commit hashes unless metadata is controlled.
 
-Restore returns the whole lab to one consistent point, including Sam and origin. A partial rewind would teach impossible histories. Assessment checkpoints are disabled as an aid; a restart begins a new attempt, not an independent success.
+Restore returns the whole lab to one consistent point, including Dohn Joe and origin. A partial rewind would teach impossible histories. Assessment checkpoints are disabled as an aid; a restart begins a new attempt, not an independent success.
 
 ## Execution, privacy, and lifecycle
 
@@ -98,7 +98,7 @@ During the pilot a facilitator can verify evidence locally. For the MVP, a trans
 | Edit A → stage A → edit B → commit | Commit contains A, working file retains B, observations and feedback agree | R2, R3, R6 |
 | Selected file + ignored/untracked scratch | Only intended content enters the commit; ignore does not retroactively untrack existing content | R2, R3 |
 | Branch/merge fixtures | Correct active branch/HEAD, fast-forward and non-fast-forward outcomes; dirty-worktree cases preserve edits or produce native refusal as appropriate; no fictional separate folders | R3 |
-| Sam push, then learner fetch | No automatic update in learner; fetch changes the intended local observations without implicit integration in this fixture | R3, R4 |
+| Dohn Joe push, then learner fetch | No automatic update in learner; fetch changes the intended local observations without implicit integration in this fixture | R3, R4 |
 | Divergent push | Rejection preserves local work; later integration retains both required contributions | R4, R6 |
 | Conflict, abort, resolve | Correct unmerged observation; abort clean-start fixture restores expected state; completed merge preserves both intentions | R5, R6 |
 | Unstage, restore, revert | Correct layer affected; unwanted edit discard distinguished from undoing a committed change | R5 |

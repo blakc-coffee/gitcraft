@@ -16,7 +16,7 @@ Eleven engine checks passed: staged versus working content; incorrect commits; a
 
 Five HTTP checks passed after fixing a Windows socket reset caused by rejecting a POST with an unread body: API roundtrip/output boundary; static assets/security headers; Host/path rejection; unsupported command response; and token/Origin rejection. JavaScript syntax and Python compilation checks passed.
 
-Browser verification completed the staging save/add/edit/commit/restore workflow with correct versions and task completion; published Sam's update; inspected Origin; switched perspectives; hid learning aids; and checked keyboard navigation from command input to Run. Desktop and narrow viewport screenshots are in `.impeccable/review/`; inspected layouts showed no horizontal document overflow. The viewport override was reset.
+Browser verification completed the staging save/add/edit/commit/restore workflow with correct versions and task completion; published Dohn Joe's update; inspected Origin; switched perspectives; hid learning aids; and checked keyboard navigation from command input to Run. Desktop and narrow viewport screenshots are in `.impeccable/review/`; inspected layouts showed no horizontal document overflow. The viewport override was reset.
 
 An independent read-only source/screenshot review returned **ship for the local prototype**, with no blocking defects. It did not independently execute tests, a browser or a screen reader. Its next-pass inspection item is asynchronous focus continuity after Save; this has not been established as a defect or fully tested.
 

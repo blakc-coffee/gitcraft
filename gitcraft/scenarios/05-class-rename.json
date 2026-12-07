@@ -22,18 +22,18 @@
   "checks": [
     {"type": "contains", "file": "styles.css", "text": ".lead", "label": "Shared main has the .lead style"},
     {"type": "not_contains", "file": "index.html", "text": "class=\"intro\"", "label": "No element still uses the old intro class"},
-    {"type": "contains", "file": "index.html", "text": "New arrivals every Thursday", "label": "Shared main keeps Sam's new arrivals note"},
+    {"type": "contains", "file": "index.html", "text": "New arrivals every Thursday", "label": "Shared main keeps Dohn Joe's new arrivals note"},
     {"type": "bot_commits_reachable", "label": "Every teammate commit is still on Shared main"},
     {"type": "no_conflict_markers", "label": "No conflict markers in any file"},
     {"type": "page_check", "label": "CI page check passes"}
   ],
   "hints": [
     "Git said the merge was clean. Does a clean merge mean the page is correct? Read the CI bot's message.",
-    "Sam's new paragraph uses the class you just renamed. Search index.html for intro after merging Shared.",
-    "Change Sam's line to <p class=\"lead\">New arrivals every Thursday.</p>, then git add index.html, git commit -m \"Use lead for new arrivals\", git push."
+    "Dohn Joe's new paragraph uses the class you just renamed. Search index.html for intro after merging Shared.",
+    "Change Dohn Joe's line to <p class=\"lead\">New arrivals every Thursday.</p>, then git add index.html, git commit -m \"Use lead for new arrivals\", git push."
   ],
   "review": {
-    "what": "Your rename and Sam's new paragraph touched different lines, so Git merged them without a conflict. But Sam's paragraph still used the old class name, so the combined page was broken. Only the page check noticed.",
+    "what": "Your rename and Dohn Joe's new paragraph touched different lines, so Git merged them without a conflict. But Dohn Joe's paragraph still used the old class name, so the combined page was broken. Only the page check noticed.",
     "prevent": "After every merge, check the combined result (preview it, run the checks) before pushing. A clean merge only means the lines did not overlap."
   }
 }

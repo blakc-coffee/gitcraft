@@ -30,7 +30,7 @@ The first slice must cover both the simple local mental model and the proposed m
 
 1. Open an authorized browser session; choose new-to-Git or attempt short placement.
 2. In a one-clone fixture, edit → stage → edit again → commit. Ask one prediction and show precise evidence.
-3. In a two-clone fixture, inspect Sam's action, return to the learner clone, encounter stale knowledge and divergent history, and preserve both contributions.
+3. In a two-clone fixture, inspect Dohn Joe's action, return to the learner clone, encounter stale knowledge and divergent history, and preserve both contributions.
 4. Show a tiered hint when requested; accept supported alternate correct solutions.
 5. Restore the whole lesson to a known checkpoint and verify that every repository is consistent.
 6. Complete a changed task in ordinary installed Git with documentation allowed and no observer.

@@ -1,12 +1,12 @@
-# "Start the drill": Sam opens a pull request that will conflict with your ticket.
+# "Start the drill": Dohn Joe opens a pull request that will conflict with your ticket.
 # Needs: Settings > Actions > General > Workflow permissions >
 #   "Allow GitHub Actions to create and approve pull requests".
-name: Start the drill (Sam opens a PR)
+name: Start the drill (Dohn Joe opens a PR)
 on: workflow_dispatch
 
 permissions:
-  contents: write        # push Sam's branch
-  pull-requests: write   # open Sam's pull request
+  contents: write        # push Dohn Joe's branch
+  pull-requests: write   # open Dohn Joe's pull request
 
 jobs:
   sam:
@@ -16,21 +16,21 @@ jobs:
         with:
           ref: main
           persist-credentials: true   # the next step pushes with the built-in token
-      - name: Sam edits README.md and index.html on a branch
+      - name: Dohn Joe edits README.md and index.html on a branch
         run: |
           if git ls-remote --exit-code --heads origin sam/saturday-hours; then
-            echo "Sam's branch already exists. Delete sam/saturday-hours to run the drill again."; exit 1
+            echo "Dohn Joe's branch already exists. Delete sam/saturday-hours to run the drill again."; exit 1
           fi
-          git config user.name "Sam (GitCraft bot)"
+          git config user.name "Dohn Joe (GitCraft bot)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c sam/saturday-hours
           python3 .github/sam.py .
           git commit -am "Add Saturday hours and story time"
           git push -u origin sam/saturday-hours
-      - name: Sam opens the pull request
+      - name: Dohn Joe opens the pull request
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh pr create --base main --head sam/saturday-hours \
             --title "Saturday hours and story time" \
-            --body "Added our Saturday hours to the README and story time to the shelf list. Can someone review? (Sam, GitCraft bot)"
+            --body "Added our Saturday hours to the README and story time to the shelf list. Can someone review? (Dohn Joe, GitCraft bot)"

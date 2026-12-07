@@ -1,6 +1,6 @@
 """Incident drills: JSON scenarios, bot teammates, event triggers and outcome checks.
 
-A drill is a playground lab (Little Leaf Books, Shared, Sam's clone) plus
+A drill is a playground lab (Little Leaf Books, Shared, Dohn Joe's clone) plus
 Priya's clone, a ticket, triggers that fire on learner events (never timers),
 and checks that read the real repository state (never the command sequence).
 """
@@ -13,7 +13,7 @@ from .engine import Lab, LabError
 
 SPECS = Path(__file__).parent / "scenarios"
 BOTS = ("sam", "priya")
-TEAM = {"sam": "Sam", "priya": "Priya", "ci": "CI bot"}
+TEAM = {"sam": "Dohn Joe", "priya": "Priya", "ci": "CI bot"}
 EVENTS = {"save", "commit", "push", "push_rejected", "fetch", "merge", "merge_conflict",
           "pull", "rebase", "rebase_conflict", "reset", "revert", "cherry-pick", "stash", "switch", "branch"}
 CHECKS = {"contains", "not_contains", "no_conflict_markers", "bot_commits_reachable", "page_check", "linear", "never_in_history"}
@@ -111,7 +111,7 @@ class IncidentLab(Lab):
 
     # ----- setup -----------------------------------------------------------
     def _setup(self):
-        super()._setup()  # you + Shared + Sam's clone with the bookshop project
+        super()._setup()  # you + Shared + Dohn Joe's clone with the bookshop project
         self._must("you", "clone", "--no-hardlinks", str(self.repos / "origin"), str(self.repos / "priya"))
         self._identity("priya", "Priya")
         for action in self.spec.get("seed", []):
@@ -149,7 +149,7 @@ class IncidentLab(Lab):
 
     def _learner_only(self, actor):
         if actor != "you":
-            raise LabError("Sam and Priya work in their own clones. Use your workspace for this ticket.")
+            raise LabError("Dohn Joe and Priya work in their own clones. Use your workspace for this ticket.")
 
     def edit(self, actor, name, content):
         self._learner_only(actor)

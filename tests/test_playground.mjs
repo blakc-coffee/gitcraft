@@ -39,7 +39,7 @@ test('comparison distinguishes published history from an unfetched collaborator 
  const views=collaborators();views.you.graph.refs[0].target='b';views.you.head='b';views.origin.graph.refs[0].target='b';
  const result=compareWorkspaces(views);
  assert.equal(result.copies[0].relation,'same');assert.equal(result.copies[1].relation,'different');assert.equal(result.copies[1].memory,'different');
- assert.match(result.summary,/Pushing does not update Sam’s files/);
+ assert.match(result.summary,/Pushing does not update Dohn Joe’s files/);
  views.sam.graph.refs[1].target='b';
  const fetched=compareWorkspaces(views).copies[1];assert.equal(fetched.memory,'same');assert.equal(fetched.relation,'different');
 });

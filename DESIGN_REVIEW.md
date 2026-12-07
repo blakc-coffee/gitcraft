@@ -16,11 +16,11 @@ Product boundary: this is introductory guided practice. A complete zero-to-indep
 
 ## Current file-first revision — 3 November 2026
 
-Supersedes the guided stepper and graph-first home. Files/editor are primary; optional saved-site preview shows actual HTML/CSS. No start-time presets or automatic teammate contribution. Each learner authors changes and explicitly saves, prepares and commits. You and Sam are separate clones; viewing either does not mutate it. Graph/history and console start closed.
+Supersedes the guided stepper and graph-first home. Files/editor are primary; optional saved-site preview shows actual HTML/CSS. No start-time presets or automatic teammate contribution. Each learner authors changes and explicitly saves, prepares and commits. You and Dohn Joe are separate clones; viewing either does not mutate it. Graph/history and console start closed.
 
 Verification: previous full Python suite passed 23 checks and JS suite passed 12 checks. After adding the three-file sample and read-only preview routes, nine targeted Python checks passed (new authored-project/isolation test plus eight HTTP tests). Desktop and mobile browser verification is recorded during the current iteration; no claim of beginner learning efficacy.
 
-Responsive browser inspection: 1440×900 and 390×844 layouts inspected. Desktop file editing with side-by-side styled preview worked; narrow layout retained the editor with Files disclosure and preview toggle. Verified a manually authored book change appeared in saved preview, explicit prepare and commit produced a real history entry, and Sam retained her original book list. Fixed the mobile branch label so its accessible name remains available. History is closed by default and can be opened/closed independently.
+Responsive browser inspection: 1440×900 and 390×844 layouts inspected. Desktop file editing with side-by-side styled preview worked; narrow layout retained the editor with Files disclosure and preview toggle. Verified a manually authored book change appeared in saved preview, explicit prepare and commit produced a real history entry, and Dohn Joe retained their original book list. Fixed the mobile branch label so its accessible name remains available. History is closed by default and can be opened/closed independently.
 
 Keyboard verification: Ctrl+S saved an authored README change without staging or committing it. Reset restored the original sample after disposable browser checks. Temporary viewport overrides were cleared. Native Git tests and JavaScript syntax checks passed; hosted execution, real beginner sessions and final theme selection remain unvalidated.
 
