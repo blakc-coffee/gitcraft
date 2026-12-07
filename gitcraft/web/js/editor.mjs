@@ -2,9 +2,10 @@ import {$} from '/js/dom.mjs';
 import {api,showCommandFeedback} from '/js/api.mjs';
 import {closeFiles,panel,syncPanels} from '/js/panels.mjs';
 import {actor,busy,draftKey,draftStorageAvailable,drafts,file,hasDraft,needsReconnect,previewKey,previewOpen,set,snapshot,state,version,view} from '/js/store.mjs';
+import {renderGuide} from '/js/guide.mjs';
 import {render,renderFiles} from '/js/workspace.mjs';
 
-export function rememberDrafts(){try{localStorage.setItem('gitcraft-playground-drafts',JSON.stringify(drafts));set.draftStorageAvailable=true;}catch{set.draftStorageAvailable=false;}renderStorageNotice();}
+export function rememberDrafts(){try{localStorage.setItem('gitcraft-playground-drafts',JSON.stringify(drafts));set.draftStorageAvailable=true;}catch{set.draftStorageAvailable=false;}renderStorageNotice();renderGuide();}
 export function renderStorageNotice(){
  $('storage-warning').hidden=draftStorageAvailable;
  $('storage-warning').textContent=draftStorageAvailable?'':'Browser draft recovery is unavailable. Keep this tab open and copy unsaved text before refreshing. Save file writes to the running playground, not a permanent backup.';

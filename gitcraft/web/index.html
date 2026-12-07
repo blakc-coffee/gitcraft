@@ -130,6 +130,11 @@ python -S -m gitcraft.server</code></pre>
    <div id="actors" role="group" aria-label="Active workspace"><button data-actor="you" aria-pressed="true">Your workspace</button><button data-actor="sam" aria-pressed="false">Dohn Joe’s workspace</button><button data-actor="origin" aria-pressed="false">Shared</button>
    </div><span id="workspace-note">Your files. Your changes.</span>
   </div>
+  <section id="coach" class="coach" aria-label="Step guide" tabindex="-1" hidden>
+   <p id="coach-now" class="coach-now" aria-live="polite"><span class="coach-count">Loading your workspace…</span></p>
+   <button id="coach-toggle" class="text-button coach-toggle" aria-controls="coach-steps" aria-expanded="false">All steps</button>
+   <ol id="coach-steps" class="coach-steps" hidden></ol>
+  </section>
   <main id="workspace" aria-busy="true" hidden>
    <nav class="tool-rail" aria-label="Workspace tools"><span class="rail-label">WORKSPACE</span><button id="files-toggle" aria-expanded="false">Files</button><button id="history-toggle" aria-expanded="false">History</button><button id="compare-toggle" aria-expanded="false" aria-controls="compare-panel">Compare</button><button id="help-toggle" aria-expanded="false">Help</button><button id="share-toggle" aria-expanded="false" aria-controls="action-panel">Share work</button><span class="rail-foot">Local practice<br>Nothing runs for you.</span>
    </nav>
@@ -209,6 +214,7 @@ This runs real Git in your local practice repository. Nothing runs until you sub
      <h2 tabindex="-1" id="help-heading">Explore this project</h2><button id="close-help" class="text-button">Close</button>
     </div>
     <p>This is a small fictional bookshop website. Change its files yourself, preview what you’ve saved, and explore how Git keeps the different versions.</p>
+    <button id="take-tour" class="tour-replay">Take the tour: what each part of the screen does</button>
     <details id="first-goal" class="first-goal">
      <summary>Keep a change of your own</summary>
      <p>Add Saturday opening hours to README.md, or choose another small text change. Aim to record that change in a commit you can find again.</p><button id="open-goal-file" class="text-button">Open project notes</button>
@@ -260,6 +266,9 @@ This runs real Git in your local practice repository. Nothing runs until you sub
      <p><span class="who w-priya" aria-hidden="true">P</span><span><b>Priya</b> · development. Refactors and reviews.</span></p>
      <p><span class="who w-ci" aria-hidden="true">CI</span><span><b>CI bot</b> · checks the page on Shared after every push.</span></p>
     </section>
+    <section class="crew-card progress-card" aria-labelledby="progress-heading"><h2 id="progress-heading">Your progress</h2>
+     <p><b id="progress-count"></b><span>Saved in this browser only. Clearing site data, a private window or another device starts fresh.</span><button id="progress-clear" class="text-button" hidden>Clear saved progress</button></p>
+    </section>
     <p class="board-note">Teammates act when you do something (commit, push, merge), never on a timer. Each job is checked on Shared, not on the commands you typed, so any valid fix counts.</p>
    </aside></main>
   <main id="report-page" class="report-page" aria-labelledby="report-heading" hidden>
@@ -284,4 +293,5 @@ This runs real Git in your local practice repository. Nothing runs until you sub
    </div></main>
   <footer class="status-bar">
    <div id="feedback" role="status" aria-live="polite">Open a file and make it your own. Type git status to inspect this repository.</div><button id="undo" class="text-button" title="Restores all workspaces and Shared to before the last playground action" disabled>Undo action</button>
-  </footer></body></html>
+  </footer>  <div id="tour" class="tour" hidden><div id="tour-spot" class="tour-spot" aria-hidden="true"></div><section id="tour-card" class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title"></section></div>
+</body></html>

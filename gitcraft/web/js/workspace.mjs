@@ -6,6 +6,8 @@ import {closeActionPanel,closeFiles,closeHelp,newBranch,panel,renderComparison,r
 import {actor,busy,commandHistory,drafts,file,hasDraft,needsReconnect,projectFiles,set,snapshot,state,transcripts,version,view} from '/js/store.mjs';
 import {appendOutput} from '/js/terminal.mjs';
 import {renderJob} from '/js/job.mjs';
+import {renderGuide} from '/js/guide.mjs';
+import {maybeStartTour} from '/js/tour.mjs';
 
 export function restoreControls(){
  document.querySelectorAll('#workspace button,#workspace input,#workspace select,#workspace textarea,#actors button,.project-actions select,#action-panel button,#action-panel input,#action-panel select').forEach(el=>{el.disabled=busy||!state;});
@@ -35,7 +37,7 @@ export function renderFiles(){
  $('commit-note').textContent=total.conflicts?'Resolve the highlighted file before committing the merge.':total.prepared?'A commit records staged content, not every edit.':'Stage a changed file for your next commit.';
  $('flow').innerHTML=current.bare?'<span>Shared repository</span><strong>Snapshots and branch names, without a working folder.</strong>':`<div class="${total.working?'active':''}"><strong>Working files</strong><span>${total.working} unstaged change${total.working===1?'':'s'}</span></div><span class="flow-arrow" aria-hidden="true">→</span><div class="${total.prepared?'active':''}"><strong>Staged</strong><span>${total.prepared} file${total.prepared===1?'':'s'}</span></div><span class="flow-arrow" aria-hidden="true">→</span><span><strong>Known snapshots</strong>${current.graph.commits.length}${current.graph.truncated?'+':''} saved version${current.graph.commits.length===1?'':'s'}</span>`;
 }
-export function render(){renderWorkspace();renderJob();}
+export function render(){renderWorkspace();renderJob();renderGuide();maybeStartTour();}
 function renderWorkspace(){
  if(!state.views[actor])set.actor='you';
  if(!projectFiles().includes(file))set.file=projectFiles()[0];

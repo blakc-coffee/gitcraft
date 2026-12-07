@@ -158,3 +158,34 @@ export const commandCatalog=[
  {id:'clone',group:'Start a project',referenceOnly:true,summary:'Create your own local copy of a repository.',when:'You want to start working on a project that already has a Git repository.',changes:'Git creates a local repository, receives history and normally checks out a working copy.',stays:'Your future file edits and commits remain local until you share them.',note:'Your copy and Dohn Joe’s copy are already cloned in GitCraft. Repository URLs and authentication are covered in real-Git practice.',examples:[['git clone <repository-url>','Replace the placeholder with a repository you are authorized to access.']]},
  {id:'pull',group:'Collaborate',summary:'Fetch and then integrate remote work.',when:'You deliberately want to receive and integrate changes in one operation.',changes:'Git fetches, then integrates according to the chosen options and branch configuration, such as merge or rebase.',stays:'It does not publish your commits or update someone else’s working folder.',note:'pull is fetch plus merge (or rebase) in one step. Running git fetch first lets you inspect what arrived before you combine it.',examples:[['git pull','Fetch Shared and merge its branch into yours.'],['git pull --rebase','Fetch Shared, then replay your local commits on top of it for a straight history.']]}
 ].map(command=>({...command,name:'git '+command.id,docs:'https://git-scm.com/docs/git-'+command.id}));
+
+// Step guide: the five-step Git loop and which step the learner is on, read from repository state only.
+// It never names a job's specific fix (that is what the job's hints are for), only the next Git move.
+export const GUIDE_STEPS=['Read the task','Change a file and save it','Stage the change','Commit it','Share it'];
+const MARKER=/^(<{7}|={7}|>{7})( |$)/m;
+function reachable(commits,from){const parents=new Map(commits.map(c=>[c.id,c.parents])),seen=new Set(),todo=from?[from]:[];while(todo.length){const id=todo.pop();if(seen.has(id)||!parents.has(id))continue;seen.add(id);todo.push(...parents.get(id));}return seen;}
+function unique(commits,from,minus){const base=reachable(commits,minus);return [...reachable(commits,from)].filter(id=>!base.has(id)).length;}
+export function nextStep(state,unsavedFile=null){
+ const you=state.views.you,job=state.incident,shared=state.views.origin;
+ if(job?.resolved)return {step:GUIDE_STEPS.length+1,title:'Job delivered',detail:'Every check on Shared passes. Read the job report, or take another job from the board.'};
+ const files=Object.entries(you.files),commits=you.graph.commits;
+ const conflicted=files.filter(([,f])=>fileState(f).conflict).map(([n])=>n);
+ if(conflicted.length){
+  const marked=conflicted.filter(n=>MARKER.test(you.files[n].working));
+  return marked.length?{step:2,title:'Fix the conflict',detail:`Open ${marked[0]}. Keep the lines you want, delete every <<<<<<<, ======= and >>>>>>> marker line, then press Save file.`}
+   :{step:3,title:'Mark the conflict as fixed',detail:'The markers are gone. Stage the fixed file, then commit to finish the merge.',command:`git add ${conflicted.join(' ')}`};
+ }
+ if(unsavedFile)return {step:2,title:'Save your edit',detail:`Press Save file (or Ctrl+S). Git only sees what is saved in ${unsavedFile}.`};
+ const changed=files.filter(([,f])=>fileState(f).working).map(([n])=>n);
+ if(changed.length)return {step:3,title:'Stage the change',detail:'Staging picks what goes into your next commit. Check it first with git diff if you like.',command:`git add ${changed.join(' ')}`};
+ if(files.some(([,f])=>fileState(f).prepared))return {step:4,title:'Commit it',detail:'A commit saves the staged change in your history. Replace the message with a short description of what you did.',command:'git commit -m "Describe your change"'};
+ const upstream=you.tracking||shared?.head,ahead=unique(commits,you.head,upstream),behind=you.tracking?unique(commits,you.tracking,you.head):0;
+ if(ahead&&!you.tracking&&you.branch)return {step:5,title:'Share it',detail:'This branch is not on Shared yet. Push it and set its upstream once.',command:`git push -u origin ${you.branch}`};
+ if(ahead&&!behind)return {step:5,title:'Share it',detail:'Send your commits to Shared. If Git says rejected, Shared has commits you do not have: fetch them, merge, then push again.',command:'git push'};
+ if(behind)return {step:5,title:'Combine with Shared',detail:`You fetched ${behind} commit${behind===1?'':'s'} from Shared that your branch does not have yet. Merge them in, then push.`,command:`git merge ${you.trackingName||'origin/main'}`};
+ if(you.tracking&&shared?.head&&you.tracking!==shared.head)return {step:5,title:'Get the latest from Shared',detail:'Shared has moved since you last looked. Fetch receives the new commits without changing your files.',command:'git fetch origin'};
+ const last=(state.events||[]).filter(e=>e.actor==='you').at(-1);
+ if(!job&&last?.code===0&&/^git push(\s|$)/.test(last.command||''))return {step:GUIDE_STEPS.length+1,title:'Shared',detail:'Your commit is on Shared: that is the whole loop. Switch to Dohn Joe’s workspace and run git fetch origin to see it arrive, or pick another change.'};
+ return job?{step:1,title:'Read the task',detail:'Read the ticket on the left, then open the file it names, edit it and press Save file. Not sure where things stand? Run git status.',command:'git status'}
+  :{step:1,title:'Pick a small change',detail:'Open README.md, add a line such as Saturday opening hours, then press Save file. The guide moves on as you go.',command:'git status'};
+}

@@ -20,7 +20,7 @@ from .engine import LabError, create_lab
 from .incidents import catalogue, create_incident_lab, load_specs
 
 STATIC = Path(__file__).parent / "web"
-APP_MODULES = ("dom", "store", "api", "panels", "editor", "terminal", "workspace", "reference", "job", "board", "report")
+APP_MODULES = ("dom", "store", "api", "panels", "editor", "terminal", "workspace", "reference", "job", "board", "report", "progress", "guide", "tour")
 COOKIE = "gitcraft_session"
 MISSIONS = ("staging", "collaboration", "playground")
 

@@ -44,6 +44,8 @@
 .crew-card h2 { padding: 12px 16px; border-bottom: 2px solid var(--ws-ink); background: var(--ws-paper-2); font: 700 15px/20px var(--ws-serif); }
 .crew-card p { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 10px 16px; border-bottom: 1px dashed var(--ws-rule); font-size: 13px; line-height: 19px; color: var(--ws-soft); }
 .crew-card b { color: var(--ws-ink); }
+.progress-card p { display: grid; grid-template-columns: 1fr; gap: 4px; border-bottom: 0; }
+.progress-card .text-button { justify-self: start; padding: 0; color: var(--ws-ink); text-decoration: underline; }
 .board-note { background: var(--ws-note); padding: 12px 14px; box-shadow: 3px 4px 0 rgb(43 33 24 / 0.2); font-size: 14px; line-height: 20px; transform: rotate(1deg); }
 
 /* Bench: job panel beside the editor and terminal */
@@ -107,3 +109,69 @@
 .mini-graph li .who { width: 22px; height: 22px; font-size: 10px; margin-left: -24px; }
 .mini-graph li.merge span:not(.ref) { font-weight: 600; }
 .mini-graph .ref { font: 600 11px/16px var(--ws-mono); border: 1px solid var(--ws-ink); padding: 0 5px; background: var(--ws-paper-2); }
+
+/* Narrow screens: one column, crew and progress below the jobs, filters wrap. */
+@media (max-width: 860px) {
+  .board-page { grid-template-columns: minmax(0, 1fr); padding: 20px 16px 32px; }
+  .board-head { flex-wrap: wrap; align-items: start; }
+  .board-filters { margin-left: 0; flex-wrap: wrap; }
+  .job-list { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+}
+
+/* Step guide: the Git loop and the next move, above the workspace. */
+.coach { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 16px; padding: 8px 25px; border-bottom: 1px solid var(--ws-rule); background: var(--ws-note); color: var(--ws-ink); flex: none; }
+.coach:focus-visible { outline: 3px solid var(--ws-stamp); outline-offset: -3px; }
+.coach-now { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13px; line-height: 20px; }
+.coach-count { font: 700 12px/16px var(--ws-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ws-stamp); }
+.coach-now strong { font: 700 14px/20px var(--ws-serif); }
+.coach-detail { color: var(--ws-soft); text-wrap: pretty; }
+.coach-away { flex-basis: 100%; font-size: 12px; color: var(--ws-soft); }
+.coach-command { display: inline-flex; align-items: center; gap: 6px; }
+.coach-command code { padding: 2px 8px; border: 1px solid var(--ws-rule); background: var(--ws-paper); font: 13px/20px var(--ws-mono); }
+.coach-fill { min-height: 32px; padding: 4px 10px; border: 2px solid var(--ws-ink); background: var(--ws-paper); font: 700 12px/16px var(--ws-sans); }
+.coach-toggle { color: var(--ws-ink); text-decoration: underline; text-underline-offset: 0.2em; }
+.coach-steps { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 2px 0 4px; padding: 0; list-style: none; font-size: 13px; line-height: 20px; color: var(--ws-soft); counter-reset: none; }
+.coach-steps li { display: inline-flex; align-items: center; gap: 6px; }
+.coach-dot { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 2px solid currentColor; border-radius: 50%; font: 700 11px/1 var(--ws-mono); }
+.coach-steps .step-done { color: var(--ws-green); }
+.coach-steps .step-done .coach-dot { background: var(--ws-green); border-color: var(--ws-green); color: var(--ws-paper); }
+.coach-steps .step-now { color: var(--ws-ink); font-weight: 700; }
+.coach-steps .step-now .coach-dot { background: var(--ws-ink); border-color: var(--ws-ink); color: var(--ws-note); }
+@media (max-width: 700px) {
+  .coach { grid-template-columns: minmax(0, 1fr); padding: 8px 12px; }
+  .coach-detail { flex-basis: 100%; }
+  .coach-toggle { justify-self: start; }
+  .coach-steps { gap: 6px; }
+  .coach-steps li:not(.step-now) { font-size: 0; gap: 0; }
+  .coach-steps li:not(.step-now) .coach-dot { font-size: 11px; }
+}
+
+/* Theme-safe polish: pressed feedback, touch-sized targets, steadier numbers and headings. */
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled) { transition: scale 150ms cubic-bezier(0.23, 1, 0.32, 1); }
+  button:not(:disabled):active { scale: 0.97; }
+}
+@media (pointer: coarse) {
+  .text-button, .coach-fill, .board-filters button { min-height: 44px; }
+}
+.command-timing, #board-count, .coach-count { font-variant-numeric: tabular-nums; }
+.board-head h1, .job-ticket h2, .tag-title, .report-page h1, .report-page h2 { text-wrap: balance; }
+.job-ticket p, .tag-text, .board-note, .help-panel p { text-wrap: pretty; }
+
+/* First-visit tour: the page dims, one control is spotlit, a card says what it does. */
+.tour { position: fixed; inset: 0; z-index: 50; }
+.tour-spot { position: fixed; border: 3px solid var(--ws-note); box-shadow: 0 0 0 200vmax rgb(20 14 8 / 0.68); pointer-events: none; }
+.tour-card { position: fixed; width: min(340px, calc(100vw - 24px)); padding: 16px 18px; border: 2px solid var(--ws-ink); background: var(--ws-paper); color: var(--ws-ink); box-shadow: var(--ws-lift); }
+.tour-card h2 { margin: 2px 0 6px; font: 700 20px/28px var(--ws-serif); }
+.tour-card p { font-size: 14px; line-height: 20px; color: var(--ws-soft); text-wrap: pretty; }
+.tour-card .tour-count { font: 700 12px/16px var(--ws-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ws-stamp); }
+.tour-actions { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.tour-actions .text-button { margin-right: auto; padding-left: 0; color: var(--ws-soft); text-decoration: underline; text-underline-offset: 0.2em; }
+.tour-actions button:not(.text-button) { min-height: 36px; padding: 6px 14px; border: 2px solid var(--ws-ink); background: var(--ws-paper); font: 700 13px/20px var(--ws-sans); }
+.tour-actions button.tour-next { background: var(--ws-ink); color: var(--ws-paper); }
+.tour-card :focus-visible { outline: 3px solid var(--ws-stamp); outline-offset: 2px; }
+.tour-replay { width: 100%; margin-bottom: 18px; padding: 10px 12px; border: 2px solid var(--ws-ink); background: var(--ws-note); color: var(--ws-ink); font-weight: 700; text-align: left; }
+@media (prefers-reduced-motion: no-preference) {
+  .tour-spot { transition: top 200ms cubic-bezier(0.645, 0.045, 0.355, 1), left 200ms cubic-bezier(0.645, 0.045, 0.355, 1), width 200ms cubic-bezier(0.645, 0.045, 0.355, 1), height 200ms cubic-bezier(0.645, 0.045, 0.355, 1); }
+}
+@media (pointer: coarse) { .tour-actions button { min-height: 44px; } }

@@ -43,7 +43,7 @@ export function showPage(focus=false){
  $('commands-page').hidden=!reference;$('workspace').hidden=away;$('board-page').hidden=!board;$('report-page').hidden=!report;
  $('project-name').hidden=home;$('nav-how').hidden=!home;
  $('nav-workspace').textContent=home?'Open playground':'Workspace';
- for(const element of document.querySelectorAll('.workspace-bar,.project-actions'))element.hidden=away;
+ for(const element of document.querySelectorAll('.workspace-bar,.project-actions,.coach'))element.hidden=away;
  document.querySelector('.status-bar').hidden=reference||home;
  for(const id of ['nav-workspace','guide-toggle','nav-jobs','nav-report'])$(id).removeAttribute('aria-current');
  if(board||report){$(board?'nav-jobs':'nav-report').setAttribute('aria-current','page');Promise.resolve(ensureWorkspace()).then(()=>report&&state?api('/api/state'):null).then(()=>{if(currentPage()==='jobs')renderBoard();if(currentPage()==='report')renderReport();if(focus)$(board?'board-heading':'report-heading').focus();});}

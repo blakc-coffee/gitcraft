@@ -4,6 +4,7 @@ import {api} from '/js/api.mjs';
 import {counts} from '/playground.mjs';
 import {state} from '/js/store.mjs';
 import {render} from '/js/workspace.mjs';
+import {recordDelivery} from '/js/progress.mjs';
 
 export const CREW={you:['Y','You'],sam:['D','Dohn Joe'],priya:['P','Priya'],ci:['CI','CI bot'],team:['✓','Team']};
 export const who=actor=>{const [initial,name]=CREW[actor]||['?',actor];return `<span class="who w-${CREW[actor]?actor:'team'}" aria-hidden="true" title="${esc(name)}">${esc(initial)}</span>`;};
@@ -28,6 +29,7 @@ export function renderJob(){
  $('workspace').classList.toggle('has-job',!!job);panel.hidden=!job;$('nav-report').hidden=!job;
  if(!job){last=lastJob=null;panel.replaceChildren();return;}
  if(lastJob!==job.id)last=null;
+ if(job.resolved)recordDelivery(job);
  const level=job.hints.length,map=stateMap(state.views),[tone,label]=stampFor(job);
  panel.innerHTML=`<article class="job-ticket" aria-labelledby="job-title"><span class="label">Job ${job.number} · Little Leaf Books</span><h2 id="job-title" tabindex="-1">${esc(job.title)}</h2><p>${esc(job.ticket)}</p><h3 class="label">Done when Shared main has</h3><ul class="job-checks">${job.checks.map(check=>`<li><span class="box${check.ok?' ok':check.ok===null?' wait':''}" aria-hidden="true">${check.ok?'✓':check.ok===null?'…':''}</span><span>${esc(check.label)}<span class="sr-only">${check.ok?': true now':check.ok===null?': waiting for a teammate':': not yet'}</span></span></li>`).join('')}</ul><div class="job-foot"><span class="stamp ${tone}">${label}</span>${job.resolved?'<a class="ws-button" href="#/report">Read the job report</a>':''}</div></article>`+
  `<section class="job-map" aria-labelledby="map-heading"><h3 id="map-heading">State map</h3><p class="job-map-note">Highlighted rows changed with your last action.</p><dl>${map.map(([key,name,value])=>`<div class="${last&&last[key]!==value?'changed':''}"><dt>${name}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl></section>`+
