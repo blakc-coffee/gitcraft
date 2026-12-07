@@ -11,6 +11,7 @@ try{open=!localStorage.getItem(SEEN);}catch{open=true;}
 function setOpen(value){
  open=value;
  $('coach-steps').hidden=!open;
+ $('coach').classList.toggle('is-open',open);
  $('coach-toggle').setAttribute('aria-expanded',String(open));
  $('coach-toggle').textContent=open?'Hide steps':'All steps';
 }
