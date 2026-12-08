@@ -51,6 +51,11 @@
       "label": "CI page check passes"
     }
   ],
+  "path": [
+    {"title": "Find the lost commit", "detail": "git reflog lists where your branch has been. The staff picks commit is one step back, at HEAD@{1}.", "command": "git reflog", "done": ["reflog"]},
+    {"title": "Bring it back", "detail": "Move your branch back to that commit.", "command": "git reset --hard HEAD@{1}", "done": ["reset", "merge"]},
+    {"title": "Push to Shared", "detail": "Publish your work to Shared. The checks on the left tick as Shared passes them.", "command": "git push", "done": ["push"]}
+  ],
   "hints": [
     "The commit is no longer on any branch, but Git keeps a diary of where HEAD has been.",
     "git reflog lists recent positions. The staff picks commit is one step back.",

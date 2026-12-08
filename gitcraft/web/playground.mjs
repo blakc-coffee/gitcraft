@@ -162,12 +162,20 @@ export const commandCatalog=[
 // Step guide: the five-step Git loop and which step the learner is on, read from repository state only.
 // It never names a job's specific fix (that is what the job's hints are for), only the next Git move.
 export const GUIDE_STEPS=['Read the task','Change a file and save it','Stage the change','Commit it','Share it'];
+// A job brings its own path (server marks each step done from the learner's events); free play uses the Git loop.
+export function guideSteps(state){return state.incident?.path?.length?state.incident.path.map(step=>step.title):GUIDE_STEPS;}
 const MARKER=/^(<{7}|={7}|>{7})( |$)/m;
 function reachable(commits,from){const parents=new Map(commits.map(c=>[c.id,c.parents])),seen=new Set(),todo=from?[from]:[];while(todo.length){const id=todo.pop();if(seen.has(id)||!parents.has(id))continue;seen.add(id);todo.push(...parents.get(id));}return seen;}
 function unique(commits,from,minus){const base=reachable(commits,minus);return [...reachable(commits,from)].filter(id=>!base.has(id)).length;}
 export function nextStep(state,unsavedFile=null){
  const you=state.views.you,job=state.incident,shared=state.views.origin;
- if(job?.resolved)return {step:GUIDE_STEPS.length+1,title:'Job delivered',detail:'Every check on Shared passes. Read the job report, or take another job from the board.'};
+ if(job?.resolved)return {step:guideSteps(state).length+1,title:'Job delivered',detail:'Every check on Shared passes. Read the job report, or take another job from the board.'};
+ if(job?.path?.length){
+  const at=job.path.findIndex(step=>!step.done);
+  if(at<0)return {step:job.path.length,title:'Check the job list',detail:'You did every step, but a check on the left is not ticked yet. Read which one, fix it in your workspace, then commit and push again.',command:'git status'};
+  const step=job.path[at];
+  return {step:at+1,title:step.title,detail:step.detail,...(step.command?{command:step.command}:{})};
+ }
  const files=Object.entries(you.files),commits=you.graph.commits;
  const conflicted=files.filter(([,f])=>fileState(f).conflict).map(([n])=>n);
  if(conflicted.length){

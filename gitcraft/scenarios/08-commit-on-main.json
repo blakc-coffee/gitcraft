@@ -60,6 +60,12 @@
       "label": "No conflict markers in any file"
     }
   ],
+  "path": [
+    {"title": "Make the events branch here", "detail": "Create a branch that points at your events commit.", "command": "git branch events", "done": ["branch"]},
+    {"title": "Move main back to Shared's main", "detail": "Your events commit is safe on the events branch. Put main back where Shared has it.", "command": "git reset --hard origin/main", "done": ["reset"]},
+    {"title": "Switch to events", "detail": "Go to the events branch.", "command": "git switch events", "done": ["switch"]},
+    {"title": "Publish the branch", "detail": "Push only events, so Priya can review it.", "command": "git push -u origin events", "done": ["push"]}
+  ],
   "hints": [
     "A branch is just a name for a commit. Can you give your current commit a second name?",
     "Create the events branch where you are, then move main back to Shared's main. Push only events.",

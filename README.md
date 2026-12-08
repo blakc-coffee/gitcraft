@@ -12,7 +12,8 @@ Edit a small bookshop website, run real Git commands, and fix the problems a tea
 
 1. Open **Open playground**, or pick a job from the **Job board**.
 2. On your first visit, a short tour dims the page and explains each part of the screen. Replay it any time from **Help > Take the tour**.
-3. Follow the yellow **step guide** above the workspace. It shows the next move (edit and save, `git add`, `git commit`, `git push`), and **Put in terminal** fills in the command for you.
+3. Follow the yellow **step guide** above the workspace. In free play it walks the Git loop (edit and save, `git add`, `git commit`, `git push`); inside a job it follows that job's own path to completion. **Put in terminal** fills in the command for you, and **All steps** shows the whole path.
+4. Drag the dividers between the job, the editor and the terminal to resize them (arrow keys work too; double-click resets).
 
 ![The step guide: Step 1 of 5, with the command and a Put in terminal button.](docs/screenshots/step-guide.jpg)
 

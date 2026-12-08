@@ -1,13 +1,16 @@
 from pathlib import Path
 import tempfile
 import unittest
-from gitcraft.engine import Lab, LabError, INITIAL, TARGET, ACCESS, PROJECT_FILES
+from gitcraft.engine import Lab, LabError, PROJECT_FILES
+
+CHANGED = PROJECT_FILES["README.md"].replace("A fictional bookshop", "A small, fictional bookshop")
+STYLES = PROJECT_FILES["styles.css"].replace("#f6f1e7", "#f3ead8")
 
 
 class FileProjectTests(unittest.TestCase):
     def test_real_project_edits_are_explicit_and_separate_from_other_workspaces(self):
         with tempfile.TemporaryDirectory(prefix="gitcraft-files-test-") as root:
-            lab = Lab(Path(root) / "lab", "playground")
+            lab = Lab(Path(root) / "lab")
             before = lab.state()
             self.assertEqual(set(before["views"]["you"]["files"]), set(PROJECT_FILES))
             self.assertEqual(lab.preview_file("you", "index.html"), PROJECT_FILES["index.html"])
@@ -29,7 +32,7 @@ class FileProjectTests(unittest.TestCase):
 class InspectionCacheTests(unittest.TestCase):
     def test_inspection_reuses_unchanged_repositories_and_observes_native_file_edits(self):
         with tempfile.TemporaryDirectory(prefix="gitcraft-cache-test-") as root:
-            lab = Lab(Path(root)/"lab", "playground")
+            lab = Lab(Path(root)/"lab")
             original = lab.state()
             git = lab._git
             calls = []
@@ -59,14 +62,14 @@ class PlaygroundTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="gitcraft-playground-test-")
         self.addCleanup(self.temp.cleanup)
-        self.lab = Lab(Path(self.temp.name) / "lab", "collaboration")
+        self.lab = Lab(Path(self.temp.name) / "lab")
 
     def test_branches_graph_and_snapshot_follow_native_git(self):
         lab = self.lab
         lab.command("you", "git switch -c experiment")
-        lab.edit("you", "schedule.md", TARGET)
-        lab.command("you", "git add schedule.md")
-        state = lab.command("you", 'git commit -m "Try another time"')["state"]
+        lab.edit("you", "README.md", CHANGED)
+        lab.command("you", "git add README.md")
+        state = lab.command("you", 'git commit -m "Try another description"')["state"]
         view = state["views"]["you"]
         topic = lab._must("you", "rev-parse", "HEAD")
         self.assertEqual(view["branch"], "experiment")
@@ -74,11 +77,11 @@ class PlaygroundTests(unittest.TestCase):
         refs = {ref["name"]: ref["target"] for ref in view["graph"]["refs"]}
         self.assertEqual(refs["refs/heads/main"], lab.base)
         self.assertEqual(refs["refs/heads/experiment"], topic)
-        self.assertEqual(lab.snapshot("you", topic)["files"]["schedule.md"], TARGET)
+        self.assertEqual(lab.snapshot("you", topic)["files"]["README.md"], CHANGED)
         lab.command("you", "git switch main")
-        lab.edit("you", "accessibility.md", ACCESS)
-        lab.command("you", "git add accessibility.md")
-        lab.command("you", 'git commit -m "Add entrance details"')
+        lab.edit("you", "styles.css", STYLES)
+        lab.command("you", "git add styles.css")
+        lab.command("you", 'git commit -m "Warm the background"')
         before_merge = lab._must("you", "rev-parse", "HEAD")
         result = lab.command("you", "git merge experiment")
         self.assertEqual(result["code"], 0)
@@ -90,34 +93,41 @@ class PlaygroundTests(unittest.TestCase):
 
     def test_undo_restores_index_working_files_and_commit(self):
         lab = self.lab
-        lab.edit("you", "schedule.md", TARGET)
-        lab.command("you", "git add schedule.md")
-        later = TARGET.replace("11:00", "12:00")
-        lab.edit("you", "schedule.md", later)
+        lab.edit("you", "README.md", CHANGED)
+        lab.command("you", "git add README.md")
+        later = CHANGED.replace("small", "tiny")
+        lab.edit("you", "README.md", later)
         lab.command("you", 'git commit -m "Save prepared version"')
         result = lab.undo()
         self.assertEqual(lab._must("you", "rev-parse", "HEAD"), lab.base)
-        self.assertEqual(lab._must("you", "show", ":schedule.md"), TARGET.strip())
-        self.assertEqual((lab.repos / "you" / "schedule.md").read_text(), later)
+        self.assertEqual(lab._must("you", "show", ":README.md"), CHANGED.strip())
+        self.assertEqual((lab.repos / "you" / "README.md").read_text(encoding="utf-8"), later)
         self.assertFalse(result["state"]["canUndo"])
 
     def test_undo_restores_teammate_remote_and_event_metadata(self):
         lab = self.lab
-        lab.teammate()
-        self.assertNotEqual(lab._must("origin", "rev-parse", "main"), lab.base)
+        lab.edit("sam", "README.md", CHANGED)
+        lab.command("sam", "git add README.md")
+        lab.command("sam", 'git commit -m "Describe the shop"')
+        sam = lab._must("sam", "rev-parse", "HEAD")
+        events = [dict(event) for event in lab.events]
+        self.assertEqual(lab.command("sam", "git push origin main")["code"], 0)
+        self.assertEqual(lab._must("origin", "rev-parse", "main"), sam)
         lab.undo()
-        for actor in ("you", "sam", "origin"):
-            self.assertEqual(lab._must(actor, "rev-parse", "HEAD"), lab.base)
-        self.assertIsNone(lab.sam_commit)
-        self.assertEqual(lab.events, [])
-        self.assertEqual(lab.teammate()["code"], 0)
+        self.assertEqual(lab._must("origin", "rev-parse", "main"), lab.base)
+        self.assertEqual(lab._must("sam", "rev-parse", "HEAD"), sam)
+        self.assertEqual(lab.events, events)
+        self.assertEqual(lab.command("sam", "git push origin main")["code"], 0)
 
     def test_snapshot_inspection_never_fetches_and_rejects_path_input(self):
         lab = self.lab
         original = lab._must("you", "rev-parse", "origin/main")
-        lab.teammate()
-        snapshot = lab.snapshot("sam", lab.sam_commit)
-        self.assertEqual(snapshot["files"]["accessibility.md"], ACCESS)
+        lab.edit("sam", "README.md", CHANGED)
+        lab.command("sam", "git add README.md")
+        lab.command("sam", 'git commit -m "Describe the shop"')
+        lab.command("sam", "git push origin main")
+        snapshot = lab.snapshot("sam", lab._must("sam", "rev-parse", "HEAD"))
+        self.assertEqual(snapshot["files"]["README.md"], CHANGED)
         self.assertEqual(lab._must("you", "rev-parse", "origin/main"), original)
         for value in ("HEAD:../../secret", "--help", "0" * 40):
             with self.subTest(value=value), self.assertRaises(LabError):
@@ -129,11 +139,11 @@ class PlaygroundTests(unittest.TestCase):
     def test_new_branch_can_be_published_without_changing_main(self):
         lab = self.lab
         lab.command("you", "git switch -c idea")
-        lab.edit("you", "schedule.md", TARGET)
-        lab.command("you", "git add schedule.md")
-        lab.command("you", 'git commit -m "Try a start time"')
+        lab.edit("you", "README.md", CHANGED)
+        lab.command("you", "git add README.md")
+        lab.command("you", 'git commit -m "Try a description"')
         result = lab.command("you", "git push -u origin idea")
         self.assertEqual(result["code"], 0)
         self.assertEqual(lab._must("origin", "rev-parse", "main"), lab.base)
         self.assertEqual(result["state"]["views"]["you"]["trackingName"], "origin/idea")
-        self.assertEqual(lab._must("origin", "show", "idea:schedule.md"), TARGET.strip())
+        self.assertEqual(lab._must("origin", "show", "idea:README.md"), CHANGED.strip())

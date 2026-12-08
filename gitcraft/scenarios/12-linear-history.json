@@ -92,6 +92,14 @@
       "label": "CI page check passes"
     }
   ],
+  "path": [
+    {"title": "Get the new commits from Shared", "detail": "Download what is new on Shared's main.", "command": "git fetch origin", "done": ["fetch"]},
+    {"title": "Replay your commits on top", "detail": "Rebase keeps history in a straight line. Expect it to stop on a conflict in index.html.", "command": "git rebase origin/main", "done": ["rebase_conflict", "rebase"]},
+    {"title": "Fix the conflict", "detail": "In index.html write one heading: <h1>Find your next favourite read in Leafton.</h1>, delete the marker lines, then Save file.", "done": ["save"]},
+    {"title": "Stage the fix", "detail": "Mark index.html as resolved.", "command": "git add index.html", "done": ["add"]},
+    {"title": "Continue the rebase", "detail": "Let Git apply the rest of your commits.", "command": "git rebase --continue", "done": ["rebase"]},
+    {"title": "Push to Shared", "detail": "Publish your work to Shared. The checks on the left tick as Shared passes them.", "command": "git push", "done": ["push"]}
+  ],
   "hints": [
     "Rebase replays your commits one by one on top of Shared. It can stop on a commit that conflicts.",
     "When it stops, fix the file, stage it, and continue. git rebase --abort puts everything back if you want to start over.",

@@ -109,6 +109,17 @@
       "label": "CI page check passes"
     }
   ],
+  "path": [
+    {"title": "Add to the footer", "detail": "Open index.html, add Open Saturdays to the <footer> line, then press Save file.", "done": ["save"]},
+    {"title": "Stage it", "detail": "Stage your saved edit so the next commit includes it.", "command": "git add index.html", "done": ["add"]},
+    {"title": "Commit it", "detail": "Record the staged change in your history. Change the message if you like.", "command": "git commit -m \"Add Open Saturdays\"", "done": ["commit"]},
+    {"title": "Get the new commits from Shared", "detail": "Dohn Joe and Priya both changed the footer. Download their commits.", "command": "git fetch origin", "done": ["fetch"]},
+    {"title": "Merge Shared into your work", "detail": "Git stops with a conflict in index.html. That is expected: you and a teammate changed the same lines.", "command": "git merge origin/main", "done": ["merge_conflict", "merge"]},
+    {"title": "Fix the conflict", "detail": "Write one <footer> line that keeps Dohn Joe's address, Priya's phone number and your Open Saturdays. Delete the marker lines, then Save file.", "done": ["save"]},
+    {"title": "Stage the fix", "detail": "Mark index.html as resolved.", "command": "git add index.html", "done": ["add"]},
+    {"title": "Commit the merge", "detail": "Finish the merge with a commit.", "command": "git commit -m \"Merge the footer changes\"", "done": ["commit"]},
+    {"title": "Push to Shared", "detail": "Publish your work to Shared. The checks on the left tick as Shared passes them.", "command": "git push", "done": ["push"]}
+  ],
   "hints": [
     "Two teammates changed the footer before you. Shared already combines their work; you need to add yours on top.",
     "Get Shared, merge it, and write one footer line that has the address, the phone number and your text.",

@@ -13,7 +13,7 @@ class ComponentCacheTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(prefix="gitcraft-components-")
         self.addCleanup(temp.cleanup)
-        self.lab = Lab(Path(temp.name) / "lab", "playground")
+        self.lab = Lab(Path(temp.name) / "lab")
         self.lab.state()
 
     def assert_native(self, actor="you"):
@@ -158,6 +158,6 @@ class StartupTests(unittest.TestCase):
              patch("sys.argv", ["gitcraft.server"]), patch("builtins.print"):
             server.main()
         self.assertEqual(create.call_count, 1)
-        self.assertEqual(create.call_args.args[1], "playground")
+        self.assertEqual(len(create.call_args.args), 1)
         self.assertIs(make.call_args.kwargs["initial_lab"], lab)
         http.server_close.assert_called_once()

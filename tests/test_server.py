@@ -40,7 +40,7 @@ class ServerTests(unittest.TestCase):
         return urlopen(request)
 
     def test_browser_assets_and_security_headers(self):
-        for path in ("/", "/app.js", "/tokens.css", "/style.css", "/landing.css", "/lessons.mjs", "/playground.mjs", "/connection.mjs"):
+        for path in ("/", "/app.js", "/tokens.css", "/style.css", "/landing.css", "/playground.mjs", "/connection.mjs"):
             with urlopen(self.url + path) as response:
                 self.assertEqual(response.status, 200)
                 self.assertIn("frame-ancestors 'none'", response.headers["Content-Security-Policy"])
@@ -76,11 +76,11 @@ class ServerTests(unittest.TestCase):
         self.assertIn(b"Make Git", response.read())
 
     def test_api_save_and_command_roundtrip(self):
-        with self.post("/api/edit", {"actor":"you", "file":"schedule.md", "content":"# Community day\nStart: 11:00\n"}) as response:
-            self.assertIn("11:00", json.load(response)["state"]["views"]["you"]["files"]["schedule.md"]["working"])
+        with self.post("/api/edit", {"actor":"you", "file":"README.md", "content":"# Little Leaf Books\nOpen at 11:00\n"}) as response:
+            self.assertIn("11:00", json.load(response)["state"]["views"]["you"]["files"]["README.md"]["working"])
         with self.post("/api/command", {"actor":"you", "command":"git status"}) as response:
             result = json.load(response)
-            self.assertIn("schedule.md", result["output"])
+            self.assertIn("README.md", result["output"])
             self.assertNotIn("stdout", result)
             self.assertNotIn("stdout", result["state"]["events"][-1])
 
@@ -106,24 +106,24 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(error.exception.code, 400)
         self.assertIn("No command ran", json.load(error.exception)["error"])
 
-    def test_switching_lessons_preserves_saved_work_and_identity(self):
-        with self.post("/api/switch", {"mission":"staging"}) as response:
+    def test_leaving_a_job_returns_to_the_same_practice_project(self):
+        with self.post("/api/switch", {}) as response:
             original = json.load(response)["state"]["lessonId"]
-        with self.post("/api/edit", {"actor":"you", "file":"schedule.md", "content":"# Community day\nStart: 12:00\n"}) as response:
+        with self.post("/api/edit", {"actor":"you", "file":"README.md", "content":"Saved before the job\n"}) as response:
             response.read()
-        with self.post("/api/switch", {"mission":"collaboration"}) as response:
+        with self.post("/api/incident", {"id":"push-rejected"}) as response:
             self.assertNotEqual(json.load(response)["state"]["lessonId"],original)
-        with self.post("/api/switch", {"mission":"staging"}) as response:
+        with self.post("/api/switch", {}) as response:
             state=json.load(response)["state"]
             self.assertEqual(state["lessonId"],original)
-            self.assertIn("12:00",state["views"]["you"]["files"]["schedule.md"]["working"])
+            self.assertEqual(state["views"]["you"]["files"]["README.md"]["working"],"Saved before the job\n")
 
     def test_playground_snapshot_and_undo_routes(self):
         with self.get("/api/state") as response:
             state=json.load(response)["state"]
         before=state["views"]["you"]["head"]
         with self.post("/api/snapshot", {"actor":"you","commit":before}) as response:
-            self.assertIn("schedule.md",json.load(response)["files"])
+            self.assertIn("README.md",json.load(response)["files"])
         with self.post("/api/command", {"actor":"you","command":"git switch -c apiidea"}) as response:
             self.assertEqual(json.load(response)["state"]["views"]["you"]["branch"],"apiidea")
         with self.post("/api/undo", {}) as response:
@@ -132,24 +132,20 @@ class ServerTests(unittest.TestCase):
             self.assertEqual(result["state"]["views"]["you"]["head"],before)
 
     def test_real_project_preview_is_read_only_and_sandboxed(self):
-        with self.post("/api/switch", {"mission":"playground"}) as response:
+        with self.post("/api/switch", {}) as response:
             before=json.load(response)["state"]
-        try:
-            for name, mime in [("index.html", "text/html"), ("styles.css", "text/css")]:
-                with self.get("/preview/you/" + name + "?v=1") as response:
-                    self.assertIn(mime, response.headers["Content-Type"])
-                    self.assertIn("script-src 'none'", response.headers["Content-Security-Policy"])
-                    self.assertIn("sandbox", response.headers["Content-Security-Policy"])
-                    self.assertTrue(response.read())
-            for path in ["/preview/you/README.md", "/preview/origin/index.html", "/preview/you/../engine.py"]:
-                with self.assertRaises(HTTPError) as error:
-                    self.get(path)
-                self.assertEqual(error.exception.code, 404)
-            with self.get("/api/state") as response:
-                self.assertEqual(json.load(response)["state"]["views"], before["views"])
-        finally:
-            with self.post("/api/switch", {"mission":"staging"}) as response:
-                response.read()
+        for name, mime in [("index.html", "text/html"), ("styles.css", "text/css")]:
+            with self.get("/preview/you/" + name + "?v=1") as response:
+                self.assertIn(mime, response.headers["Content-Type"])
+                self.assertIn("script-src 'none'", response.headers["Content-Security-Policy"])
+                self.assertIn("sandbox", response.headers["Content-Security-Policy"])
+                self.assertTrue(response.read())
+        for path in ["/preview/you/README.md", "/preview/origin/index.html", "/preview/you/../engine.py"]:
+            with self.assertRaises(HTTPError) as error:
+                self.get(path)
+            self.assertEqual(error.exception.code, 404)
+        with self.get("/api/state") as response:
+            self.assertEqual(json.load(response)["state"]["views"], before["views"])
 
 
 class HostedSessionTests(unittest.TestCase):
@@ -211,13 +207,13 @@ class HostedSessionTests(unittest.TestCase):
         first = self.open_session(url)[0].split(";")[0]
         second = self.open_session(url)[0].split(";")[0]
         self.assertNotEqual(first, second)
-        self.post(url, "/api/edit", {"actor": "you", "file": "schedule.md", "content": "First learner\n"}, first)
+        self.post(url, "/api/edit", {"actor": "you", "file": "README.md", "content": "First learner\n"}, first)
         with urlopen(Request(url + "/api/state", headers={"Cookie": second})) as response:
             other = json.load(response)["state"]
-        self.assertNotIn("First learner", other["views"]["you"]["files"]["schedule.md"]["working"])
+        self.assertNotIn("First learner", other["views"]["you"]["files"]["README.md"]["working"])
         with urlopen(Request(url + "/api/state", headers={"Cookie": first})) as response:
             mine = json.load(response)["state"]
-        self.assertEqual(mine["views"]["you"]["files"]["schedule.md"]["working"], "First learner\n")
+        self.assertEqual(mine["views"]["you"]["files"]["README.md"]["working"], "First learner\n")
         self.assertNotEqual(mine["lessonId"], other["lessonId"])
 
     def test_idle_session_expires_and_its_files_are_removed(self):
@@ -244,8 +240,8 @@ class HostedSessionTests(unittest.TestCase):
         _, url = self.start(limits=Limits(commits_per_session=1))
         cookie = self.open_session(url)[0].split(";")[0]
         for text in ("one\n", "two\n"):
-            self.post(url, "/api/edit", {"actor": "you", "file": "schedule.md", "content": text}, cookie)
-            self.post(url, "/api/command", {"actor": "you", "command": "git add schedule.md"}, cookie)
+            self.post(url, "/api/edit", {"actor": "you", "file": "README.md", "content": text}, cookie)
+            self.post(url, "/api/command", {"actor": "you", "command": "git add README.md"}, cookie)
         self.assertEqual(self.post(url, "/api/command", {"actor": "you", "command": "git commit -m one"}, cookie)["code"], 0)
         with self.assertRaises(HTTPError) as error:
             self.post(url, "/api/command", {"actor": "you", "command": "git commit -m two"}, cookie)

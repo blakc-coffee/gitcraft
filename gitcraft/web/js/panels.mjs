@@ -7,9 +7,8 @@ import {actionTrigger,actor,busy,compareBranch,drafts,file,set,snapshot,state,vi
 export function syncPanels(){
  const comparison=!$('compare-panel').hidden,action=!$('action-panel').hidden;
  const right=!$('help-panel').hidden||!$('history-panel').hidden;
- $('inspector').inert=comparison||action||$('workspace').classList.contains('files-open')||(right&&innerWidth<=700);
+ $('inspector').inert=comparison||action||(right&&innerWidth<=700);
  $('console-panel').inert=comparison||action||right;
- document.querySelector('.files-panel').inert=comparison||action||right;
 }
 export function closeComparison(focus=false){
  $('compare-panel').hidden=true;$('compare-toggle').setAttribute('aria-expanded','false');
@@ -30,7 +29,7 @@ export function renderComparison(){
 export function openComparison(){
  if(!state||busy)return;
  toggleHistory(false);$('help-panel').hidden=true;$('help-toggle').setAttribute('aria-expanded','false');
- $('workspace').classList.remove('files-open');$('files-toggle').setAttribute('aria-expanded','false');closeActionPanel();
+ closeActionPanel();
  $('compare-panel').hidden=false;$('compare-toggle').setAttribute('aria-expanded','true');
  syncPanels();
  renderComparison();$('compare-heading').focus({preventScroll:true});
@@ -56,7 +55,7 @@ export function renderGraph(){
 }
 export function toggleHistory(open){
  if(open)closeComparison();
- if(open){closeHelp();closeFiles();closeActionPanel();}
+ if(open){closeHelp();closeActionPanel();}
  $('history-panel').hidden=!open;$('history-toggle').setAttribute('aria-expanded',String(open));
  syncPanels();
  if(open){renderGraph();$('history-title').focus({preventScroll:true});}
@@ -67,15 +66,14 @@ export async function inspectCommit(id){
 }
 export function showHelp(topic){
  closeComparison();
- toggleHistory(false);closeFiles();closeActionPanel();
+ toggleHistory(false);closeActionPanel();
  $('help-panel').hidden=false;$('help-toggle').setAttribute('aria-expanded','true');
  syncPanels();
  $('help-heading').focus({preventScroll:true});
  if(topic){const entry=$('help-topics').querySelector(`[data-topic="${topic}"]`);if(entry){entry.open=true;entry.scrollIntoView({block:'nearest'});}}
 }
 export function closeHelp(focus=false){$('help-panel').hidden=true;$('help-toggle').setAttribute('aria-expanded','false');syncPanels();if(focus)$('help-toggle').focus();}
-export function closeFiles(focus=false){$('workspace').classList.remove('files-open');$('files-toggle').setAttribute('aria-expanded','false');syncPanels();if(focus)$('files-toggle').focus();}
-export function panel(html,trigger=$('share-toggle')){closeComparison();closeHelp();closeFiles();toggleHistory(false);closeActionPanel();set.actionTrigger=trigger;$('action-panel').innerHTML=html;$('action-panel').querySelector('h2').id='action-heading';$('action-panel').hidden=false;actionTrigger.setAttribute('aria-expanded','true');syncPanels();$('action-panel').querySelector('input,button,select')?.focus();}
+export function panel(html,trigger=$('share-toggle')){closeComparison();closeHelp();toggleHistory(false);closeActionPanel();set.actionTrigger=trigger;$('action-panel').innerHTML=html;$('action-panel').querySelector('h2').id='action-heading';$('action-panel').hidden=false;actionTrigger.setAttribute('aria-expanded','true');syncPanels();$('action-panel').querySelector('input,button,select')?.focus();}
 export function closeActionPanel(focus=false){$('action-panel').hidden=true;actionTrigger?.setAttribute('aria-expanded','false');syncPanels();if(focus){const target=actionTrigger?.isConnected&&!actionTrigger.closest('[hidden]')?actionTrigger:$('help-toggle');target.focus();}}
 export function newBranch(){
  if(view().bare)return;
@@ -93,7 +91,6 @@ $('compare-toggle').addEventListener('click',()=>{$('compare-panel').hidden?open
 $('close-compare').addEventListener('click',()=>closeComparison(true));
 $('compare-branch').addEventListener('change',()=>{set.compareBranch=$('compare-branch').value;renderComparison();});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('compare-panel').hidden)closeComparison(true);});
-$('prepared').addEventListener('click',event=>{const button=event.target.closest('[data-unstage]');if(button)suggestCommand('git restore --staged '+button.dataset.unstage);});
 $('graph').addEventListener('click',event=>{const button=event.target.closest('[data-commit]');if(button)inspectCommit(button.dataset.commit);});
 $('new-branch').addEventListener('click',()=>{if(!$('action-panel').hidden&&actionTrigger===$('new-branch'))closeActionPanel(true);else newBranch();});
 $('share-toggle').addEventListener('click',()=>{$('action-panel').hidden||actionTrigger!==$('share-toggle')?exchange():closeActionPanel(true);});
@@ -102,8 +99,5 @@ $('history-toggle').addEventListener('click',()=>toggleHistory($('history-panel'
 $('close-history').addEventListener('click',()=>{toggleHistory(false);$('history-toggle').focus();});
 $('help-toggle').addEventListener('click',()=>{if($('help-panel').hidden)showHelp();else closeHelp(true);});
 $('close-help').addEventListener('click',()=>closeHelp(true));
-$('files-help').addEventListener('click',()=>showHelp('files'));$('stage-help').addEventListener('click',()=>showHelp('stage'));
 $('help-topics').innerHTML=Object.entries(helpTopics).map(([id,topic])=>`<details data-topic="${id}"><summary>${esc(topic.title)}</summary><p>${esc(topic.text)}</p>${topic.command?`<code>${esc(topic.command)}</code>`:''}</details>`).join('');
 $('graph-text-toggle').addEventListener('click',()=>{const open=$('graph-text').hidden;$('graph-text').hidden=!open;$('graph-text-toggle').setAttribute('aria-expanded',String(open));});
-$('files-toggle').addEventListener('click',()=>{if($('workspace').classList.contains('files-open')){closeFiles(true);return;}closeComparison();closeHelp();toggleHistory(false);closeActionPanel();$('workspace').classList.add('files-open');$('files-toggle').setAttribute('aria-expanded','true');syncPanels();$('files-heading').focus({preventScroll:true});});
-$('close-files').addEventListener('click',()=>closeFiles(true));

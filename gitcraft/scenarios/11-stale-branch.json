@@ -179,6 +179,11 @@
       "label": "No conflict markers in any file"
     }
   ],
+  "path": [
+    {"title": "Get the new commits from Shared", "detail": "Download the 6 new commits on Shared's main.", "command": "git fetch origin", "done": ["fetch"]},
+    {"title": "Bring events up to date", "detail": "Merge origin/main into events (git rebase origin/main also works here).", "command": "git merge origin/main", "done": ["merge", "rebase", "merge_conflict", "rebase_conflict"]},
+    {"title": "Publish the branch", "detail": "Push events so Priya can review it.", "command": "git push -u origin events", "done": ["push"]}
+  ],
   "hints": [
     "Your branch started from an old main. Fetch to see what changed.",
     "Either merge origin/main into events, or replay events on top of origin/main with rebase. Both are fine here: events is not shared yet.",

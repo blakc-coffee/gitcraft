@@ -65,6 +65,8 @@ Traced HTML, JavaScript selectors/imports, CSS and tests before removal. Removed
 
 Retained the staging/collaboration backend routes and legacy lesson module because they have explicit regression/API compatibility uses. Archived screenshots, planning material and ignored local tooling were not treated as dead runtime features. No backend behavior or dependencies changed.
 
+Update (2026-12-08): the staging/collaboration exercises, `/api/new`, `/api/teammate` and the legacy lesson module are now removed. Their native-Git regression tests run against the bookshop practice project, with Dohn Joe pushing through the same command gateway.
+
 All 16 JavaScript checks passed. An isolated browser compared desktop/mobile geometry before and after removal and found identical workspace, editor, terminal, output, feedback and prompt bounds. Rendered before/after views were inspected. Active saved-site preview, file tabs/save, stage/unstage prompt-only helpers, native commit/status, history/snapshot/return to editable file, comparison and Commands navigation passed, with no horizontal overflow or JavaScript errors. Temporary native repositories and headless Chromium were separate from learner sessions and Brave. This was a focused traced cleanup, not a claim that every possible unused path has been proved absent.
 
 ## State-aware command feedback verification

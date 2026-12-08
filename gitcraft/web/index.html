@@ -136,25 +136,10 @@ python -S -m gitcraft.server</code></pre>
    <ol id="coach-steps" class="coach-steps" hidden></ol>
   </section>
   <main id="workspace" aria-busy="true" hidden>
-   <nav class="tool-rail" aria-label="Workspace tools"><span class="rail-label">WORKSPACE</span><button id="files-toggle" aria-expanded="false">Files</button><button id="history-toggle" aria-expanded="false">History</button><button id="compare-toggle" aria-expanded="false" aria-controls="compare-panel">Compare</button><button id="help-toggle" aria-expanded="false">Help</button><button id="share-toggle" aria-expanded="false" aria-controls="action-panel">Share work</button><span class="rail-foot">Local practice<br>Nothing runs for you.</span>
+   <nav class="tool-rail" aria-label="Workspace tools"><span class="rail-label">WORKSPACE</span><button id="history-toggle" aria-expanded="false">History</button><button id="compare-toggle" aria-expanded="false" aria-controls="compare-panel">Compare</button><button id="help-toggle" aria-expanded="false">Help</button><button id="share-toggle" aria-expanded="false" aria-controls="action-panel">Share work</button><span class="rail-foot">Local practice<br>Nothing runs for you.</span>
    </nav>
    <aside id="job-panel" class="job-panel" aria-label="Current job" hidden></aside>
-   <aside class="files-panel" aria-label="Project files">
-    <div class="section-label">
-     <h2 id="files-heading" tabindex="-1">Files</h2><button id="files-help" class="text-button" aria-label="Explain working files">Explain</button><button id="close-files" class="text-button">Close</button>
-    </div>
-    <div id="files"></div>
-    <details id="git-shortcuts" class="git-shortcuts">
-     <summary>Git command helpers</summary>
-     <div class="prepared-heading">
-      <h2>Staged changes</h2><button id="stage-help" class="text-button" aria-label="Explain staging">Explain</button>
-     </div>
-     <div id="prepared"></div>
-     <form id="commit-form"><label for="message">Commit message</label><input id="message" placeholder="Describe your changes" maxlength="120" autocomplete="off"><button class="primary" id="commit" type="submit">Suggest commit command</button><span id="commit-note">Stage a changed file for your next commit.</span>
-     </form>
-    </details>
-    <div id="repo-summary" class="repo-summary"></div>
-   </aside>
+   <div id="gutter-job" class="gutter" role="separator" aria-orientation="vertical" aria-controls="job-panel" aria-label="Resize the job panel. Drag, or use the arrow keys. Double-click to reset." tabindex="0"></div>
    <section id="inspector" class="inspector editor-panel" aria-label="Project editor">
     <div class="editor-title-row">
      <h1 id="inspector-title" tabindex="-1">Opening project…</h1>
@@ -184,9 +169,10 @@ python -S -m gitcraft.server</code></pre>
       </div><iframe id="site-preview" title="Little Leaf Books website preview" sandbox="" referrerpolicy="no-referrer"></iframe>
      </section>
     </div></section>
+   <div id="gutter-code" class="gutter" role="separator" aria-orientation="vertical" aria-controls="inspector" aria-label="Resize the editor and terminal. Drag, or use the arrow keys. Double-click to reset." tabindex="0"></div>
    <section id="console-panel" class="console-panel" aria-label="Git terminal">
     <div class="console-heading">
-     <h2>Git terminal</h2><span>Native Git · commands run in the selected workspace</span><span id="command-timing" class="command-timing" aria-label="Last command round-trip time"></span><button id="first-change" class="text-button" aria-controls="help-panel">Try a first change</button><button id="reconnect" class="text-button" hidden>Reconnect</button><button id="terminal-size" class="text-button" aria-pressed="false" aria-controls="inspector">Expand terminal</button>
+     <h2>Git terminal</h2><span>Native Git · commands run in the selected workspace</span><span id="command-timing" class="command-timing" aria-label="Last command round-trip time"></span><button id="reconnect" class="text-button" hidden>Reconnect</button><button id="terminal-size" class="text-button" aria-pressed="false" aria-controls="inspector">Expand terminal</button>
     </div>
     <pre id="output" tabindex="0" aria-label="Git response">Your terminal is ready. Type git status and press Enter.
 This runs real Git in your local practice repository. Nothing runs until you submit it.</pre>
@@ -215,20 +201,7 @@ This runs real Git in your local practice repository. Nothing runs until you sub
     </div>
     <p>This is a small fictional bookshop website. Change its files yourself, preview what you’ve saved, and explore how Git keeps the different versions.</p>
     <button id="take-tour" class="tour-replay">Take the tour: what each part of the screen does</button>
-    <details id="first-goal" class="first-goal">
-     <summary>Keep a change of your own</summary>
-     <p>Add Saturday opening hours to README.md, or choose another small text change. Aim to record that change in a commit you can find again.</p><button id="open-goal-file" class="text-button">Open project notes</button>
-     <details>
-      <summary>What does that involve?</summary>
-      <p>Save file writes your text to the working file. Staging selects the content for your next commit. Committing records that staged content locally; it does not share it with Dohn Joe.</p>
-     </details>
-     <details>
-      <summary>How can I inspect it?</summary>
-      <p>Use <code>git diff</code> for working changes, <code>git diff --staged</code> for your next commit, and <code>git log --oneline</code> to find recorded commits.</p>
-     </details>
-     <p>There is no required wording or score. Keep exploring, or close Help whenever you like.</p>
-    </details>
-    <div class="experiments"><button data-experiment="edit"><strong>Explore the page</strong><span>Edit a project file, then run git diff to inspect your own changes.</span></button><button data-experiment="branch"><strong>Try a different design</strong><span>Start a branch and work on styles.css.</span></button><button data-experiment="sam"><strong>Make a separate contribution</strong><span>Open Dohn Joe’s copy. You control what they change.</span></button>
+    <div class="experiments"><button data-experiment="branch"><strong>Try a different design</strong><span>Start a branch and work on styles.css.</span></button><button data-experiment="sam"><strong>Make a separate contribution</strong><span>Open Dohn Joe’s copy. You control what they change.</span></button>
     </div>
     <h3>Look something up</h3>
     <p class="terminal-scope">This terminal runs native Git in pre-created local repositories. It supports practice commands for status, diff, log, show, add, restore, commit, branch, switch, fetch, merge and push. It is not an unrestricted shell; installation, authentication and remote hosting come later.</p>

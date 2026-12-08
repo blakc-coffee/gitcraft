@@ -86,6 +86,11 @@
       "label": "CI page check passes"
     }
   ],
+  "path": [
+    {"title": "Find the banner commit", "detail": "List the history and copy the id of the 50% off banner commit.", "command": "git log --oneline", "done": ["log"]},
+    {"title": "Revert it", "detail": "Type the banner commit's id after git revert. Git writes a new commit that removes the banner without rewriting history.", "command": "git revert ", "done": ["revert"]},
+    {"title": "Push to Shared", "detail": "Publish your work to Shared. The checks on the left tick as Shared passes them.", "command": "git push", "done": ["push"]}
+  ],
   "hints": [
     "The bad commit is already shared and others built on it. Removing it from history would break their copies.",
     "Make a new commit that does the opposite of the banner commit. Git can write it for you.",

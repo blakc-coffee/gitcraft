@@ -7,7 +7,7 @@ import json
 import tempfile
 import unittest
 from gitcraft.engine import LabError
-from gitcraft.incidents import create_incident_lab, load_specs, page_check, validate, catalogue
+from gitcraft.incidents import create_incident_lab, load_specs, page_check, path_progress, validate, catalogue
 
 SPECS = load_specs()
 
@@ -116,6 +116,31 @@ class IncidentOne(unittest.TestCase):
         self.assertFalse(state["triggered"])
         drill.lab.restore()
         self.assertEqual(len(drill.outcome()["chat"]), len(SPECS["push-rejected"]["chat"]))
+
+    def test_path_follows_the_learner_step_by_step(self):
+        drill = Drill(self, "push-rejected")
+        done = lambda: [step["done"] for step in drill.outcome()["path"]]
+        self.assertEqual(done(), [False] * 7)
+        drill.edit("README.md", "## Files", "Open Saturday 10:00 to 16:00.\n## Files")
+        drill.run("git add README.md")
+        drill.run('git commit -m "Add Saturday hours"')
+        self.assertEqual(done(), [True] * 3 + [False] * 4)
+        drill.run("git push", ok=False)
+        drill.run("git fetch origin")
+        drill.run("git merge origin/main")
+        self.assertEqual(done(), [True] * 6 + [False])
+        drill.lab.undo()
+        self.assertEqual(done(), [True] * 5 + [False] * 2)
+        drill.run("git merge origin/main")
+        drill.run("git push")
+        self.assertEqual(done(), [True] * 7)
+        self.assertTrue(drill.outcome()["resolved"])
+
+    def test_path_progress_is_ordered_and_skips_at_most_one_step(self):
+        path = [{"done": ["save"]}, {"done": ["add"]}, {"done": ["commit"]}, {"done": ["fetch"]}, {"done": ["push"]}]
+        self.assertEqual(path_progress(path, ["fetch", "save"]), [True, False, False, False, False])
+        self.assertEqual(path_progress(path, ["save", "commit"]), [True, True, True, False, False])
+        self.assertEqual(path_progress(path, ["save", "push"]), [True, False, False, False, False])
 
     def test_hints_and_review_stay_on_the_server_until_earned(self):
         drill = Drill(self, "push-rejected")

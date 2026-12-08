@@ -28,6 +28,17 @@
     {"type": "no_conflict_markers", "label": "No conflict markers in any file"},
     {"type": "page_check", "label": "CI page check passes"}
   ],
+  "path": [
+    {"title": "Change the heading", "detail": "Open index.html, change the <h1> text to Find your next good read in Leafton. and press Save file.", "done": ["save"]},
+    {"title": "Stage it", "detail": "Stage your saved edit so the next commit includes it.", "command": "git add index.html", "done": ["add"]},
+    {"title": "Commit it", "detail": "Record the staged change in your history. Change the message if you like.", "command": "git commit -m \"Update the tagline\"", "done": ["commit"]},
+    {"title": "Get the new commits from Shared", "detail": "Dohn Joe pushed a change to the same heading. Download it.", "command": "git fetch origin", "done": ["fetch"]},
+    {"title": "Merge Shared into your work", "detail": "Git stops with a conflict in index.html. That is expected: you and a teammate changed the same lines.", "command": "git merge origin/main", "done": ["merge_conflict", "merge"]},
+    {"title": "Fix the conflict", "detail": "Open index.html. Between <<<<<<< and >>>>>>> are both versions. Write one <h1> with your words and Dohn Joe's class=\"tagline\", delete the three marker lines, then Save file.", "done": ["save"]},
+    {"title": "Stage the fix", "detail": "Mark index.html as resolved.", "command": "git add index.html", "done": ["add"]},
+    {"title": "Commit the merge", "detail": "Finish the merge with a commit.", "command": "git commit -m \"Merge Dohn Joe's tagline class\"", "done": ["commit"]},
+    {"title": "Push to Shared", "detail": "Publish your work to Shared. The checks on the left tick as Shared passes them.", "command": "git push", "done": ["push"]}
+  ],
   "hints": [
     "Both of you changed the same line. Git cannot guess which parts to keep, so it asks you.",
     "After merging Shared, open index.html. Between <<<<<<< and >>>>>>> you will see both versions of the line. Write one line that keeps your words and Dohn Joe's class, delete the marker lines, save, then stage and commit.",

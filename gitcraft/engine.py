@@ -13,10 +13,6 @@ import subprocess
 import threading
 import uuid
 
-FILES = ("schedule.md", "accessibility.md")
-INITIAL = "# Community day\nStart: 10:00\n"
-TARGET = "# Community day\nStart: 11:00\n"
-ACCESS = "Step-free entrance: north door.\n"
 PROJECT_FILES = {
     "index.html": '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Little Leaf Books</title>\n  <link rel="stylesheet" href="styles.css">\n</head>\n<body>\n  <main>\n    <p class="shop-name">Little Leaf Books</p>\n    <h1>Find your next good read.</h1>\n    <p class="intro">A small bookshop for curious readers.</p>\n    <section>\n      <h2>On our shelf</h2>\n      <ul>\n        <li>Slow Sunday Stories</li>\n        <li>A Pocket Guide to Trees</li>\n        <li>The Last Light</li>\n      </ul>\n    </section>\n    <footer>A fictional shop. A real project to experiment with.</footer>\n  </main>\n</body>\n</html>\n',
     "styles.css": '* { box-sizing: border-box; }\nbody {\n  margin: 0;\n  padding: 48px 24px;\n  background: #f6f1e7;\n  color: #293e32;\n  font-family: Georgia, serif;\n  line-height: 1.7;\n}\nmain { max-width: 620px; margin: auto; }\n.shop-name { font-family: sans-serif; font-size: 14px; }\nh1 { font-size: 42px; line-height: 1.15; font-weight: normal; }\n.intro { font-size: 18px; }\nsection { margin-top: 36px; border-top: 1px solid #b8c6b3; padding-top: 20px; }\nh2 { font-size: 22px; font-weight: normal; }\nli { padding: 5px 0; }\nfooter { margin-top: 48px; font-family: sans-serif; font-size: 12px; }\n',
@@ -39,13 +35,10 @@ class LabError(ValueError):
 
 
 class Lab:
-    def __init__(self, root, mission="staging"):
-        if mission not in ("staging", "collaboration", "playground"):
-            raise LabError("Choose staging or collaboration.")
+    def __init__(self, root):
         self.root = Path(root).resolve()
         self.root.mkdir(parents=True, exist_ok=True)
-        self.mission = mission
-        self.files = tuple(PROJECT_FILES) if mission == "playground" else FILES
+        self.files = tuple(PROJECT_FILES)
         self.lock = threading.RLock()
         self.git = shutil.which("git")
         if not self.git:
@@ -69,7 +62,6 @@ class Lab:
         self.events = []
         self._view_cache = {}
         self._view_parts = {}
-        self.sam_commit = None
         self.undo_available = False
         self.undo_metadata = None
         self.max_commits = None   # set by the hosted server; None = unlimited
@@ -109,28 +101,25 @@ class Lab:
         learner.mkdir()
         self._must("you", "init", "-b", "main")
         self._identity("you", "Learner")
-        initial_files = PROJECT_FILES if self.mission == "playground" else {"schedule.md": INITIAL, "accessibility.md": "Entrance details pending.\n"}
-        for name, content in initial_files.items():
+        for name, content in PROJECT_FILES.items():
             (learner / name).write_text(content, encoding="utf-8")
         self._must("you", "add", "--", *self.files)
-        self._must("you", "commit", "-m", "Create bookshop website" if self.mission == "playground" else "Plan community day")
+        self._must("you", "commit", "-m", "Create bookshop website")
         self.base = self._must("you", "rev-parse", "HEAD")
-        if self.mission in ("collaboration", "playground"):
-            (self.repos / "origin").mkdir()
-            self._must("origin", "init", "--bare", "-b", "main")
-            self._must("you", "remote", "add", "origin", str(self.repos / "origin"))
-            self._must("you", "push", "-u", "origin", "main")
-            self._must("you", "clone", "--no-hardlinks", str(self.repos / "origin"),
-                       str(self.repos / "sam"))
-            self._identity("sam", "Dohn Joe")
+        (self.repos / "origin").mkdir()
+        self._must("origin", "init", "--bare", "-b", "main")
+        self._must("you", "remote", "add", "origin", str(self.repos / "origin"))
+        self._must("you", "push", "-u", "origin", "main")
+        self._must("you", "clone", "--no-hardlinks", str(self.repos / "origin"),
+                   str(self.repos / "sam"))
+        self._identity("sam", "Dohn Joe")
 
     def _identity(self, actor, name):
         self._must(actor, "config", "user.name", name)
         self._must(actor, "config", "user.email", name.lower() + "@gitcraft.invalid")
 
     def _actor(self, actor, writable=False):
-        allowed = ("you",) if self.mission == "staging" else ("you", "sam", "origin")
-        if actor not in allowed or (writable and actor == "origin"):
+        if actor not in ("you", "sam", "origin") or (writable and actor == "origin"):
             raise LabError("Choose an editable collaborator workspace. Origin has no working files.")
         return actor
 
@@ -269,27 +258,6 @@ class Lab:
     def _after_command(self, actor, args, result, command):
         pass
 
-    def teammate(self):
-        with self.lock:
-            if self.mission != "collaboration":
-                raise LabError("Dohn Joe joins in the collaboration exercise.")
-            if self.sam_commit:
-                raise LabError("Dohn Joe's update has already been published. Restore the lesson to repeat it.")
-            if self._must("sam", "status", "--porcelain"):
-                raise LabError("Dohn Joe has unsaved work. Commit or restore it before publishing the authored update.")
-            self._save_undo()
-            (self.repos / "sam" / "accessibility.md").write_text(ACCESS, encoding="utf-8")
-            self._must("sam", "add", "--", "accessibility.md")
-            self._must("sam", "commit", "-m", "Add step-free entrance")
-            self.sam_commit = self._must("sam", "rev-parse", "HEAD")
-            result = self._git("sam", "push", "origin", "main")
-            if result["code"]:
-                self.sam_commit = None
-                raise LabError("Dohn Joe could not push. Restore the lesson and try the intended sequence.")
-            public = {key: result[key] for key in ("code", "output")}
-            self.events.append({"actor": "sam", "command": "Authored teammate update", **public})
-            return {**public, "state": self.state()}
-
     def _remove_owned(self, directory):
         directory = Path(directory).resolve()
         if directory.parent != self.root or directory.name not in ("repos", "undo", "restore-ready"):
@@ -308,7 +276,7 @@ class Lab:
         self._remove_owned(destination)
         self.undo_available = False
         shutil.copytree(self.repos, destination)
-        self.undo_metadata = {"events": [dict(event) for event in self.events], "sam_commit": self.sam_commit}
+        self.undo_metadata = {"events": [dict(event) for event in self.events]}
         self.undo_available = True
 
     def _restore_repositories(self, source):
@@ -327,7 +295,6 @@ class Lab:
                 raise LabError("There is no action to undo yet.")
             self._restore_repositories(self.root / "undo")
             self.events = self.undo_metadata["events"]
-            self.sam_commit = self.undo_metadata["sam_commit"]
             self.undo_available = False
             return {"code": 0, "output": "Restored the entire playground to before the last action, including the other workspaces and shared repository.", "state": self.state()}
 
@@ -335,7 +302,6 @@ class Lab:
         with self.lock:
             self._save_undo()
             self._restore_repositories(self.checkpoint)
-            self.sam_commit = None
             self.events.clear()
             return self.state()
 
@@ -358,7 +324,7 @@ class Lab:
 
     def preview_file(self, actor, name):
         with self.lock:
-            if self.mission != "playground" or name not in ("index.html", "styles.css"):
+            if name not in ("index.html", "styles.css"):
                 raise LabError("Preview is available for the bookshop sample.")
             return self._file(actor, name).read_text(encoding="utf-8")
 
@@ -511,36 +477,10 @@ class Lab:
 
     def state(self):
         with self.lock:
-            actors = ["you"] if self.mission == "staging" else ["you", "sam", "origin"]
-            views = {actor: self._view(actor) for actor in actors}
-            if self.mission == "playground":
-                return {"lessonId": self.root.name, "mission": self.mission, "canUndo": self.undo_available, "views": views, "complete": False, "feedback": "Explore the files and make your own changes.", "events": self.events[-40:]}
-            saved = self._text("you", "HEAD", "schedule.md") == TARGET
-            changed = self._ref("you", "HEAD") != self.base
-            clean = not self._must("you", "status", "--porcelain")
-            if self.mission == "staging":
-                complete = saved and changed and clean and self._text("you", "HEAD", "accessibility.md") == "Entrance details pending.\n"
-                feedback = "Commit the 11:00 start time while leaving the entrance details unchanged."
-                if changed and not saved:
-                    feedback = "Your commit does not contain the 11:00 start time. Compare the working file, staged content, and saved commit."
-                elif saved and not clean:
-                    feedback = "The intended time is committed. Inspect the remaining changes before finishing."
-            else:
-                remote = self._ref("origin", "main")
-                retains = bool(self.sam_commit) and self._git("you", "merge-base", "--is-ancestor", self.sam_commit, "HEAD")["code"] == 0
-                complete = saved and clean and retains and self._text("you", "HEAD", "accessibility.md") == ACCESS and remote == self._ref("you", "HEAD")
-                feedback = "Publish the 11:00 start time while keeping Dohn Joe's step-free entrance update."
-                if self.sam_commit and views["you"]["tracking"] != remote:
-                    feedback = "Origin has changed. Your locally remembered origin/main may be out of date. What would refresh that knowledge?"
-                elif self.sam_commit and not retains:
-                    feedback = "Your clone knows about Dohn Joe's update, but your current branch has not integrated it yet."
-                elif retains and remote != self._ref("you", "HEAD"):
-                    feedback = "Your branch includes Dohn Joe's commit. Check the project contents, then publish the combined work."
-            if complete:
-                feedback = "Task complete. Explain what changed, what stayed local, and how you verified the result."
-            return {"lessonId": self.root.name, "mission": self.mission, "canUndo": self.undo_available, "views": views, "complete": complete,
-                    "feedback": feedback, "events": self.events[-40:]}
+            views = {actor: self._view(actor) for actor in ("you", "sam", "origin")}
+            return {"lessonId": self.root.name, "mission": "playground", "canUndo": self.undo_available, "views": views,
+                    "complete": False, "feedback": "Explore the files and make your own changes.", "events": self.events[-40:]}
 
 
-def create_lab(parent, mission):
-    return Lab(Path(parent) / uuid.uuid4().hex, mission)
+def create_lab(parent):
+    return Lab(Path(parent) / uuid.uuid4().hex)

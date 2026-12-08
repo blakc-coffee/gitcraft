@@ -27,6 +27,15 @@
     {"type": "no_conflict_markers", "label": "No conflict markers in any file"},
     {"type": "page_check", "label": "CI page check passes"}
   ],
+  "path": [
+    {"title": "Add the Saturday hours", "detail": "Open README.md, add a line such as Saturday: 10:00 to 16:00, then press Save file.", "done": ["save"]},
+    {"title": "Stage it", "detail": "Stage your saved edit so the next commit includes it.", "command": "git add README.md", "done": ["add"]},
+    {"title": "Commit it", "detail": "Record the staged change in your history. Change the message if you like.", "command": "git commit -m \"Add Saturday hours\"", "done": ["commit"]},
+    {"title": "Try to publish", "detail": "Run git push. Expect Shared to refuse it: Dohn Joe pushed while you worked. Read the message in the terminal.", "command": "git push", "done": ["push_rejected", "push"]},
+    {"title": "Get the new commits from Shared", "detail": "Download Dohn Joe's footer commit. Your files do not change yet.", "command": "git fetch origin", "done": ["fetch"]},
+    {"title": "Combine his work with yours", "detail": "Merge Shared's main into your branch. Different files, so Git combines them by itself.", "command": "git merge origin/main", "done": ["merge", "merge_conflict"]},
+    {"title": "Push to Shared", "detail": "Publish your work to Shared. The checks on the left tick as Shared passes them.", "command": "git push", "done": ["push"]}
+  ],
   "hints": [
     "Read the push message carefully. What does Shared have that your copy does not?",
     "Your copy needs Dohn Joe's commit before Shared will accept yours. Get the new commits, combine them with your work, then push again.",

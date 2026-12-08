@@ -20,9 +20,8 @@ from .engine import LabError, create_lab
 from .incidents import catalogue, create_incident_lab, load_specs
 
 STATIC = Path(__file__).parent / "web"
-APP_MODULES = ("dom", "store", "api", "panels", "editor", "terminal", "workspace", "reference", "job", "board", "report", "progress", "guide", "tour")
+APP_MODULES = ("dom", "store", "api", "panels", "editor", "terminal", "workspace", "reference", "job", "board", "report", "progress", "guide", "tour", "layout")
 COOKIE = "gitcraft_session"
-MISSIONS = ("staging", "collaboration", "playground")
 
 
 class Limits:
@@ -56,6 +55,9 @@ def remove_tree(path):
         shutil.rmtree(path, onerror=writable_retry)
 
 
+PRACTICE = "practice"  # session.labs key of the free practice project; jobs use "incident:<id>"
+
+
 class Session:
     def __init__(self, directory):
         self.directory = directory
@@ -67,10 +69,9 @@ class Session:
 
 class Sessions:
     """Secret session id -> labs. Each session owns one directory under root."""
-    def __init__(self, root, limits, default_mission, initial_lab=None):
+    def __init__(self, root, limits, initial_lab=None):
         self.root = Path(root)
         self.limits = limits
-        self.default_mission = default_mission
         self.initial_lab = initial_lab
         self.items = {}
         self.lock = threading.Lock()
@@ -112,9 +113,9 @@ class Sessions:
         try:
             with session.lock:
                 session.directory.mkdir(parents=True)
-                session.lab = lab or self._new_lab(session, self.default_mission)
+                session.lab = lab or self._new_lab(session)
                 session.lab.max_commits = self.limits.commits_per_session
-                session.labs[session.lab.mission] = session.lab
+                session.labs[PRACTICE] = session.lab
         except Exception:
             with self.lock:
                 self.items.pop(sid, None)
@@ -122,18 +123,10 @@ class Sessions:
             raise
         return sid, session
 
-    def _new_lab(self, session, mission):
-        lab = create_lab(session.directory, mission)
+    def _new_lab(self, session):
+        lab = create_lab(session.directory)
         lab.max_commits = self.limits.commits_per_session
         return lab
-
-    def replace(self, session, mission):
-        # Build first, so a failed setup does not destroy the current lab.
-        replacement = self._new_lab(session, mission)
-        old = session.labs.get(replacement.mission)
-        session.lab = session.labs[replacement.mission] = replacement
-        if old is not None and old.root.parent == session.directory:
-            remove_tree(old.root)
 
     def open_incident(self, session, spec, fresh=False):
         key = "incident:" + spec["id"]
@@ -153,10 +146,10 @@ class Sessions:
             card["status"] = "new" if lab is None else "resolved" if lab.resolved_at is not None else "open"
         return cards
 
-    def switch(self, session, mission):
-        if mission not in session.labs:
-            session.labs[mission] = self._new_lab(session, mission)
-        session.lab = session.labs[mission]
+    def practice(self, session):
+        if PRACTICE not in session.labs:
+            session.labs[PRACTICE] = self._new_lab(session)
+        session.lab = session.labs[PRACTICE]
 
 
 class RateLimiter:
@@ -181,14 +174,13 @@ class RateLimiter:
 
 
 def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=(),
-                limits=None, trust_proxy=False, secure_cookie=None, default_mission=None):
+                limits=None, trust_proxy=False, secure_cookie=None):
     limits = limits or Limits()
     origins = tuple(origin.rstrip("/") for origin in origins)
     hosted_hosts = tuple(urlsplit(origin).netloc for origin in origins)
     if secure_cookie is None:
         secure_cookie = any(origin.startswith("https://") for origin in origins)
-    mission = default_mission or (initial_lab.mission if initial_lab is not None else "staging")
-    sessions = Sessions(root, limits, mission, initial_lab)
+    sessions = Sessions(root, limits, initial_lab)
     specs = load_specs()
     limiter = RateLimiter(limits.requests_per_minute)
 
@@ -290,7 +282,6 @@ def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=
                      "/style.css": ("style.css", "text/css"),
                      "/landing.css": ("landing.css", "text/css"),
                      "/workshop.css": ("workshop.css", "text/css"),
-                     "/lessons.mjs": ("lessons.mjs", "text/javascript"),
                      "/playground.mjs": ("playground.mjs", "text/javascript"),
                      "/connection.mjs": ("connection.mjs", "text/javascript")}
             files.update({f"/js/{name}.mjs": (f"js/{name}.mjs", "text/javascript") for name in APP_MODULES})
@@ -327,13 +318,9 @@ def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=
                     raise LabError("Expected a request object.")
                 with session.lock:
                     lab = session.lab
-                    if self.path == "/api/new":
-                        sessions.replace(session, body.get("mission"))
-                        result = {"state": session.lab.state()}
-                    elif self.path == "/api/switch":
-                        if body.get("mission") not in MISSIONS:
-                            raise LabError("Choose one of the two lessons.")
-                        sessions.switch(session, body["mission"])
+                    if self.path == "/api/switch":
+                        # Leaves a job and returns to the free practice project.
+                        sessions.practice(session)
                         result = {"state": session.lab.state()}
                     elif self.path == "/api/incident":
                         spec = specs.get(body.get("id"))
@@ -349,8 +336,6 @@ def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=
                         if not hasattr(lab, "hint"):
                             raise LabError("Hints belong to jobs. Take one from the job board.")
                         result = {"state": lab.hint()}
-                    elif self.path == "/api/teammate":
-                        result = lab.teammate()
                     elif self.path == "/api/undo":
                         result = lab.undo()
                     elif self.path == "/api/snapshot":
@@ -401,9 +386,9 @@ def main():
     limits = Limits(idle_seconds=idle * 60, max_sessions=args.max_sessions)
     with tempfile.TemporaryDirectory(prefix="gitcraft-", dir=args.labs_dir) as root:
         # Locally, the first visitor gets a ready playground (seeded once at startup).
-        initial = None if origins else create_lab(root, "playground")
+        initial = None if origins else create_lab(root)
         server = make_server(root, args.port, initial_lab=initial, bind=args.bind, origins=origins,
-                             limits=limits, trust_proxy=args.trust_proxy, default_mission="playground")
+                             limits=limits, trust_proxy=args.trust_proxy)
         where = ", ".join(origins) or f"http://127.0.0.1:{server.server_port}"
         print(f"GitCraft: {where}", flush=True)
         print("Temporary lesson repositories. Ctrl+C stops the server and removes them.", flush=True)

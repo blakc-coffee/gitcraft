@@ -1,6 +1,6 @@
 import {$} from '/js/dom.mjs';
 import {api,showCommandFeedback} from '/js/api.mjs';
-import {closeFiles,panel,syncPanels} from '/js/panels.mjs';
+import {panel,syncPanels} from '/js/panels.mjs';
 import {actor,busy,draftKey,draftStorageAvailable,drafts,file,hasDraft,needsReconnect,previewKey,previewOpen,set,snapshot,state,version,view} from '/js/store.mjs';
 import {renderGuide} from '/js/guide.mjs';
 import {render,renderFiles} from '/js/workspace.mjs';
@@ -56,7 +56,7 @@ export function renderPreview(){
 export function openFile(name){
  if(view().bare)return;
  set.file=name;set.version='working';set.snapshot=null;$('help-panel').hidden=true;$('help-toggle').setAttribute('aria-expanded','false');$('inspector').hidden=false;
- closeFiles();syncPanels();renderFiles();renderInspector();$('source').focus({preventScroll:true});
+ syncPanels();renderFiles();renderInspector();$('source').focus({preventScroll:true});
 }
 export function closeInspector(){set.snapshot=null;set.version='working';if(state){$('inspector').hidden=false;renderFiles();renderInspector();}}
 export function markDraft(content){drafts[draftKey()]=content;rememberDrafts();$('draft-note').textContent=hasDraft()?'Unsaved browser draft':'Working file on disk';applyEditorControls();}

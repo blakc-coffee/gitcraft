@@ -27,6 +27,18 @@
     {"type": "no_conflict_markers", "label": "No conflict markers in any file"},
     {"type": "page_check", "label": "CI page check passes"}
   ],
+  "path": [
+    {"title": "Rename the class in index.html", "detail": "Open index.html, change class=\"intro\" to class=\"lead\", then press Save file.", "done": ["save"]},
+    {"title": "Rename the style in styles.css", "detail": "Open styles.css, change .intro to .lead, then press Save file.", "done": ["save"]},
+    {"title": "Stage both files", "detail": "Stage both renamed files.", "command": "git add index.html styles.css", "done": ["add"]},
+    {"title": "Commit it", "detail": "Record the staged change in your history. Change the message if you like.", "command": "git commit -m \"Rename intro to lead\"", "done": ["commit"]},
+    {"title": "Get the new commits from Shared", "detail": "Dohn Joe pushed a new paragraph. Download it.", "command": "git fetch origin", "done": ["fetch"]},
+    {"title": "Merge Shared into your work", "detail": "Merge Shared's main. It merges cleanly, but read the next step.", "command": "git merge origin/main", "done": ["merge", "merge_conflict"]},
+    {"title": "Fix Dohn Joe's paragraph", "detail": "His new paragraph still uses class=\"intro\". In index.html change it to class=\"lead\", then Save file.", "done": ["save"]},
+    {"title": "Stage it", "detail": "Stage the fix.", "command": "git add index.html", "done": ["add"]},
+    {"title": "Commit it", "detail": "Record the fix.", "command": "git commit -m \"Use lead for new arrivals\"", "done": ["commit"]},
+    {"title": "Push to Shared", "detail": "Publish your work to Shared. The checks on the left tick as Shared passes them.", "command": "git push", "done": ["push"]}
+  ],
   "hints": [
     "Git said the merge was clean. Does a clean merge mean the page is correct? Read the CI bot's message.",
     "Dohn Joe's new paragraph uses the class you just renamed. Search index.html for intro after merging Shared.",

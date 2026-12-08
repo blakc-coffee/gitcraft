@@ -49,8 +49,6 @@
 .board-note { background: var(--ws-note); padding: 12px 14px; box-shadow: 3px 4px 0 rgb(43 33 24 / 0.2); font-size: 14px; line-height: 20px; transform: rotate(1deg); }
 
 /* Bench: job panel beside the editor and terminal */
-#workspace.has-job { grid-template-columns: 116px 300px minmax(230px, 0.8fr) minmax(330px, 1.2fr); }
-.terminal-focus#workspace.has-job { grid-template-columns: 116px 300px minmax(0, 1fr); }
 .job-panel { display: flex; flex-direction: column; gap: 16px; min-height: 0; overflow: auto; padding: 18px 16px 20px; background: var(--ws-kraft); border-right: 2px solid var(--ws-ink); }
 .job-ticket { position: relative; background: var(--ws-paper); border: 2px solid var(--ws-ink); padding: 14px 16px; box-shadow: var(--ws-lift); transform: rotate(-0.4deg); }
 .job-ticket::before { content: ""; position: absolute; top: 12px; right: 14px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ws-ink); background: var(--ws-kraft); }
@@ -188,7 +186,7 @@ summary { min-height: 32px; display: list-item; padding-block: 6px; box-sizing: 
 #compare-versions summary { min-height: 0; padding-block: 8px; }
 .reference-links a, .reference-docs, .commands-page a.return-link, .landing-links a { display: inline-block; padding-block: 6px; }
 /* Drawers float above the editor: give them elevation so their edge reads. */
-.files-panel, .help-panel, #history-panel, .compare-panel { box-shadow: 0 8px 24px rgb(43 33 24 / 0.14); }
+.help-panel, #history-panel, .compare-panel { box-shadow: 0 8px 24px rgb(43 33 24 / 0.14); }
 
 /* Phones: the page scrolls instead of squeezing everything into one screen. */
 @media (max-width: 700px) {
@@ -199,13 +197,42 @@ summary { min-height: 32px; display: list-item; padding-block: 6px; box-sizing: 
   .coach-toggle { justify-self: start; min-height: 32px; }
   .status-bar { position: sticky; bottom: 0; background: var(--bg); z-index: 4; }
 }
-/* Wide screens: give the editor as much room as the terminal so lines are not cut short. */
-@media (min-width: 701px) and (max-width: 1100px) {
-  #workspace:not(.terminal-focus):not(.has-job) { grid-template-columns: 100px minmax(0, 1fr) minmax(0, 1fr); }
+/* Resizable columns (desktop and tablet): rail | job | editor | terminal.
+   layout.mjs sets --job-size and --code-share/--term-share; the gutters are the only dividers. */
+@media (min-width: 701px) {
+  /* The minimums keep the editor and terminal usable when a saved job width meets a narrower window. */
+  #workspace { --rail-w: 116px; --job-col: 0px; --code-min: 200px; --term-min: 220px; --code-col: var(--code-share, 1fr); --term-col: var(--term-share, 1fr);
+    grid-template-columns: var(--rail-w) var(--job-col) minmax(var(--code-min), var(--code-col)) minmax(var(--term-min), var(--term-col)); grid-template-rows: minmax(0, 1fr); }
+  #workspace.has-job { --job-col: min(var(--job-size, clamp(220px, 22vw, 300px)), 30vw); }
+  #workspace.terminal-focus { --code-min: 0px; --code-col: 0fr; --term-col: 1fr; }
+  .tool-rail { grid-column: 1; grid-row: 1; }
+  #job-panel { grid-column: 2; grid-row: 1; border-right: 0; }
+  #inspector { grid-column: 3; grid-row: 1; border-right: 0; }
+  #console-panel { grid-column: 4; grid-row: 1; }
+  .gutter { position: absolute; top: 0; bottom: 0; left: -6px; width: 12px; grid-row: 1; z-index: 4; cursor: col-resize; touch-action: none; }
+  #gutter-job { grid-column: 3; }
+  #gutter-code { grid-column: 4; }
+  .gutter::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; translate: -50% 0; background: var(--line); transition: width 150ms ease-out, background-color 150ms ease-out; }
+  .gutter:focus-visible { outline: none; }
+  .gutter:hover::before, .gutter:focus-visible::before, .gutter.is-dragging::before { width: 3px; background: var(--accent); }
+  #workspace:not(.has-job) #gutter-job, .terminal-focus #gutter-code, #inspector[hidden] + #gutter-code { display: none; }
+  body.is-resizing { cursor: col-resize; user-select: none; }
+  body.is-resizing iframe { pointer-events: none; }
 }
-@media (min-width: 1101px) {
-  #workspace:not(.terminal-focus) { grid-template-columns: 116px minmax(0, 1fr) minmax(0, 1fr); }
-}
-@media (min-width: 1280px) {
-  #workspace.has-job:not(.terminal-focus) { grid-template-columns: 116px 300px minmax(0, 1fr) minmax(0, 1fr); }
+@media (min-width: 701px) and (max-width: 1100px) { #workspace { --rail-w: 100px; } }
+@media (max-width: 700px) { .gutter { display: none; } }
+@media (prefers-reduced-motion: reduce) { .gutter::before { transition: none; } }
+/* Cursors say what a control does: pointer to act, text to type, not-allowed when it can't be used yet. */
+select, input[type="checkbox"], input[type="radio"] { cursor: pointer; }
+button:disabled, select:disabled, input:disabled, textarea:disabled { cursor: not-allowed; }
+textarea[readonly], #output { cursor: text; }
+/* Phones with a job: ticket on top, then editor, then terminal; the rail runs down the side. */
+@media (max-width: 700px) {
+  #workspace.has-job { grid-template-rows: auto minmax(380px, auto) minmax(420px, auto); }
+  #workspace.has-job .tool-rail { grid-row: 1 / 4; }
+  #workspace.has-job #job-panel { grid-column: 2; grid-row: 1; max-height: 70dvh; border-right: 0; border-bottom: 1px solid var(--line); }
+  #workspace.has-job #inspector { grid-row: 2; }
+  #workspace.has-job #console-panel { grid-row: 3; }
+  #workspace.has-job.terminal-focus { grid-template-rows: auto minmax(520px, auto); }
+  #workspace.has-job.terminal-focus #console-panel { grid-row: 2; }
 }

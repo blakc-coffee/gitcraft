@@ -80,6 +80,13 @@
       "label": "CI page check passes"
     }
   ],
+  "path": [
+    {"title": "Undo the last commit, keep its changes", "detail": "Move your branch back one commit. The changes stay staged.", "command": "git reset --soft HEAD~1", "done": ["reset"]},
+    {"title": "Unstage styles.css", "detail": "Take the debug outline out of the next commit.", "command": "git restore --staged styles.css", "done": ["restore"]},
+    {"title": "Drop the debug outline", "detail": "Throw away the outline edit in your working file.", "command": "git restore styles.css", "done": ["restore"]},
+    {"title": "Commit only the typo fix", "detail": "README.md is still staged. Commit it.", "command": "git commit -m \"Fix typo\"", "done": ["commit"]},
+    {"title": "Push to Shared", "detail": "Publish your work to Shared. The checks on the left tick as Shared passes them.", "command": "git push", "done": ["push"]}
+  ],
   "hints": [
     "Your last commit is not pushed yet, so you can still change it. What would undo the commit but keep your edits?",
     "Undo the last commit while keeping the changes (reset --soft or --mixed), then commit only README.md.",

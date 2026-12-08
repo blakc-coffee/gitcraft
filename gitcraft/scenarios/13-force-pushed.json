@@ -74,6 +74,11 @@
       "label": "CI page check passes"
     }
   ],
+  "path": [
+    {"title": "Get the new commits from Shared", "detail": "Download Priya's rewritten main.", "command": "git fetch origin", "done": ["fetch"]},
+    {"title": "Combine it with yours", "detail": "Merge Shared's main so your note and Priya's work are both kept.", "command": "git merge origin/main", "done": ["merge", "merge_conflict"]},
+    {"title": "Push to Shared", "detail": "Push normally. Another --force would wipe Priya's commit.", "command": "git push", "done": ["push"]}
+  ],
   "hints": [
     "Your own clone still has your commit. Shared lost it, not you.",
     "Combine Shared's new main with your main, then push normally. Another --force would wipe Priya's commit.",

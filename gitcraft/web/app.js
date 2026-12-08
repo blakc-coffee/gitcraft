@@ -1,6 +1,6 @@
 import {$} from '/js/dom.mjs';
 import {api,feedback,showCommandFeedback} from '/js/api.mjs';
-import {closeActionPanel,closeComparison,closeFiles,closeHelp,toggleHistory} from '/js/panels.mjs';
+import {closeActionPanel,closeComparison,closeHelp,toggleHistory} from '/js/panels.mjs';
 import {renderReference} from '/js/reference.mjs';
 import {renderBoard} from '/js/board.mjs';
 import {renderReport} from '/js/report.mjs';
@@ -8,6 +8,7 @@ import {drafts,initializing,set,state,view} from '/js/store.mjs';
 import {render,restoreControls} from '/js/workspace.mjs';
 import '/js/editor.mjs';
 import '/js/terminal.mjs';
+import '/js/layout.mjs';
 
 $('reconnect').addEventListener('click',async()=>{
  const previous=state?.lessonId,result=await api('/api/state');
@@ -38,7 +39,7 @@ export async function ensureWorkspace(){
 }
 export function showPage(focus=false){
  const page=currentPage(),reference=page==='commands',home=page==='home',board=page==='jobs',report=page==='report',away=reference||home||board||report;
- if(away){closeActionPanel();closeComparison();closeHelp();closeFiles();toggleHistory(false);}
+ if(away){closeActionPanel();closeComparison();closeHelp();toggleHistory(false);}
  $('landing').hidden=!home;document.body.classList.toggle('is-home',home);
  $('commands-page').hidden=!reference;$('workspace').hidden=away;$('board-page').hidden=!board;$('report-page').hidden=!report;
  $('project-name').hidden=home;$('nav-how').hidden=!home;

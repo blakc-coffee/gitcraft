@@ -19,6 +19,18 @@ EVENTS = {"save", "commit", "push", "push_rejected", "fetch", "merge", "merge_co
 CHECKS = {"contains", "not_contains", "no_conflict_markers", "bot_commits_reachable", "page_check", "linear", "never_in_history"}
 ACTIONS = ("replace", "write", "commit", "push", "force_push", "delete_text", "sync", "reset_hard", "switch_new")
 MARKER = re.compile(r"^(?:<{7}|={7}|>{7})(?: |$)", re.MULTILINE)
+PATH_LOOKAHEAD = 2  # an event may complete the current step or the one after it (e.g. git commit -a skips "Stage it")
+
+
+def path_progress(path, events):
+    """Walk the job's step path along the learner's events, in order. Returns one done flag per step."""
+    reached = 0
+    for event in events:
+        for index in range(reached, min(reached + PATH_LOOKAHEAD, len(path))):
+            if event in path[index]["done"]:
+                reached = index + 1
+                break
+    return [index < reached for index in range(len(path))]
 
 
 def page_check(files):
@@ -54,6 +66,12 @@ def validate(spec):
     _require(len(spec["hints"]) == 3 and all(isinstance(h, str) and h for h in spec["hints"]),
              f"{spec['id']}: exactly three hints")
     _require(isinstance(spec["review"].get("prevent"), str), f"{spec['id']}: review.prevent")
+    _require(isinstance(spec.get("path"), list) and spec["path"], f"{spec['id']}: 'path' must list the job's steps")
+    for step in spec["path"]:
+        _require(isinstance(step.get("title"), str) and isinstance(step.get("detail"), str)
+                 and isinstance(step.get("command", ""), str), f"{spec['id']}: path step text")
+        _require(isinstance(step.get("done"), list) and step["done"] and all(isinstance(e, str) for e in step["done"]),
+                 f"{spec['id']}: path step 'done' events")
     for message in spec["chat"]:
         _require(message.get("from") in TEAM and isinstance(message.get("text"), str), f"{spec['id']}: chat message")
     for action in spec.get("seed", []):
@@ -106,7 +124,7 @@ class IncidentLab(Lab):
         # Hints stay on the server until asked for; Undo does not hide one again.
         self.hints_shown = 0
         self._reset_incident()
-        super().__init__(root, "playground")
+        super().__init__(root)
         self.initial_incident = self._incident_snapshot()
 
     # ----- setup -----------------------------------------------------------
@@ -125,6 +143,7 @@ class IncidentLab(Lab):
 
     def _reset_incident(self):
         self.fired = []
+        self.path_events = []
         self.bot_commits = []
         self.chat = [dict(m) for m in self.spec["chat"]]
         self.timeline = []
@@ -135,7 +154,7 @@ class IncidentLab(Lab):
 
     def _incident_snapshot(self):
         return copy.deepcopy({key: getattr(self, key) for key in
-                              ("fired", "bot_commits", "chat", "timeline", "graph_before", "graph_after", "resolved_at", "ci_last")})
+                              ("fired", "path_events", "bot_commits", "chat", "timeline", "graph_before", "graph_after", "resolved_at", "ci_last")})
 
     def _load_incident(self, snapshot):
         for key, value in copy.deepcopy(snapshot).items():
@@ -158,9 +177,6 @@ class IncidentLab(Lab):
     def command(self, actor, command):
         self._learner_only(actor)
         return super().command(actor, command)
-
-    def teammate(self):
-        raise LabError("Teammates act by themselves in incident drills.")
 
     def hint(self):
         with self.lock:
@@ -190,6 +206,7 @@ class IncidentLab(Lab):
             self._emit(name)
 
     def _emit(self, event):
+        self.path_events.append(event)
         for index, trigger in enumerate(self.spec["triggers"]):
             if index in self.fired or trigger["on"] != event:
                 continue
@@ -340,6 +357,8 @@ class IncidentLab(Lab):
             result["incident"] = {
                 "id": spec["id"], "number": spec["number"], "title": spec["title"], "ticket": spec["ticket"],
                 "areas": spec["areas"], "chat": self.chat, **outcome,
+                "path": [{"title": step["title"], "detail": step["detail"], "command": step.get("command"), "done": done}
+                         for step, done in zip(spec["path"], path_progress(spec["path"], self.path_events))],
                 "hints": spec["hints"][:self.hints_shown], "hintCount": len(spec["hints"]),
                 "timeline": self.timeline, "botCommits": self.bot_commits,
                 # The review explains the answer, so it is sent only once the job is delivered.

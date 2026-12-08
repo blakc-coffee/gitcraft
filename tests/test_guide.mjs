@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {GUIDE_STEPS,nextStep} from '../gitcraft/web/playground.mjs';
+import {GUIDE_STEPS,guideSteps,nextStep} from '../gitcraft/web/playground.mjs';
 
 const commits=[{id:'c2',parents:['c1']},{id:'c1',parents:[]}];
 function lab({files={'README.md':{working:'A',staged:'A',committed:'A'}},head='c1',tracking='c1',shared='c1',graph=commits,incident=null}={}){
@@ -42,4 +42,14 @@ test('a successful push in the playground is celebrated, then the loop starts ag
  const pushed={...lab(),events:[{actor:'you',command:'git push',code:0}]};
  assert.equal(nextStep(pushed).title,'Shared');
  assert.equal(nextStep({...lab(),events:[{actor:'you',command:'git push',code:1}]}).step,1);
+});
+
+test('a job follows its own path and lists its own steps',()=>{
+ const path=[{title:'Add the hours',detail:'Edit README.md',done:true},{title:'Stage it',detail:'Stage',command:'git add README.md',done:false},{title:'Push to Shared',detail:'Push',command:'git push',done:false}];
+ const state=lab({incident:{resolved:false,path}});
+ assert.deepEqual(guideSteps(state),['Add the hours','Stage it','Push to Shared']);
+ assert.deepEqual(nextStep(state),{step:2,title:'Stage it',detail:'Stage',command:'git add README.md'});
+ const finished=lab({incident:{resolved:false,path:path.map(step=>({...step,done:true}))}});
+ assert.equal(nextStep(finished).title,'Check the job list');
+ assert.equal(nextStep(lab({incident:{resolved:true,path}})).step,4);
 });

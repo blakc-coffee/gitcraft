@@ -71,6 +71,17 @@
       "label": "CI page check passes"
     }
   ],
+  "path": [
+    {"title": "Set the brand colour", "detail": "Open styles.css, set color: #3f6212; in the .shop-name rule, then press Save file.", "done": ["save"]},
+    {"title": "Stage it", "detail": "Stage your saved edit so the next commit includes it.", "command": "git add styles.css", "done": ["add"]},
+    {"title": "Commit it", "detail": "Record the staged change in your history. Change the message if you like.", "command": "git commit -m \"Use the brand green\"", "done": ["commit"]},
+    {"title": "Get the new commits from Shared", "detail": "Dohn Joe also changed the .shop-name rule. Download it.", "command": "git fetch origin", "done": ["fetch"]},
+    {"title": "Merge Shared into your work", "detail": "Git stops with a conflict in styles.css. That is expected: you and a teammate changed the same lines.", "command": "git merge origin/main", "done": ["merge_conflict", "merge"]},
+    {"title": "Fix the conflict", "detail": "Open styles.css. Keep one .shop-name rule with color: #3f6212 (you may keep Dohn Joe's letter-spacing), delete the marker lines, then Save file.", "done": ["save"]},
+    {"title": "Stage the fix", "detail": "Mark styles.css as resolved.", "command": "git add styles.css", "done": ["add"]},
+    {"title": "Commit the merge", "detail": "Finish the merge with a commit.", "command": "git commit -m \"Merge the shop name styles\"", "done": ["commit"]},
+    {"title": "Push to Shared", "detail": "Publish your work to Shared. The checks on the left tick as Shared passes them.", "command": "git push", "done": ["push"]}
+  ],
   "hints": [
     "Git stopped because two people changed the same CSS line. Which value is right is not Git's decision. Read the ticket again.",
     "Keep the brand green from the ticket. Dohn Joe's letter spacing does not contradict the ticket, so you may keep it. Remove the markers, stage, commit, push.",
