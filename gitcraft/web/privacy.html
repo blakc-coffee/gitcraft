@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/page.css">
+  <title>Privacy | GitCraft</title>
+  <meta name="description" content="What GitCraft stores, where, and for how long.">
+ </head>
+ <body class="page">
+  <header class="page-header"><a href="/">GitCraft</a></header>
+  <main class="page-main">
+   <h1>Privacy</h1>
+   <p>GitCraft has no accounts, no adverts, no tracking scripts and no third-party analytics. Here is everything it keeps.</p>
+   <h2>In your browser</h2>
+   <ul>
+    <li>A session cookie with a random value. It links your browser to your practice repositories and is not used for anything else.</li>
+    <li>Your job progress, unsaved editor drafts and layout settings, in local storage. They never leave your device. Clearing site data removes them.</li>
+   </ul>
+   <h2>On the server</h2>
+   <ul>
+    <li>Your practice repositories, in a temporary folder. They are deleted after 30 minutes without activity, and whenever the server restarts or goes to sleep.</li>
+    <li>Your IP address, in memory for one minute, only to limit request rates. It is not written to a log.</li>
+    <li>Anonymous event lines in the server log: a session started, a job was opened or resolved (with the job number), and error messages from the page. They contain no cookie, IP address or file content.</li>
+   </ul>
+   <h2>Hosting</h2>
+   <p>The site runs on <a href="https://render.com/privacy" rel="noopener noreferrer">Render</a>, which may keep its own request logs. A scheduled GitHub Actions job requests the home page every few minutes to keep the server awake.</p>
+   <h2>Questions or problems</h2>
+   <p>Open an issue on <a href="https://github.com/blakc-coffee/gitcraft/issues" rel="noopener noreferrer">GitHub</a>. The source code is public, so you can check all of this yourself.</p>
+   <p class="page-note">Last updated 8 December 2026.</p>
+  </main>
+ </body>
+</html>

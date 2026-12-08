@@ -3,9 +3,11 @@ import http.client
 import tempfile
 import threading
 import unittest
+from unittest import mock
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 from gitcraft.incidents import load_specs
+import gitcraft.server as server_module
 from gitcraft.server import Limits, make_server
 
 SPECS = load_specs()
@@ -58,6 +60,39 @@ class ServerTests(unittest.TestCase):
             self.assertEqual(error.exception.code, 404)
         with self.get("/api/state") as response:
             self.assertEqual(json.load(response)["state"], before)
+
+    def test_launch_pages_icons_and_html_not_found(self):
+        for path, mime in (("/privacy", "text/html"), ("/page.css", "text/css"), ("/favicon.svg", "image/svg+xml"),
+                           ("/og.png", "image/png"), ("/apple-touch-icon.png", "image/png"), ("/robots.txt", "text/plain")):
+            with self.subTest(path=path), urlopen(self.url + path) as response:
+                self.assertTrue(response.headers["Content-Type"].startswith(mime))
+                self.assertTrue(response.read())
+        with urlopen(self.url + "/?utm_source=share") as response:
+            page = response.read()
+        self.assertIn(b'property="og:image" content="/og.png"', page)
+        self.assertNotIn(b"__ORIGIN__", page)
+        with self.assertRaises(HTTPError) as error:
+            urlopen(self.url + "/no-such-page")
+        self.assertEqual(error.exception.code, 404)
+        self.assertTrue(error.exception.headers["Content-Type"].startswith("text/html"))
+        self.assertIn("isn’t in the repository".encode(), error.exception.read())
+        with self.assertRaises(HTTPError) as error:
+            urlopen(self.url + "/api/missing")
+        self.assertEqual(json.load(error.exception), {"error": "Page not found."})
+
+    def test_events_are_logged_without_session_details(self):
+        lines = []
+        with mock.patch.object(server_module, "LOG_EVENTS", True), \
+             mock.patch("builtins.print", lambda *args, **kwargs: lines.append(" ".join(map(str, args)))):
+            with self.post("/api/client-error", {"message": "boom\nsecond line", "where": "app.js:3"}) as response:
+                self.assertEqual(json.load(response), {})
+            with self.post("/api/incident", {"id": "push-rejected"}):
+                pass
+            with self.post("/api/switch", {}):
+                pass
+        self.assertIn("event=client_error message=boom second line where=app.js:3", lines)
+        self.assertIn("event=job_open id=push-rejected", lines)
+        self.assertFalse(any("gitcraft_session" in line or "127.0.0.1" in line for line in lines))
 
     def test_invalid_post_framing_closes_persistent_connection(self):
         connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)

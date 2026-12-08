@@ -261,6 +261,8 @@ body.is-home {
   font-size: 14px;
   color: var(--ws-soft-on-kraft);
 }
+.footer-links { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.footer-links a { display: inline-block; padding: 10px 0; } /* 44px tall tap targets */
 
 @media (hover: hover) {
   .feature-row li, .collaboration-points .paper-card { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }

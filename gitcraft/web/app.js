@@ -10,6 +10,15 @@ import '/js/editor.mjs';
 import '/js/terminal.mjs';
 import '/js/layout.mjs';
 
+// Report page errors to the server log (message and file:line only, at most 5 per visit).
+let reported=0;
+function reportError(message,where=''){
+ if(reported++>=5)return;
+ fetch('/api/client-error',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:String(message).slice(0,300),where:String(where).slice(0,200)})}).catch(()=>{});
+}
+addEventListener('error',event=>reportError(event.message,`${event.filename}:${event.lineno}`));
+addEventListener('unhandledrejection',event=>reportError(event.reason?.message||event.reason));
+
 $('reconnect').addEventListener('click',async()=>{
  const previous=state?.lessonId,result=await api('/api/state');
  if(!result)return;

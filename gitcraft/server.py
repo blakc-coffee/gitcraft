@@ -15,6 +15,7 @@ import stat
 import tempfile
 import threading
 import time
+import traceback
 from urllib.parse import urlsplit
 from .engine import LabError, create_lab
 from .incidents import catalogue, create_incident_lab, load_specs
@@ -22,6 +23,28 @@ from .incidents import catalogue, create_incident_lab, load_specs
 STATIC = Path(__file__).parent / "web"
 APP_MODULES = ("dom", "store", "api", "panels", "editor", "terminal", "workspace", "reference", "job", "board", "report", "progress", "guide", "tour", "layout")
 COOKIE = "gitcraft_session"
+PAGES = {"/": ("index.html", "text/html"), "/privacy": ("privacy.html", "text/html"),
+         "/app.js": ("app.js", "text/javascript"),
+         "/tokens.css": ("tokens.css", "text/css"), "/style.css": ("style.css", "text/css"),
+         "/landing.css": ("landing.css", "text/css"), "/workshop.css": ("workshop.css", "text/css"),
+         "/page.css": ("page.css", "text/css"),
+         "/playground.mjs": ("playground.mjs", "text/javascript"),
+         "/connection.mjs": ("connection.mjs", "text/javascript"),
+         "/favicon.svg": ("favicon.svg", "image/svg+xml"), "/og.png": ("og.png", "image/png"),
+         "/apple-touch-icon.png": ("apple-touch-icon.png", "image/png"),
+         "/robots.txt": ("robots.txt", "text/plain")}
+PAGES.update({f"/js/{name}.mjs": (f"js/{name}.mjs", "text/javascript") for name in APP_MODULES})
+
+
+LOG_EVENTS = False  # main() turns this on; tests and imports stay quiet.
+
+
+def log_event(name, **fields):
+    """One anonymous line on stdout (the host's log). Never pass cookies, addresses or file content."""
+    if not LOG_EVENTS:
+        return
+    detail = "".join(f" {key}={' '.join(str(value).split())[:300]}" for key, value in fields.items())
+    print(f"event={name}{detail}", flush=True)
 
 
 class Limits:
@@ -116,6 +139,7 @@ class Sessions:
                 session.lab = lab or self._new_lab(session)
                 session.lab.max_commits = self.limits.commits_per_session
                 session.labs[PRACTICE] = session.lab
+            log_event("session_start")
         except Exception:
             with self.lock:
                 self.items.pop(sid, None)
@@ -277,18 +301,17 @@ def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=
                     return self.send(200, content.encode("utf-8"), mime + "; charset=utf-8", "default-src 'none'; style-src 'self'; script-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; sandbox")
                 except LabError:
                     return self.send(404, {"error": "Preview file not available."})
-            files = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
-                     "/tokens.css": ("tokens.css", "text/css"),
-                     "/style.css": ("style.css", "text/css"),
-                     "/landing.css": ("landing.css", "text/css"),
-                     "/workshop.css": ("workshop.css", "text/css"),
-                     "/playground.mjs": ("playground.mjs", "text/javascript"),
-                     "/connection.mjs": ("connection.mjs", "text/javascript")}
-            files.update({f"/js/{name}.mjs": (f"js/{name}.mjs", "text/javascript") for name in APP_MODULES})
-            if self.path not in files:
-                return self.send(404, {"error": "Page not found."})
-            name, mime = files[self.path]
-            self.send(200, (STATIC / name).read_bytes(), mime + "; charset=utf-8" if mime.startswith("text/") else mime)
+            # Query strings (for example ?utm_source= on a shared link) do not change the page.
+            if path not in PAGES:
+                if path.startswith("/api/"):
+                    return self.send(404, {"error": "Page not found."})
+                return self.send(404, (STATIC / "404.html").read_bytes(), "text/html; charset=utf-8")
+            name, mime = PAGES[path]
+            data = (STATIC / name).read_bytes()
+            if name == "index.html":
+                # Link previews need absolute URLs; locally the links stay relative.
+                data = data.replace(b"__ORIGIN__", (origins[0] if origins else "").encode())
+            self.send(200, data, mime + "; charset=utf-8" if mime.startswith("text/") else mime)
 
         def do_POST(self):
             # Drain bounded request bodies before an early rejection. Closing a
@@ -318,6 +341,10 @@ def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=
                     raise LabError("Expected a request object.")
                 with session.lock:
                     lab = session.lab
+                    unresolved = getattr(lab, "resolved_at", 0) is None
+                    if self.path == "/api/client-error":
+                        log_event("client_error", message=body.get("message", ""), where=body.get("where", ""))
+                        return self.send(200, {})
                     if self.path == "/api/switch":
                         # Leaves a job and returns to the free practice project.
                         sessions.practice(session)
@@ -327,6 +354,7 @@ def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=
                         if spec is None:
                             raise LabError("Choose a ticket from the job board.")
                         sessions.open_incident(session, spec, body.get("fresh") is True)
+                        log_event("job_open", id=spec["id"])
                         result = {"state": session.lab.state()}
                     elif self.path == "/api/command":
                         result = lab.command(body.get("actor"), body.get("command"))
@@ -348,10 +376,13 @@ def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=
                         if lab.undo_available:
                             lab.undo()
                         raise LabError("This lab reached its size limit, so the last action was undone. Restore the lesson to start fresh.")
+                    if unresolved and getattr(lab, "resolved_at", None) is not None:
+                        log_event("job_resolved", id=lab.spec["id"])
                     self.send(200, result)
             except (LabError, ValueError, TypeError) as error:
                 self.send(400, {"error": str(error)})
             except Exception:
+                traceback.print_exc()
                 self.send(500, {"error": "The lab operation failed. Your last action may have run; refresh to inspect the current state before retrying."})
 
     server = ThreadingHTTPServer((bind, port), Handler)
@@ -375,6 +406,8 @@ def main():
     parser.add_argument("--labs-dir", default=os.environ.get("GITCRAFT_LABS_DIR"),
                         help="parent directory for lab repositories (default: system temp)")
     args = parser.parse_args()
+    global LOG_EVENTS
+    LOG_EVENTS = True
     # On Render the public URL is known without configuration (RENDER_EXTERNAL_URL).
     from_env = os.environ.get("GITCRAFT_ORIGINS") or os.environ.get("RENDER_EXTERNAL_URL", "")
     origins = args.origin or [o.strip() for o in from_env.split(",") if o.strip()]

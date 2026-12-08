@@ -1,0 +1,23 @@
+/* Standalone pages (privacy, 404): same paper and kraft as the landing page. */
+body.page {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--ws-kraft) radial-gradient(rgb(43 33 24 / 0.06) 1px, transparent 1px) 0 0 / 6px 6px;
+  color: var(--ws-ink);
+  font: 400 16px/24px var(--ws-sans);
+}
+.page-header { display: flex; align-items: center; height: 72px; padding: 0 24px; border-bottom: 2px solid var(--ws-ink); }
+.page-header a { font: 700 24px/32px var(--ws-serif); color: var(--ws-ink); text-decoration: none; }
+.page-main { max-width: 70ch; margin: 0 auto; padding: 64px 24px 96px; }
+.page-main h1 { margin: 0 0 16px; font: 700 clamp(2.5rem, 1.6rem + 3vw, 3.5rem)/1.05 var(--ws-serif); letter-spacing: -0.02em; text-wrap: balance; }
+.page-main h2 { margin: 40px 0 8px; font: 700 24px/32px var(--ws-serif); }
+.page-main p, .page-main li { text-wrap: pretty; }
+.page-main ul { padding-left: 20px; }
+.page-main a { color: var(--ws-ink); text-underline-offset: 0.2em; }
+.page-main a:focus-visible, .page-header a:focus-visible { outline: 3px solid var(--ws-stamp); outline-offset: 3px; }
+.page-main code { font: 500 0.9em/1 var(--ws-mono); background: var(--ws-paper-2); padding: 2px 5px; }
+.page-note { color: var(--ws-soft-on-kraft); font-size: 14px; line-height: 20px; }
+.page-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.page-actions a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 2px solid var(--ws-ink); font-weight: 600; text-decoration: none; }
+.page-actions a:first-child { background: var(--ws-ink); color: var(--ws-paper); }
+::selection { background: var(--ws-stamp); color: var(--ws-paper); }

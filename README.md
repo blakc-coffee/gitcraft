@@ -39,6 +39,8 @@ Then open [http://127.0.0.1:8765](http://127.0.0.1:8765).
 
 The live site runs on Render's free plan from `render.yaml`, which builds the `Dockerfile`. Every push to `main` redeploys. Practice repositories are temporary and are wiped when the server sleeps or restarts.
 
+The free plan sleeps after 15 idle minutes, so `.github/workflows/keep-awake.yml` requests the home page every 10 minutes; a failed run emails the repository owner. The server writes anonymous `event=` lines to its log (session started, job opened or resolved, browser errors), which Render's Logs tab shows. See the [privacy page](gitcraft/web/privacy.html).
+
 ## Development
 
 The app uses Python's standard library and plain HTML, CSS and JavaScript, with no build step.
@@ -48,4 +50,10 @@ python -S -m unittest discover -s tests
 node --test "tests/*.mjs"
 ```
 
+GitHub Actions runs both suites on every push (`.github/workflows/tests.yml`).
+
 More detail is in [docs/BUILD-LOG.md](docs/BUILD-LOG.md), [DESIGN.md](DESIGN.md) and [docs/INCIDENT-DRILLS.md](docs/INCIDENT-DRILLS.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).

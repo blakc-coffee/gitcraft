@@ -1,0 +1,19 @@
+# Free plan workaround: Render sleeps a free service after 15 idle minutes, and
+# waking takes about a minute and wipes every practice lab. This requests the
+# home page every 10 minutes. A failed run (site down) makes GitHub email the
+# repository owner, so it doubles as a basic uptime alert.
+# GitHub may delay scheduled runs, and pauses them after 60 days without commits;
+# re-enable from the Actions tab if that happens.
+name: keep-awake
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Request the home page
+        run: curl --fail --silent --show-error --output /dev/null --retry 3 --retry-delay 20 --max-time 90 https://gitcraft-6i5w.onrender.com/
