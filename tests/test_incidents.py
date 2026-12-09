@@ -56,7 +56,8 @@ class SpecTests(unittest.TestCase):
         good = json.loads(json.dumps(SPECS["push-rejected"]))
         for breaking in ({"hints": ["one"]},
                          {"triggers": [{"on": "timer", "actions": [{"actor": "sam", "commit": "x"}]}]},
-                         {"checks": [{"type": "run_script", "label": "x"}]}, {"id": "Bad Id"}):
+                         {"checks": [{"type": "run_script", "label": "x"}]}, {"id": "Bad Id"}, {"level": 4},
+                         {"behind": ["stranger"]}, {"checks": [{"type": "tag", "text": "release; rm", "label": "x"}]}):
             with self.subTest(breaking=breaking), self.assertRaises(ValueError):
                 validate({**good, **breaking})
 
@@ -64,6 +65,12 @@ class SpecTests(unittest.TestCase):
         for card in catalogue(SPECS):
             self.assertNotIn("hints", card)
             self.assertNotIn("triggers", card)
+
+    def test_catalogue_follows_the_learning_path(self):
+        cards = catalogue(SPECS)
+        self.assertEqual([(c["level"], c["number"]) for c in cards], sorted((c["level"], c["number"]) for c in cards))
+        self.assertEqual(cards[0]["id"], "push-rejected")
+        self.assertEqual({c["level"] for c in cards}, {1, 2, 3})
 
     def test_page_check_reads_files_only(self):
         good = {"index.html": '<link href="styles.css"><p class="a">x</p>', "styles.css": ".a{}"}

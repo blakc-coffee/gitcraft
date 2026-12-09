@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="GitCraft">
   <meta property="og:title" content="GitCraft | Learn Git by doing the work">
-  <meta property="og:description" content="Edit a small website, run real Git commands, and fix 14 realistic team incidents. Free, in your browser, no sign-up.">
+  <meta property="og:description" content="Edit a small website, run real Git commands, and fix 17 realistic team incidents. Free, in your browser, no sign-up.">
   <meta property="og:url" content="__ORIGIN__/">
   <meta property="og:image" content="__ORIGIN__/og.png">
   <meta property="og:image:width" content="1200">
@@ -241,9 +241,10 @@ This runs real Git in your local practice repository. Nothing runs until you sub
   <main id="board-page" class="board-page" aria-labelledby="board-heading" hidden>
    <section class="board-jobs" aria-labelledby="board-heading">
     <div class="board-head">
-     <div><span class="label">Little Leaf Books</span><h1 id="board-heading" tabindex="-1">Job board</h1><p>Take any job off the board. The crew keeps working while you do.</p></div>
+     <div><span class="label">Little Leaf Books</span><h1 id="board-heading" tabindex="-1">Job board</h1><p>Take any job off the board, or follow the levels from Starter to Advanced. The crew keeps working while you do.</p></div>
      <div id="board-filters" class="board-filters" role="group" aria-label="Filter jobs"><button data-filter="all" aria-pressed="true">All</button><button data-filter="first" aria-pressed="false">Good first</button><button data-filter="conflict" aria-pressed="false">Conflicts</button><button data-filter="undo" aria-pressed="false">Undo</button><button data-filter="sharing" aria-pressed="false">Sharing</button></div>
     </div>
+    <p id="board-next" class="board-next"></p>
     <p id="board-count" class="sr-only" role="status"></p>
     <ul id="job-list" class="job-list"></ul>
    </section>
@@ -255,6 +256,12 @@ This runs real Git in your local practice repository. Nothing runs until you sub
     </section>
     <section class="crew-card progress-card" aria-labelledby="progress-heading"><h2 id="progress-heading">Your progress</h2>
      <p><b id="progress-count"></b><span>Saved in this browser only. Clearing site data, a private window or another device starts fresh.</span><button id="progress-clear" class="text-button" hidden>Clear saved progress</button></p>
+     <details class="move-progress"><summary>Move progress to another browser</summary>
+      <div><button id="progress-copy" type="button" class="ws-button ws-button-plain">Copy progress code</button>
+      <label for="progress-code">Or paste a code from another browser</label>
+      <input id="progress-code" autocomplete="off" spellcheck="false" placeholder="GC1.…">
+      <button id="progress-import" type="button" class="ws-button ws-button-plain">Import code</button>
+      <p id="progress-move-status" role="status"></p></div></details>
     </section>
     <p class="board-note">Teammates act when you do something (commit, push, merge), never on a timer. Each job is checked on Shared, not on the commands you typed, so any valid fix counts.</p>
    </aside></main>

@@ -1,6 +1,7 @@
 {
   "id": "wrong-file",
   "number": 7,
+  "level": 2,
   "title": "Quick typo fix",
   "areas": [
     "undo"

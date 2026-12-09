@@ -1,6 +1,7 @@
 {
   "id": "tagline-conflict",
   "number": 2,
+  "level": 1,
   "title": "Fix the shop tagline",
   "goodFirst": true,
   "areas": ["conflict", "sharing"],

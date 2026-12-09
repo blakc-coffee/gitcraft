@@ -1,0 +1,49 @@
+{
+  "id": "cherry-pick-fix",
+  "number": 16,
+  "level": 2,
+  "title": "Ship one fix from an unfinished branch",
+  "areas": ["history", "sharing"],
+  "ticket": "Customers are ringing a wrong number. You fixed the phone number in README.md on your events branch, but the events page is not ready. Get only the phone fix onto Shared main today.",
+  "seed": [
+    {"actor": "sam", "file": "README.md", "replace": ["## Files", "Phone: 01234 567 980\n\n## Files"]},
+    {"actor": "sam", "commit": "Add the shop phone number"},
+    {"actor": "sam", "push": true},
+    {"actor": "you", "sync": true},
+    {"actor": "you", "switch_new": "events"},
+    {"actor": "you", "file": "index.html", "replace": ["    <footer>", "    <section class=\"events\">\n      <h2>Events</h2>\n      <p>Story time every Saturday at 11:00.</p>\n    </section>\n    <footer>"]},
+    {"actor": "you", "file": "styles.css", "replace": ["footer { margin-top: 48px;", ".events { margin-top: 36px; }\nfooter { margin-top: 48px;"]},
+    {"actor": "you", "commit": "Start the events page"},
+    {"actor": "you", "file": "README.md", "replace": ["567 980", "567 890"]},
+    {"actor": "you", "commit": "Fix the shop phone number"},
+    {"actor": "you", "file": "index.html", "replace": ["<p>Story time every Saturday at 11:00.</p>", "<p>Story time every Saturday at 11:00.</p>\n      <p>Author talk: date to be confirmed.</p>"]},
+    {"actor": "you", "commit": "Draft the author talk"}
+  ],
+  "chat": [
+    {"from": "sam", "text": "Two customers said the phone number in the README is wrong. Didn't you fix that already?"},
+    {"from": "priya", "text": "Please keep the events page off main until I've reviewed it."}
+  ],
+  "triggers": [],
+  "checks": [
+    {"type": "contains", "file": "README.md", "text": "567 890", "label": "Shared main has the correct phone number"},
+    {"type": "not_contains", "file": "index.html", "text": "Story time", "label": "The unfinished events page is not on Shared main"},
+    {"type": "bot_commits_reachable", "label": "Every teammate commit is still on Shared main"},
+    {"type": "no_conflict_markers", "label": "No conflict markers in any file"},
+    {"type": "page_check", "label": "CI page check passes"}
+  ],
+  "path": [
+    {"title": "Go back to main", "detail": "You are on events. The fix has to land on main.", "command": "git switch main", "done": ["switch"]},
+    {"title": "Find the fix", "detail": "List the events commits. The phone fix is the middle one, one before the tip (events~1).", "command": "git log --oneline events", "done": ["log"]},
+    {"title": "Copy only that commit", "detail": "Cherry-pick makes a new commit on main with the same change. You can name it by its id or as events~1.", "command": "git cherry-pick events~1", "done": ["cherry-pick"]},
+    {"title": "Push to Shared", "detail": "Publish main. The events branch stays on your machine, untouched.", "command": "git push", "done": ["push"]}
+  ],
+  "hints": [
+    "Merging events would bring the whole events page with it. You only want one of its commits.",
+    "Switch to main, find the phone fix with git log --oneline events, and copy just that commit.",
+    "git switch main, git cherry-pick events~1 (or the commit id), git push."
+  ],
+  "review": {
+    "what": "Cherry-pick copied one commit's change onto main as a new commit, leaving the unfinished commits behind on events.",
+    "prevent": "Keep urgent fixes in their own small commit (or branch from main for them), so they can ship without the work around them."
+  }
+}

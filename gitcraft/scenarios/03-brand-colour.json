@@ -1,6 +1,7 @@
 {
   "id": "brand-colour",
   "number": 3,
+  "level": 2,
   "title": "Make the shop name match the brand colour",
   "areas": [
     "conflict"

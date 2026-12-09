@@ -1,0 +1,42 @@
+{
+  "id": "stash-pull",
+  "number": 15,
+  "level": 1,
+  "title": "Pull in the middle of a redesign",
+  "areas": ["undo", "sharing"],
+  "ticket": "You are halfway through a new page background in styles.css (not committed yet). Priya just pushed a heading fix to the same file. Get her fix without losing your unfinished work, then publish both.",
+  "seed": [
+    {"actor": "priya", "file": "styles.css", "replace": ["h1 { font-size: 42px;", "h1 { font-size: 40px;"]},
+    {"actor": "priya", "commit": "Smaller main heading"},
+    {"actor": "priya", "push": true},
+    {"actor": "you", "file": "styles.css", "replace": ["background: #f6f1e7;", "background: #fffaf0;"]}
+  ],
+  "chat": [
+    {"from": "priya", "text": "I pushed a smaller h1 to styles.css. Pull it before you carry on, please."}
+  ],
+  "triggers": [],
+  "checks": [
+    {"type": "contains", "file": "styles.css", "text": "font-size: 40px", "label": "Shared main has Priya's heading fix"},
+    {"type": "contains", "file": "styles.css", "text": "#fffaf0", "label": "Shared main has your new background"},
+    {"type": "bot_commits_reachable", "label": "Every teammate commit is still on Shared main"},
+    {"type": "no_conflict_markers", "label": "No conflict markers in any file"},
+    {"type": "page_check", "label": "CI page check passes"}
+  ],
+  "path": [
+    {"title": "Put your work aside", "detail": "git pull refuses while styles.css has uncommitted edits, because the merge would overwrite them. Stash saves the edits and gives you a clean copy.", "command": "git stash", "done": ["stash"]},
+    {"title": "Get Priya's fix", "detail": "With a clean copy, the pull can update styles.css.", "command": "git pull", "done": ["pull", "merge"]},
+    {"title": "Bring your work back", "detail": "Reapply the stashed edits on top of Priya's fix. They touch a different line, so they apply cleanly.", "command": "git stash pop", "done": ["stash"]},
+    {"title": "Stage it", "detail": "Stage the new background.", "command": "git add styles.css", "done": ["add"]},
+    {"title": "Commit it", "detail": "Record the background change.", "command": "git commit -m \"Warmer page background\"", "done": ["commit"]},
+    {"title": "Push to Shared", "detail": "Publish your work. The checks on the left tick as Shared passes them.", "command": "git push", "done": ["push"]}
+  ],
+  "hints": [
+    "Try git pull and read why it refuses. Your edits are not committed, so Git will not overwrite them.",
+    "Put the edits aside, pull, then bring them back. One command family does all three.",
+    "git stash, git pull, git stash pop, then git add styles.css, git commit -m \"...\" and git push."
+  ],
+  "review": {
+    "what": "Git will not let a pull overwrite uncommitted edits. Stash moved them out of the way, the pull updated the file, and stash pop put your edits back on top.",
+    "prevent": "Pull before you start a change. If you are mid-change, stash it (or commit it) first. git stash list shows anything still put aside."
+  }
+}

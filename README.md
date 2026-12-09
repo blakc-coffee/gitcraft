@@ -19,9 +19,11 @@ Edit a small bookshop website, run real Git commands, and fix the problems a tea
 
 ## Jobs
 
-There are 14 jobs from the Little Leaf Books crew: **Dohn Joe**, **Priya** and a **CI bot**. While you work, a teammate pushes first, edits the same line or breaks the page. Each job shows a checklist, crew chat and hints, which appear one at a time when you ask. A job is done when Shared has everyone's work and the page check passes.
+There are 17 jobs from the Little Leaf Books crew: **Dohn Joe**, **Priya** and a **CI bot**. While you work, a teammate pushes first, edits the same line or breaks the page. Each job shows a checklist, crew chat and hints, which appear one at a time when you ask. A job is done when Shared has everyone's work and the page check passes.
 
-Finished jobs are saved in your browser, so they stay marked **DONE** after the server restarts. There are no accounts and nothing is sent anywhere.
+Jobs are grouped into three levels (Starter, Core, Advanced), and the board suggests the first unfinished one. Any job can still be taken in any order. Each job report ends with steps to repeat the job on your own GitHub repository.
+
+Finished jobs are saved in your browser, so they stay marked **DONE** after the server restarts. There are no accounts and nothing is sent anywhere. To continue in another browser, copy a progress code from the job board and paste it there.
 
 ## Run it locally
 

@@ -24,6 +24,7 @@ COMMIT_COMMANDS = ("commit", "merge", "pull", "revert", "cherry-pick", "rebase")
 # Commands that never change repositories; everything else saves an undo point.
 READ_ONLY = ("status", "diff", "log", "show", "remote", "reflog")
 BRANCH = r"[A-Za-z][A-Za-z0-9_-]{0,31}"
+TAG = r"v[0-9]{1,3}(?:\.[0-9]{1,3}){0,2}"  # release tags only: v1, v1.0, v1.0.2
 # A revision: a branch, origin/branch, a commit id, HEAD~n / HEAD^ or a reflog entry.
 # Never begins with "-", so it can never be read as an option.
 REVISION = (r"(?:(?:origin/)?" + BRANCH + r"|[0-9a-f]{7,40}|HEAD)"
@@ -199,12 +200,21 @@ class Lab:
                  ("stash", "apply"), ("stash", "drop"), ("reflog",), ("rebase", "--continue"), ("rebase", "--abort"),
                  ("revert", "--continue"), ("revert", "--abort"), ("cherry-pick", "--continue"),
                  ("cherry-pick", "--abort"), ("push", "--force"), ("push", "--force-with-lease"),
-                 ("commit", "--amend", "--no-edit"), ("log", "--oneline", "--graph")}
+                 ("commit", "--amend", "--no-edit"), ("log", "--oneline", "--graph"),
+                 ("tag",), ("push", "--tags"), ("push", "origin", "--tags")}
         if tuple(args) in exact:
             return True
         n = len(args)
         rev = lambda value: re.fullmatch(REVISION, value) is not None
         name = lambda value: re.fullmatch(BRANCH, value) is not None
+        tag = lambda value: re.fullmatch(TAG, value) is not None
+        # Tags can be created and pushed, never deleted, moved or forced (no -d, -f).
+        if (n == 2 and args[0] == "tag" and tag(args[1])) or (n == 3 and args[0] == "tag" and tag(args[1]) and rev(args[2])):
+            return True
+        if n == 5 and args[:2] == ["tag", "-a"] and tag(args[2]) and args[3] == "-m" and args[4].strip():
+            return True
+        if n == 3 and args[:2] == ["push", "origin"] and tag(args[2]):
+            return True
         if n == 4 and args[:3] == ["stash", "push", "-m"] and args[3].strip():
             return True
         if n == 4 and args[:3] == ["commit", "--amend", "-m"] and args[3].strip():
@@ -242,7 +252,7 @@ class Lab:
                 if self.max_commits is not None and self.commits_made >= self.max_commits:
                     raise LabError("This session reached its commit limit. Restore the lesson or start a new one.")
                 self.commits_made += 1
-            if args[0] not in READ_ONLY and not (args[0] == "branch" and not creates_branch and args[1:2] != ["-m"])                     and args[:2] != ["stash", "list"]:
+            if args[0] not in READ_ONLY and not (args[0] == "branch" and not creates_branch and args[1:2] != ["-m"])                     and args[:2] != ["stash", "list"] and args != ["tag"]:
                 self._save_undo()
             result = self._git(actor, *args)
             public = {key: result[key] for key in ("code", "output")}

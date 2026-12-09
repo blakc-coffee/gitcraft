@@ -1,6 +1,7 @@
 {
   "id": "push-rejected",
   "number": 1,
+  "level": 1,
   "title": "Add Saturday hours to the README",
   "goodFirst": true,
   "areas": ["sharing"],

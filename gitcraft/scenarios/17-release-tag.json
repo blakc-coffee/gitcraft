@@ -1,0 +1,37 @@
+{
+  "id": "release-tag",
+  "number": 17,
+  "level": 1,
+  "title": "Tag the launch release",
+  "areas": ["history", "sharing"],
+  "ticket": "Launch day. Priya has pushed the last change. Tag the latest Shared main as v1.0 and publish the tag so the release can be built from it.",
+  "behind": ["you"],
+  "seed": [
+    {"actor": "priya", "file": "README.md", "replace": ["# Little Leaf Books", "# Little Leaf Books\n\nNow open online."]},
+    {"actor": "priya", "commit": "Launch note"},
+    {"actor": "priya", "push": true}
+  ],
+  "chat": [
+    {"from": "priya", "text": "Launch note is on Shared. Can you tag it v1.0? The release is built from the tag, not from main."}
+  ],
+  "triggers": [],
+  "checks": [
+    {"type": "tag", "text": "v1.0", "label": "Shared has a v1.0 tag on the latest main"},
+    {"type": "contains", "file": "README.md", "text": "Now open online", "label": "Shared main has Priya's launch note"},
+    {"type": "bot_commits_reachable", "label": "Every teammate commit is still on Shared main"}
+  ],
+  "path": [
+    {"title": "Get Priya's last commit", "detail": "Your copy is one commit behind Shared. Tag the wrong commit and the release misses her launch note.", "command": "git pull", "done": ["pull", "merge"]},
+    {"title": "Tag the commit", "detail": "A tag is a permanent name for one commit. Without a commit id it names the one you are on.", "command": "git tag v1.0", "done": ["tag"]},
+    {"title": "Publish the tag", "detail": "git push sends branches, not tags. Push the tag by name.", "command": "git push origin v1.0", "done": ["push"]}
+  ],
+  "hints": [
+    "Check that your main has Priya's launch note before you tag anything.",
+    "Pull first, then create the tag. Tags stay on your machine until you push them.",
+    "git pull, git tag v1.0, git push origin v1.0."
+  ],
+  "review": {
+    "what": "The tag v1.0 now names the exact launch commit on Shared. Branches move as people commit; the tag stays on that commit.",
+    "prevent": "Pull before tagging, and push tags by name (git push origin v1.0). Never move a tag someone may already have built from; make v1.0.1 instead."
+  }
+}

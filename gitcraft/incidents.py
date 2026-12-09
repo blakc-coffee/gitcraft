@@ -15,10 +15,11 @@ SPECS = Path(__file__).parent / "scenarios"
 BOTS = ("sam", "priya")
 TEAM = {"sam": "Dohn Joe", "priya": "Priya", "ci": "CI bot"}
 EVENTS = {"save", "commit", "push", "push_rejected", "fetch", "merge", "merge_conflict",
-          "pull", "rebase", "rebase_conflict", "reset", "revert", "cherry-pick", "stash", "switch", "branch"}
-CHECKS = {"contains", "not_contains", "no_conflict_markers", "bot_commits_reachable", "page_check", "linear", "never_in_history"}
+          "pull", "rebase", "rebase_conflict", "reset", "revert", "cherry-pick", "stash", "switch", "branch", "tag"}
+CHECKS = {"contains", "not_contains", "no_conflict_markers", "bot_commits_reachable", "page_check", "linear", "never_in_history", "tag"}
 ACTIONS = ("replace", "write", "commit", "push", "force_push", "delete_text", "sync", "reset_hard", "switch_new")
 MARKER = re.compile(r"^(?:<{7}|={7}|>{7})(?: |$)", re.MULTILINE)
+LEVELS = (1, 2, 3)  # starter, core, advanced: the board's suggested learning path
 PATH_LOOKAHEAD = 2  # an event may complete the current step or the one after it (e.g. git commit -a skips "Stage it")
 
 
@@ -63,6 +64,7 @@ def validate(spec):
                       ("chat", list), ("triggers", list), ("checks", list), ("hints", list), ("review", dict)):
         _require(isinstance(spec.get(key), kind), f"{spec.get('id', '?')}: '{key}' must be {kind.__name__}")
     _require(re.fullmatch(r"[a-z0-9-]{1,40}", spec["id"]), "id must be lowercase words and hyphens")
+    _require(spec.get("level") in LEVELS, f"{spec['id']}: 'level' must be 1 (starter), 2 (core) or 3 (advanced)")
     _require(len(spec["hints"]) == 3 and all(isinstance(h, str) and h for h in spec["hints"]),
              f"{spec['id']}: exactly three hints")
     _require(isinstance(spec["review"].get("prevent"), str), f"{spec['id']}: review.prevent")
@@ -74,6 +76,7 @@ def validate(spec):
                  f"{spec['id']}: path step 'done' events")
     for message in spec["chat"]:
         _require(message.get("from") in TEAM and isinstance(message.get("text"), str), f"{spec['id']}: chat message")
+    _require(set(spec.get("behind", [])) <= set(BOTS + ("you",)), f"{spec['id']}: 'behind' lists actors")
     for action in spec.get("seed", []):
         _validate_action(spec["id"], action)
     for trigger in spec["triggers"]:
@@ -86,6 +89,8 @@ def validate(spec):
     for check in spec["checks"]:
         _require(check.get("type") in CHECKS, f"{spec['id']}: unknown check {check.get('type')!r}")
         _require(isinstance(check.get("label"), str), f"{spec['id']}: check label")
+        if check["type"] == "tag":
+            _require(isinstance(check.get("text"), str) and re.fullmatch(r"v[0-9.]{1,11}", check["text"]), f"{spec['id']}: tag name")
         if check["type"] in ("contains", "not_contains", "never_in_history"):
             _require(isinstance(check.get("text"), str) and (check["type"] == "never_in_history" or isinstance(check.get("file"), str)),
                      f"{spec['id']}: check file/text")
@@ -112,10 +117,10 @@ def load_specs(directory=SPECS):
 
 
 def catalogue(specs):
-    """What the job board needs, without spoilers (no triggers, checks or hints)."""
+    """What the job board needs, without spoilers (no triggers, checks or hints), in learning-path order."""
     return [{"id": s["id"], "number": s["number"], "title": s["title"], "ticket": s["ticket"],
-             "areas": s["areas"], "goodFirst": bool(s.get("goodFirst")), "from": s["chat"][0]["from"] if s["chat"] else "sam"}
-            for s in sorted(specs.values(), key=lambda s: s["number"])]
+             "areas": s["areas"], "level": s["level"], "goodFirst": bool(s.get("goodFirst")), "from": s["chat"][0]["from"] if s["chat"] else "sam"}
+            for s in sorted(specs.values(), key=lambda s: (s["level"], s["number"]))]
 
 
 class IncidentLab(Lab):
@@ -136,9 +141,11 @@ class IncidentLab(Lab):
             self._act(action, record=False)
         # Every clone starts from the seeded Shared main. A clone with its own
         # seeded local commits keeps them (fast-forward simply fails).
+        # A spec can leave actors listed in "behind" one fetch behind, so the job starts out of date.
         for actor in BOTS + ("you",):
             self._must(actor, "fetch", "origin")
-            self._git(actor, "merge", "--ff-only", "origin/main")
+            if actor not in self.spec.get("behind", []):
+                self._git(actor, "merge", "--ff-only", "origin/main")
         self.base_shared = self._must("origin", "rev-parse", "main")
 
     def _reset_incident(self):
@@ -308,6 +315,10 @@ class IncidentLab(Lab):
             return not self._must("origin", "log", "--all", "--format=%H", "-S" + check["text"])
         if kind == "page_check":
             return not page_check(files)
+        if kind == "tag":
+            # The tag must exist on Shared and name the commit at the tip of the branch.
+            tagged = self._git("origin", "rev-parse", "--verify", "--quiet", f"refs/tags/{check['text']}^{{commit}}")
+            return tagged["code"] == 0 and tagged["output"].strip() == self._must("origin", "rev-parse", branch)
         raise LabError("Unknown check.")
 
     def outcome(self):

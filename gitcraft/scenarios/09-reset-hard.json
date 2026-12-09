@@ -1,6 +1,7 @@
 {
   "id": "reset-hard",
   "number": 9,
+  "level": 2,
   "title": "Clean up drafts",
   "areas": [
     "undo"

@@ -122,11 +122,11 @@ Supersedes the drill ladder and milestones above where they differ.
 ## Not a course: the team inbox
 - The learner **joins the Little Leaf Books team**: You, Dohn Joe (designer), Priya (developer) and a CI bot.
 - The home screen is a **team inbox** of tickets and messages, not a lesson list. Tickets are ordinary work ("Add Saturday hours", "Update the reading list"). Incidents happen *while doing that work*, because a teammate acts at the worst moment.
-- **No order is enforced.** Any ticket can be picked. Each ticket card shows which Git areas it may touch (undo, conflict, sharing, history) so learners can choose. A few tickets are marked "good first ticket".
+- **No order is enforced, but a path is suggested.** Any ticket can be picked. The board groups jobs into Starter, Core and Advanced levels and highlights the first unfinished job in that order as "Recommended next". Each ticket card shows which Git areas it may touch (undo, conflict, sharing, history) so learners can choose. A few tickets are marked "good first ticket".
 - **No instructions on how to fix.** The ticket states the outcome the team needs. A **field guide** (the existing Commands reference) and the 3-level hint ladder are available on request.
 - **Resolution = repo state is correct**, then a short **post-incident review** (debrief). No scores, no streaks, no timers.
 
-## Final incident set (14)
+## Final incident set (17)
 
 | # | Ticket the learner sees | What actually happens | Real-life skill |
 |---|---|---|---|
@@ -144,6 +144,9 @@ Supersedes the drill ladder and milestones above where they differ.
 | 12 | Team asks for linear history | Rebase stops mid-way with a conflict | `rebase --continue` / `--abort` |
 | 13 | "Who deleted my commit?" | Priya force-pushed over your work | recover from your clone; `--force-with-lease` |
 | 14 | Add the payment test key to config | A fake key (`sk-test-FAKE…`) gets committed | amend before push; after push, rotate (explained, not executed) |
+| 15 | Pull in the middle of a redesign | `git pull` refuses: your uncommitted edits touch the file Priya changed | `stash`, pull, `stash pop` |
+| 16 | Ship one fix from an unfinished branch | The fix is one commit inside an unready branch | `cherry-pick` one commit |
+| 17 | Tag the launch release | Your copy is one commit behind Shared | pull first, `tag`, push the tag by name |
 
 Transfer task (later, outside the core): a real GitHub repo where an Actions bot opens a conflicting PR.
 

@@ -25,7 +25,8 @@ export const referenceChecks={
  reflog:['git log --oneline','After moving back with reset, check the commits you expected are there.'],
  reset:['git status','See what is now staged, unstaged or gone.'],
  revert:['git log --oneline','Look for the new Revert commit above the original one.'],
- stash:['git stash list','Check what is still put aside.']
+ stash:['git stash list','Check what is still put aside.'],
+ tag:['git tag','Check the tag exists, then push it by name.']
 };
 export function renderReference({detail=true}={}){
  const selected=location.hash.split('/')[2]||'status';

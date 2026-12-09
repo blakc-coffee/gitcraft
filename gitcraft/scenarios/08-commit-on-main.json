@@ -1,6 +1,7 @@
 {
   "id": "commit-on-main",
   "number": 8,
+  "level": 1,
   "title": "Start the events page",
   "areas": [
     "undo",

@@ -38,6 +38,22 @@
 .tag-foot .stamp { margin-left: auto; }
 .tag-text + .tag-foot { margin-top: 12px; }
 .first { position: absolute; left: -8px; top: -12px; background: var(--ws-note); border: 2px solid var(--ws-ink); padding: 1px 8px; font: 700 11px/16px var(--ws-sans); transform: rotate(-4deg); }
+.first.next { background: var(--ws-stamp); color: var(--ws-paper); border-color: var(--ws-stamp); }
+.level-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding-top: 6px; border-bottom: 2px solid var(--ws-ink); }
+.level-head:not(:first-child) { margin-top: 10px; }
+.level-head h2 { font: 700 20px/28px var(--ws-serif); }
+.level-head p { color: var(--ws-soft-on-kraft); font-size: 14px; line-height: 20px; }
+.board-next { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: -8px 0 24px; font-size: 14px; line-height: 20px; }
+.board-next > span:first-child { font: 700 12px/16px var(--ws-mono); text-transform: uppercase; letter-spacing: 0.04em; color: var(--ws-stamp); }
+.board-next button { min-height: 44px; padding: 8px 16px; border: 2px solid var(--ws-ink); background: var(--ws-ink); color: var(--ws-paper); font: 700 15px/20px var(--ws-serif); text-align: left; }
+.board-next button:hover { background: var(--ws-stamp); border-color: var(--ws-stamp); }
+.move-progress { border-top: 1px dashed var(--ws-rule); font-size: 13px; line-height: 19px; }
+.move-progress summary { min-height: 44px; display: flex; align-items: center; padding: 0 16px; cursor: pointer; font-weight: 600; }
+.move-progress > div { display: grid; gap: 8px; padding: 0 16px 14px; }
+.move-progress input { min-height: 40px; padding: 6px 10px; border: 2px solid var(--ws-ink); background: var(--canvas); font: 500 13px/18px var(--ws-mono); min-width: 0; }
+.move-progress .ws-button { justify-self: start; }
+.move-progress p:empty { display: none; }
+.move-progress p { display: block; padding: 0; border: 0; color: var(--ws-ink); }
 .board-empty { grid-column: 1 / -1; padding: 20px; background: var(--ws-paper); border: 2px solid var(--ws-ink); }
 .board-side { display: grid; gap: 20px; align-content: start; }
 .crew-card { background: var(--ws-paper); border: 2px solid var(--ws-ink); box-shadow: var(--ws-lift); }
@@ -236,3 +252,9 @@ textarea[readonly], #output { cursor: text; }
   #workspace.has-job.terminal-focus { grid-template-rows: auto minmax(520px, auto); }
   #workspace.has-job.terminal-focus #console-panel { grid-row: 2; }
 }
+
+/* Job report: repeat the job on a real GitHub repository. */
+.for-real ol { margin: 0; padding: 4px 16px 8px 36px; display: grid; gap: 8px; font-size: 14px; line-height: 20px; }
+.for-real a { color: var(--ws-ink); text-underline-offset: 0.2em; }
+.real-commands { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.real-commands code { font: 500 12px/18px var(--ws-mono); background: var(--ws-paper-2); border: 1px solid var(--ws-rule); padding: 1px 6px; }

@@ -1,6 +1,7 @@
 {
   "id": "class-rename",
   "number": 5,
+  "level": 3,
   "title": "Rename the intro class",
   "areas": ["conflict", "sharing"],
   "ticket": "Our style guide now calls the opening paragraph style \"lead\". Rename the intro class to lead in index.html and styles.css, and publish it. The page must still look right.",

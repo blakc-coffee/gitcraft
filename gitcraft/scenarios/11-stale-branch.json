@@ -1,6 +1,7 @@
 {
   "id": "stale-branch",
   "number": 11,
+  "level": 2,
   "title": "Long-running events branch",
   "areas": [
     "history",

@@ -1,6 +1,7 @@
 {
   "id": "linear-history",
   "number": 12,
+  "level": 3,
   "title": "Team asks for linear history",
   "areas": [
     "history",

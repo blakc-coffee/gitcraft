@@ -1,6 +1,7 @@
 {
   "id": "revert-banner",
   "number": 10,
+  "level": 2,
   "title": "Revert last week's banner",
   "areas": [
     "undo",
