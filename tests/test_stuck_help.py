@@ -186,5 +186,44 @@ class OperationStateTests(unittest.TestCase):
         self.assertEqual(self.lab.state()["operation"]["kind"], "revert")
 
 
+
+class JobPathAfterAbortAndContinue(unittest.TestCase):
+    """The step guide follows git merge --abort back to the merge, and counts git merge --continue as the commit."""
+    def setUp(self):
+        import tempfile
+        from gitcraft.incidents import create_incident_lab, load_specs
+        self.temp = tempfile.TemporaryDirectory(prefix="gitcraft-path-")
+        self.addCleanup(self.temp.cleanup)
+        self.lab = create_incident_lab(self.temp.name, load_specs()["tagline-conflict"])
+        page = self.lab.state()["views"]["you"]["files"]["index.html"]["working"]
+        self.lab.edit("you", "index.html", page.replace("good read.</h1>", "good read in Leafton.</h1>"))
+        for command in ("git add index.html", 'git commit -m "Tagline"', "git fetch origin"):
+            self.assertEqual(self.lab.command("you", command)["code"], 0, command)
+        self.assertNotEqual(self.lab.command("you", "git merge origin/main")["code"], 0)
+
+    def done(self):
+        return [step["done"] for step in self.lab.state()["incident"]["path"]]
+
+    def test_abort_returns_the_guide_to_the_merge_step(self):
+        self.assertEqual(self.done()[:5], [True] * 5)
+        self.assertEqual(self.lab.command("you", "git merge --abort")["code"], 0)
+        self.assertEqual(self.done(), [True] * 4 + [False] * 5)
+        self.assertIsNone(self.lab.state()["operation"])
+
+    def test_merge_continue_counts_as_committing_the_merge(self):
+        page = self.lab.state()["views"]["you"]["files"]["index.html"]["working"]
+        lines = [line for line in page.split("\n") if not line.startswith(("<<<<<<<", "=======", ">>>>>>>"))
+                 and "good read" not in line]
+        heading = lines.index("    <p class=\"shop-name\">Little Leaf Books</p>") + 1
+        lines.insert(heading, '    <h1 class="tagline">Find your next good read in Leafton.</h1>')
+        self.lab.edit("you", "index.html", "\n".join(lines))
+        self.assertEqual(self.lab.command("you", "git add index.html")["code"], 0)
+        result = self.lab.command("you", "git merge --continue")
+        self.assertEqual(result["code"], 0, result["output"])
+        self.assertEqual(self.done(), [True] * 8 + [False])
+        self.assertEqual(self.lab.command("you", "git push")["code"], 0)
+        self.assertTrue(self.lab.state()["incident"]["resolved"])
+
+
 if __name__ == "__main__":
     unittest.main()

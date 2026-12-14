@@ -76,7 +76,8 @@ test('conflicts during rebase, cherry-pick, revert and stash pop name the way to
  const before=fixture(),after=clone(before);after.views.you.files['README.md']={working:'<<<<<<< x',staged:null,committed:'A'};
  for(const verb of ['rebase','cherry-pick','revert']){
   const result=describe(before,after,`git ${verb} abc1234`,'CONFLICT (content): Merge conflict in README.md\nerror: could not apply',1);
-  assert.match(result.summary,new RegExp(`The ${verb} stopped at a conflict in README.md`));assert.match(result.hint,new RegExp(`git ${verb} --continue`));assert.equal(result.command,`git ${verb} --abort`);
+  assert.match(result.summary,new RegExp(`The ${verb} stopped at a conflict in README.md`));assert.match(result.hint,new RegExp(`git ${verb} --continue`));assert.match(result.hint,new RegExp(`git ${verb} --abort`));
+  assert.equal(result.command,undefined); // the paused-operation bar offers Continue and Abort; no one-click abort here
  }
  const pop=describe(before,after,'git stash pop','CONFLICT (content): Merge conflict in README.md',1);
  assert.match(pop.hint,/git stash drop/);assert.equal(pop.command,'git add README.md');

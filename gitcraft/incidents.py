@@ -209,6 +209,13 @@ class IncidentLab(Lab):
                 self._run_ci()
         elif name in ("merge", "pull", "rebase") and not ok and "CONFLICT" in result["output"]:
             self._emit(name + "_conflict" if name != "pull" else "merge_conflict")
+        elif ok and args[1:] == ["--abort"]:
+            # Aborting undoes the step that stopped at the conflict, so the guide goes back to it.
+            paused = {"merge": "merge_conflict", "rebase": "rebase_conflict"}.get(name)
+            if paused in self.path_events:
+                del self.path_events[len(self.path_events) - 1 - self.path_events[::-1].index(paused):]
+        elif ok and args == ["merge", "--continue"]:
+            self._emit("commit")  # it records the merge commit, like git commit after a conflict
         elif ok:
             self._emit(name)
 
