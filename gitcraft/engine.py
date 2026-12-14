@@ -543,6 +543,23 @@ class Lab:
                         "files": {}}
         return result
 
+    def _operation(self, actor):
+        """The merge, rebase, cherry-pick or revert this workspace is in the middle of, read from .git files."""
+        git = self.repos / actor / ".git"
+        for folder, step, total in (("rebase-merge", "msgnum", "end"), ("rebase-apply", "next", "last")):
+            if (git / folder).is_dir():
+                numbers = []
+                for name in (step, total):
+                    try:
+                        numbers.append(int((git / folder / name).read_text(encoding="utf-8").strip()))
+                    except (OSError, ValueError):
+                        numbers.append(None)
+                return {"kind": "rebase", "step": numbers[0], "total": numbers[1]}
+        for name, kind in (("MERGE_HEAD", "merge"), ("CHERRY_PICK_HEAD", "cherry-pick"), ("REVERT_HEAD", "revert")):
+            if (git / name).is_file():
+                return {"kind": kind, "step": None, "total": None}
+        return None
+
     def _view(self, actor):
         signature = self._repo_signature(actor)
         cached = self._view_cache.get(actor)
@@ -568,6 +585,7 @@ class Lab:
             # Internal inspection must not refresh index stat information and
             # turn an ordinary file edit into an index-cache miss next time.
             result["status"] = self._must(actor, "--no-optional-locks", "status", "--short")
+            result["operation"] = self._operation(actor)
             if not parts or parts["versions_key"] != versions_key or objects_changed:
                 versions = self._file_versions(actor)
             else:
@@ -591,6 +609,7 @@ class Lab:
         with self.lock:
             views = {actor: self._view(actor) for actor in ("you", "sam", "origin")}
             return {"lessonId": self.root.name, "mission": "playground", "canUndo": self.undo_available, "views": views,
+                    "operation": views["you"]["operation"],
                     "complete": False, "feedback": "Explore the files and make your own changes.", "events": self.events[-40:]}
 
 

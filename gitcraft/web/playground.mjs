@@ -187,22 +187,38 @@ export function guideSteps(state){return state.incident?.path?.length?state.inci
 const MARKER=/^(<{7}|={7}|>{7})( |$)/m;
 function reachable(commits,from){const parents=new Map(commits.map(c=>[c.id,c.parents])),seen=new Set(),todo=from?[from]:[];while(todo.length){const id=todo.pop();if(seen.has(id)||!parents.has(id))continue;seen.add(id);todo.push(...parents.get(id));}return seen;}
 function unique(commits,from,minus){const base=reachable(commits,minus);return [...reachable(commits,from)].filter(id=>!base.has(id)).length;}
+// A merge, rebase, cherry-pick or revert that Git paused (view.operation, read from .git by the server).
+const OPERATION_NAMES={merge:'Merge',rebase:'Rebase','cherry-pick':'Cherry-pick',revert:'Revert'};
+export function operationStatus(operation){
+ if(!operation)return null;
+ const counted=operation.step&&operation.total?`, step ${operation.step} of ${operation.total}`:'';
+ return {label:`${OPERATION_NAMES[operation.kind]||operation.kind} in progress${counted}`,continue:`git ${operation.kind} --continue`,abort:`git ${operation.kind} --abort`};
+}
+// Conflicts and paused operations come before any planned step: finish or abort them first.
+function conflictStep(you,step){
+ const operation=you.operation,conflicted=Object.entries(you.files).filter(([,f])=>fileState(f).conflict).map(([n])=>n);
+ if(conflicted.length){
+  const marked=conflicted.filter(n=>MARKER.test(you.files[n].working));
+  if(marked.length)return {step:step(2),title:'Fix the conflict',detail:`Open ${marked[0]}. Keep the lines you want, delete every <<<<<<<, ======= and >>>>>>> marker line, then press Save file.${operation?` To call it off instead, run git ${operation.kind} --abort.`:''}`};
+  return {step:step(3),title:'Mark the conflict as fixed',detail:operation?`The markers are gone. Stage the fixed file, then run git ${operation.kind} --continue.`:'The markers are gone. Stage the fixed file, then commit to finish the merge.',command:`git add ${conflicted.join(' ')}`};
+ }
+ if(operation)return {step:step(4),title:`Finish the ${operation.kind}`,detail:`Every conflict is staged. Continue finishes it${operation.kind==='rebase'?' and moves on to the next commit, if there is one':''}. git ${operation.kind} --abort goes back to how things were before it started.`,command:`git ${operation.kind} --continue`};
+ return null;
+}
 export function nextStep(state,unsavedFile=null){
  const you=state.views.you,job=state.incident,shared=state.views.origin;
  if(job?.resolved)return {step:guideSteps(state).length+1,title:'Job delivered',detail:'Every check on Shared passes. Read the job report, or take another job from the board.'};
  if(job?.path?.length){
   const at=job.path.findIndex(step=>!step.done);
+  const stuck=conflictStep(you,()=>at<0?job.path.length:at+1);
+  if(stuck)return stuck;
   if(at<0)return {step:job.path.length,title:'Check the job list',detail:'You did every step, but a check on the left is not ticked yet. Read which one, fix it in your workspace, then commit and push again.',command:'git status'};
   const step=job.path[at];
   return {step:at+1,title:step.title,detail:step.detail,...(step.command?{command:step.command}:{})};
  }
  const files=Object.entries(you.files),commits=you.graph.commits;
- const conflicted=files.filter(([,f])=>fileState(f).conflict).map(([n])=>n);
- if(conflicted.length){
-  const marked=conflicted.filter(n=>MARKER.test(you.files[n].working));
-  return marked.length?{step:2,title:'Fix the conflict',detail:`Open ${marked[0]}. Keep the lines you want, delete every <<<<<<<, ======= and >>>>>>> marker line, then press Save file.`}
-   :{step:3,title:'Mark the conflict as fixed',detail:'The markers are gone. Stage the fixed file, then commit to finish the merge.',command:`git add ${conflicted.join(' ')}`};
- }
+ const stuck=conflictStep(you,number=>number);
+ if(stuck)return stuck;
  if(unsavedFile)return {step:2,title:'Save your edit',detail:`Press Save file (or Ctrl+S). Git only sees what is saved in ${unsavedFile}.`};
  const changed=files.filter(([,f])=>fileState(f).working).map(([n])=>n);
  if(changed.length)return {step:3,title:'Stage the change',detail:'Staging picks what goes into your next commit. Check it first with git diff if you like.',command:`git add ${changed.join(' ')}`};

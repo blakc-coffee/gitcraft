@@ -134,5 +134,57 @@ class GatewayRunTests(unittest.TestCase):
         self.assertFalse(lab.undo_available)
 
 
+
+class OperationStateTests(unittest.TestCase):
+    """Lab.state() says when "you" is paused in a merge, rebase, cherry-pick or revert."""
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix="gitcraft-op-")
+        self.addCleanup(self.temp.cleanup)
+        self.lab = Lab(Path(self.temp.name) / "lab")
+
+    def diverge(self, commits=1):
+        """An idea branch and main that both change the same README line; returns the idea commit ids."""
+        lab, ids = self.lab, []
+        lab.command("you", "git switch -c idea")
+        for number in range(commits):
+            lab.edit("you", "README.md", CHANGED + f"Idea {number}.\n" if number else CHANGED)
+            lab.command("you", f'git commit -am "Idea {number}"')
+            ids.append(lab._must("you", "rev-parse", "HEAD"))
+        lab.command("you", "git switch main")
+        lab.edit("you", "README.md", PROJECT_FILES["README.md"].replace("A fictional bookshop", "Another bookshop"))
+        lab.command("you", 'git commit -am "Main"')
+        return ids
+
+    def test_no_operation_by_default(self):
+        state = self.lab.state()
+        self.assertIsNone(state["operation"])
+        self.assertIsNone(state["views"]["you"]["operation"])
+
+    def test_merge_conflict_then_abort(self):
+        self.diverge()
+        self.lab.command("you", "git merge idea")
+        self.assertEqual(self.lab.state()["operation"], {"kind": "merge", "step": None, "total": None})
+        self.lab.command("you", "git merge --abort")
+        self.assertIsNone(self.lab.state()["operation"])
+
+    def test_rebase_reports_step_x_of_y(self):
+        self.diverge(commits=2)
+        self.lab.command("you", "git switch idea")
+        self.lab.command("you", "git rebase main")
+        self.assertEqual(self.lab.state()["operation"], {"kind": "rebase", "step": 1, "total": 2})
+        self.lab.command("you", "git rebase --abort")
+        self.assertIsNone(self.lab.state()["operation"])
+
+    def test_cherry_pick_and_revert(self):
+        ids = self.diverge()
+        self.lab.command("you", "git cherry-pick " + ids[0][:7])
+        self.assertEqual(self.lab.state()["operation"]["kind"], "cherry-pick")
+        self.lab.command("you", "git cherry-pick --abort")
+        self.lab.edit("you", "README.md", PROJECT_FILES["README.md"].replace("A fictional bookshop", "Third bookshop"))
+        self.lab.command("you", 'git commit -am "Third"')
+        self.lab.command("you", "git revert --no-edit HEAD~1")
+        self.assertEqual(self.lab.state()["operation"]["kind"], "revert")
+
+
 if __name__ == "__main__":
     unittest.main()

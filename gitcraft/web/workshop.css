@@ -259,6 +259,14 @@ textarea[readonly], #output { cursor: text; }
 .real-commands { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .real-commands code { font: 500 12px/18px var(--ws-mono); background: var(--ws-paper-2); border: 1px solid var(--ws-rule); padding: 1px 6px; }
 
+/* Stuck-help: the bar shown while a merge, rebase, cherry-pick or revert is paused. */
+.op-bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 12px; border: 2px solid var(--ws-stamp); background: var(--ws-paper); }
+.op-bar strong { font: 700 13px/20px var(--ws-mono); color: var(--ws-stamp); text-transform: uppercase; letter-spacing: 0.04em; }
+.op-detail { flex: 1 1 260px; font-size: 13px; line-height: 20px; color: var(--ws-soft); }
+.op-fill { min-height: 44px; min-width: 44px; padding: 6px 14px; border: 2px solid var(--ws-ink); background: var(--ws-paper); font: 700 13px/18px var(--ws-sans); }
+.op-fill:hover { background: var(--ws-paper-2); }
+.op-fill:focus-visible { outline: 3px solid var(--ws-stamp); outline-offset: 2px; }
+
 /* Stuck-help: a suggested command under the terminal feedback. It only fills the prompt. */
 #command-effect .command-suggest { display: block; margin-top: 6px; min-height: 44px; max-width: 100%; padding: 6px 12px; text-align: left; font: 500 12px/18px var(--ws-mono); color: inherit; border: 1px solid currentColor; overflow-wrap: anywhere; }
 #command-effect .command-suggest:hover { background: rgb(255 255 255 / 0.08); }
