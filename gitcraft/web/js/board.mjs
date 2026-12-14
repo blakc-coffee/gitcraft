@@ -4,7 +4,7 @@ import {requestJSON} from '/connection.mjs';
 import {api} from '/js/api.mjs';
 import {CREW} from '/js/job.mjs';
 import {render} from '/js/workspace.mjs';
-import {jobCode} from '/playground.mjs';
+import {jobCode,recommendedJob} from '/playground.mjs';
 import {clearProgress,exportProgress,importProgress,loadProgress} from '/js/progress.mjs';
 
 const AREAS={sharing:'Sharing',conflict:'Conflicts',undo:'Undo',history:'History'};
@@ -27,7 +27,7 @@ export async function renderBoard(){
  for(const job of jobs)if(job.status==='new'&&saved[job.id])job.status='resolved';
  renderProgress(jobs,saved);
  // The server sends jobs in learning-path order (level, then number); the first unfinished one is next.
- const next=jobs.find(job=>job.status!=='resolved');
+ const next=recommendedJob(jobs,saved);
  renderNext(next,jobs.length);
  const shown=jobs.filter(job=>filter==='all'||(filter==='first'?job.goodFirst:job.areas.includes(filter)));
  $('board-count').textContent=`${shown.length} of ${jobs.length} jobs shown`;

@@ -184,6 +184,10 @@ export const jobCode=job=>`LL-${String(job.number).padStart(2,'0')}`;
 export function fullAnswer(job){return (job?.path||[]).map(step=>({title:step.title,command:step.command||''}));}
 // The issue title names the job only: no session id, workspace content or other personal data.
 export function reportProblemUrl(job){return 'https://github.com/blakc-coffee/gitcraft/issues/new?title='+encodeURIComponent(`${jobCode(job)} ${job.title}: problem report`);}
+// The board's rule for the recommended next job: the first unfinished one in the server's
+// learning-path order (level, then number). A job delivered in an earlier session counts as
+// finished until it is taken again (status "new" plus saved progress).
+export function recommendedJob(jobs,saved={}){return (jobs||[]).find(job=>!(job.status==='resolved'||(job.status==='new'&&saved[job.id])))||null;}
 // Off-track: outcome checks that were passing before the learner's last action and fail after it.
 export function undoneChecks(before,after){
  const was=new Map((before||[]).map(check=>[check.label,check.ok]));

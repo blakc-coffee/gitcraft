@@ -279,6 +279,12 @@ textarea[readonly], #output { cursor: text; }
 .op-fill:hover { background: var(--ws-paper-2); }
 .op-fill:focus-visible { outline: 3px solid var(--ws-stamp); outline-offset: 2px; }
 
+/* Stuck-help: the next job once this one is delivered. */
+.coach-next { flex-basis: 100%; }
+.coach-job { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 14px; border: 2px solid var(--ws-ink); background: var(--ws-paper); color: var(--ws-ink); font: 700 13px/18px var(--ws-sans); text-decoration: none; box-shadow: 2px 2px 0 var(--ws-ink); }
+.coach-job:hover { background: var(--ws-paper-2); }
+.coach-job:focus-visible { outline: 3px solid var(--ws-stamp); outline-offset: 2px; }
+
 /* Stuck-help: a suggested command under the terminal feedback. It only fills the prompt. */
 #command-effect .command-suggest { display: block; margin-top: 6px; min-height: 44px; max-width: 100%; padding: 6px 12px; text-align: left; font: 500 12px/18px var(--ws-mono); color: inherit; border: 1px solid currentColor; overflow-wrap: anywhere; }
 #command-effect .command-suggest:hover { background: rgb(255 255 255 / 0.08); }

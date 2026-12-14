@@ -5,6 +5,7 @@ import {renderReference} from '/js/reference.mjs';
 import {renderBoard} from '/js/board.mjs';
 import {renderReport} from '/js/report.mjs';
 import {drafts,initializing,set,state,view} from '/js/store.mjs';
+import {jobCode} from '/playground.mjs';
 import {render,restoreControls} from '/js/workspace.mjs';
 import '/js/editor.mjs';
 import '/js/terminal.mjs';
@@ -19,13 +20,22 @@ function reportError(message,where=''){
 addEventListener('error',event=>reportError(event.message,`${event.filename}:${event.lineno}`));
 addEventListener('unhandledrejection',event=>reportError(event.reason?.message||event.reason));
 
+// After a server restart the old session is gone; offer to reopen the job from its start.
+function offerJob(job){
+ const button=document.createElement('button');button.type='button';button.className='command-suggest';
+ button.textContent=`Reopen ${jobCode(job)} ${job.title} from the start`;
+ button.addEventListener('click',async()=>{if(await api('/api/incident',{id:job.id,fresh:true})){render();location.hash='#/workspace';$('job-title')?.focus();}});
+ $('command-effect').append(button);
+}
 $('reconnect').addEventListener('click',async()=>{
- const previous=state?.lessonId,result=await api('/api/state');
+ const previous=state?.lessonId,job=state?.incident?{id:state.incident.id,number:state.incident.number,title:state.incident.title}:null,result=await api('/api/state');
  if(!result)return;
  if(!previous&&!await enterPlayground())return;
  set.snapshot=null;set.version='working';closeComparison();closeActionPanel();render();
  if(!$('commands-page').hidden)renderReference();
- showCommandFeedback({summary:previous&&previous!==state.lessonId?'Connected to a new practice session.':'Reconnected to the actual Git state.',hint:previous&&previous!==state.lessonId?'The old session ended. Its commits and staging were not restored; old drafts remain separate. No action was retried.':'No action was retried. Inspect git status and the relevant diff before deciding what to do next.'});
+ const ended=previous&&previous!==state.lessonId;
+ showCommandFeedback({summary:ended?'Connected to a new practice session.':'Reconnected to the actual Git state.',hint:ended?'The old session ended. Its commits and staging were not restored; old drafts remain separate. No action was retried.':'No action was retried. Inspect git status and the relevant diff before deciding what to do next.'});
+ if(ended&&job&&state.incident?.id!==job.id)offerJob(job);
  if(!$('commands-page').hidden)$('commands-heading').focus();else(view().bare?$('output'):$('command')).focus();
 });
 export function currentPage(){const hash=location.hash;return hash.startsWith('#/commands')?'commands':hash.startsWith('#/workspace')?'workspace':hash.startsWith('#/jobs')?'jobs':hash.startsWith('#/report')?'report':'home';}
