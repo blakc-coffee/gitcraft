@@ -25,7 +25,7 @@ function offerJob(job){
  const button=document.createElement('button');button.type='button';button.className='command-suggest';
  button.textContent=`Reopen ${jobCode(job)} ${job.title} from the start`;
  button.addEventListener('click',async()=>{if(await api('/api/incident',{id:job.id,fresh:true})){render();location.hash='#/workspace';$('job-title')?.focus();}});
- $('command-effect').append(button);
+ $('command-effect').querySelector('strong').after(button);
 }
 $('reconnect').addEventListener('click',async()=>{
  const previous=state?.lessonId,job=state?.incident?{id:state.incident.id,number:state.incident.number,title:state.incident.title}:null,result=await api('/api/state');

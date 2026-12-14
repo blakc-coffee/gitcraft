@@ -8,9 +8,10 @@ export function feedback(text){$('feedback').textContent=text;}
 export function showCommandFeedback({summary,hint='',tone='info',command=''}){
  const area=$('command-effect'),title=document.createElement('strong');title.textContent=summary;
  area.dataset.tone=tone;area.setAttribute('aria-atomic','true');area.replaceChildren(title);
- if(hint){const detail=document.createElement('span');detail.className='command-hint';detail.textContent=hint;area.append(detail);}
  // terminal.mjs puts data-suggest commands in the prompt; nothing runs until Enter.
+ // The button comes right after the summary so it stays visible in the short box on phones.
  if(command){const button=document.createElement('button');button.type='button';button.className='command-suggest';button.dataset.suggest=command;button.textContent='Put in terminal: '+command;area.append(button);}
+ if(hint){const detail=document.createElement('span');detail.className='command-hint';detail.textContent=hint;area.append(detail);}
  area.scrollTop=0;feedback('');
 }
 export function setBusy(value){set.busy=value;$('workspace').setAttribute('aria-busy',String(value));$('run-command').textContent=value?'Working…':'Run command';restoreControls();}
