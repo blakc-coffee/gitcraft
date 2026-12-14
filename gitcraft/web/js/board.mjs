@@ -4,13 +4,14 @@ import {requestJSON} from '/connection.mjs';
 import {api} from '/js/api.mjs';
 import {CREW} from '/js/job.mjs';
 import {render} from '/js/workspace.mjs';
+import {jobCode} from '/playground.mjs';
 import {clearProgress,exportProgress,importProgress,loadProgress} from '/js/progress.mjs';
 
 const AREAS={sharing:'Sharing',conflict:'Conflicts',undo:'Undo',history:'History'};
 const STAMPS={new:['open','OPEN'],open:['hold','IN PROGRESS'],resolved:['done','DONE']};
 const LEVELS={1:['Starter','Everyday sharing, your first conflict, stash and tags.'],2:['Core','Harder conflicts and undoing mistakes safely.'],3:['Advanced','Broken builds, rewritten history and leaked secrets.']};
 let filter='all';
-const code=job=>`LL-${String(job.number).padStart(2,'0')}`;
+const code=jobCode;
 
 export async function renderBoard(){
  const list=$('job-list');

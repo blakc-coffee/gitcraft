@@ -259,6 +259,18 @@ textarea[readonly], #output { cursor: text; }
 .real-commands { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .real-commands code { font: 500 12px/18px var(--ws-mono); background: var(--ws-paper-2); border: 1px solid var(--ws-rule); padding: 1px 6px; }
 
+/* Stuck-help: after the last hint, and when the last command undid a passing check. */
+.still-stuck { margin: 10px 12px 12px; padding: 10px 12px; border: 2px dashed var(--ws-rule); background: var(--ws-paper); }
+.still-stuck h4 { margin: 0 0 8px; font: 700 14px/20px var(--ws-serif); }
+.stuck-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.job-hints .stuck-actions button, .off-track button { margin: 0; min-height: 44px; padding: 6px 12px; border: 2px solid var(--ws-ink); background: var(--ws-paper); font: 700 12px/16px var(--ws-sans); box-shadow: none; }
+.job-hints .stuck-actions button:disabled, .off-track button:disabled { opacity: 0.5; cursor: default; }
+.stuck-actions a { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; font-weight: 600; color: var(--ws-ink); text-underline-offset: 0.2em; }
+.full-answer { margin: 10px 0 0; padding-left: 22px; display: grid; gap: 6px; font-size: 13px; line-height: 19px; }
+.full-answer code { display: block; width: fit-content; max-width: 100%; overflow-wrap: anywhere; font: 500 12px/18px var(--ws-mono); background: var(--ws-paper-2); border: 1px solid var(--ws-rule); padding: 1px 6px; }
+.off-track { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 10px 0 0; padding: 8px 10px; border: 2px solid var(--ws-stamp); background: var(--ws-paper); font-size: 13px; line-height: 19px; }
+.off-track code { font: 500 12px/18px var(--ws-mono); overflow-wrap: anywhere; }
+
 /* Stuck-help: the bar shown while a merge, rebase, cherry-pick or revert is paused. */
 .op-bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 12px; border: 2px solid var(--ws-stamp); background: var(--ws-paper); }
 .op-bar strong { font: 700 13px/20px var(--ws-mono); color: var(--ws-stamp); text-transform: uppercase; letter-spacing: 0.04em; }

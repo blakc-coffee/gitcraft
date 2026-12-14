@@ -179,6 +179,17 @@ export const commandCatalog=[
  {id:'pull',group:'Collaborate',summary:'Fetch and then integrate remote work.',when:'You deliberately want to receive and integrate changes in one operation.',changes:'Git fetches, then integrates according to the chosen options and branch configuration, such as merge or rebase.',stays:'It does not publish your commits or update someone else’s working folder.',note:'pull is fetch plus merge (or rebase) in one step. Running git fetch first lets you inspect what arrived before you combine it.',examples:[['git pull','Fetch Shared and merge its branch into yours.'],['git pull --rebase','Fetch Shared, then replay your local commits on top of it for a straight history.']]}
 ].map(command=>({...command,name:'git '+command.id,docs:'https://git-scm.com/docs/git-'+command.id}));
 
+// "Still stuck?" after the last hint: the job's own path as the full answer, and a prefilled issue link.
+export const jobCode=job=>`LL-${String(job.number).padStart(2,'0')}`;
+export function fullAnswer(job){return (job?.path||[]).map(step=>({title:step.title,command:step.command||''}));}
+// The issue title names the job only: no session id, workspace content or other personal data.
+export function reportProblemUrl(job){return 'https://github.com/blakc-coffee/gitcraft/issues/new?title='+encodeURIComponent(`${jobCode(job)} ${job.title}: problem report`);}
+// Off-track: outcome checks that were passing before the learner's last action and fail after it.
+export function undoneChecks(before,after){
+ const was=new Map((before||[]).map(check=>[check.label,check.ok]));
+ return (after||[]).filter(check=>was.get(check.label)===true&&check.ok===false).map(check=>check.label);
+}
+
 // Step guide: the five-step Git loop and which step the learner is on, read from repository state only.
 // It never names a job's specific fix (that is what the job's hints are for), only the next Git move.
 export const GUIDE_STEPS=['Read the task','Change a file and save it','Stage the change','Commit it','Share it'];
