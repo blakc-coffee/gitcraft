@@ -57,3 +57,51 @@ test('transport and server failures preserve uncertainty even if the inspected s
  const unknown400=describe(state,state,'git add README.md','Unexpected inspection error',1,{requestStatus:400});assert.doesNotMatch(unknown400.summary,/did not run/);assert.match(unknown400.hint,/git status before retrying/);
  assert.match(describe(state,state,'git status','Wrong token',1,{requestStatus:403}).hint,/Refresh/);
 });
+test('a refused command carries the gateway suggestion as a command to put in the terminal',()=>{
+ const state=fixture();
+ const refused=describe(state,state,'git stauts','Did you mean `git status`? Git has no stauts command. No command ran.',1,{requestStatus:400,suggestion:'git status'});
+ assert.match(refused.summary,/did not run/);assert.equal(refused.command,'git status');
+ assert.equal(describe(state,state,'git add README.md','Unexpected inspection error',1,{requestStatus:400,suggestion:'git status'}).command,undefined);
+});
+test('a pull, merge or rebase blocked by local edits points to stash, and a blocked stash pop to commit',()=>{
+ const state=fixture();
+ for(const verb of ['pull','merge origin/main','rebase origin/main']){
+  const result=describe(state,state,'git '+verb,'error: Your local changes to the following files would be overwritten by merge:\n\tREADME.md',1);
+  assert.match(result.summary,/would not overwrite your uncommitted edits/);assert.match(result.hint,/git stash pop/);assert.equal(result.command,'git stash');
+ }
+ const pop=describe(state,state,'git stash pop','error: Your local changes to the following files would be overwritten by merge:',1);
+ assert.match(pop.summary,/did not bring the stash back/);assert.match(pop.command,/^git commit -am/);
+});
+test('conflicts during rebase, cherry-pick, revert and stash pop name the way to continue or abort',()=>{
+ const before=fixture(),after=clone(before);after.views.you.files['README.md']={working:'<<<<<<< x',staged:null,committed:'A'};
+ for(const verb of ['rebase','cherry-pick','revert']){
+  const result=describe(before,after,`git ${verb} abc1234`,'CONFLICT (content): Merge conflict in README.md\nerror: could not apply',1);
+  assert.match(result.summary,new RegExp(`The ${verb} stopped at a conflict in README.md`));assert.match(result.hint,new RegExp(`git ${verb} --continue`));assert.equal(result.command,`git ${verb} --abort`);
+ }
+ const pop=describe(before,after,'git stash pop','CONFLICT (content): Merge conflict in README.md',1);
+ assert.match(pop.hint,/git stash drop/);assert.equal(pop.command,'git add README.md');
+ assert.match(describe(before,after,'git merge origin/main','CONFLICT',1).hint,/git merge --continue/);
+});
+test('an existing tag suggests the next version, never moving the tag',()=>{
+ const state=fixture();
+ const plain=describe(state,state,'git tag v1.0',"fatal: tag 'v1.0' already exists",1);
+ assert.match(plain.summary,/v1.0 already exists/);assert.match(plain.hint,/never move it/);assert.equal(plain.command,'git tag v1.0.1');
+ assert.equal(describe(state,state,'git tag -a v2.1.3 -m "Launch"',"fatal: tag 'v2.1.3' already exists",1).command,'git tag -a v2.1.4 -m "Launch"');
+});
+test('an unknown merge name points to git branch, or to fetch for a remote branch',()=>{
+ const state=fixture();
+ const local=describe(state,state,'git merge featur','merge: featur - not something we can merge',1);
+ assert.match(local.summary,/does not know featur/);assert.equal(local.command,'git branch');
+ assert.equal(describe(state,state,'git merge origin/idea','merge: origin/idea - not something we can merge',1).command,'git fetch origin');
+});
+test('pushing with nothing new says so and points at the commit step',()=>{
+ const state=fixture();
+ assert.match(describe(state,state,'git push','Everything up-to-date').summary,/Nothing to push/);
+ const staged=fixture();staged.views.you.files['README.md']={working:'B',staged:'B',committed:'A'};
+ const result=describe(staged,staged,'git push','Everything up-to-date');assert.match(result.hint,/not committed yet/);assert.match(result.command,/^git commit -m/);
+});
+test('checkout is explained like switch',()=>{
+ const before=fixture(),after=clone(before);after.views.you.branch='idea';
+ const result=describe(before,after,'git checkout -b idea');assert.match(result.summary,/Now working on idea/);assert.match(result.hint,/Created a local branch/);
+ assert.match(describe(before,before,'git checkout nope',"error: pathspec 'nope' did not match any file(s) known to git",1).hint,/git branch/);
+});

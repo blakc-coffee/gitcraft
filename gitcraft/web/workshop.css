@@ -258,3 +258,8 @@ textarea[readonly], #output { cursor: text; }
 .for-real a { color: var(--ws-ink); text-underline-offset: 0.2em; }
 .real-commands { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .real-commands code { font: 500 12px/18px var(--ws-mono); background: var(--ws-paper-2); border: 1px solid var(--ws-rule); padding: 1px 6px; }
+
+/* Stuck-help: a suggested command under the terminal feedback. It only fills the prompt. */
+#command-effect .command-suggest { display: block; margin-top: 6px; min-height: 44px; max-width: 100%; padding: 6px 12px; text-align: left; font: 500 12px/18px var(--ws-mono); color: inherit; border: 1px solid currentColor; overflow-wrap: anywhere; }
+#command-effect .command-suggest:hover { background: rgb(255 255 255 / 0.08); }
+#command-effect .command-suggest:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

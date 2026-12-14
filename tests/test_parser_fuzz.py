@@ -2,16 +2,16 @@
 import random
 import re
 import unittest
-from types import SimpleNamespace
 from gitcraft.engine import BRANCH, REVISION, Lab, LabError, PROJECT_FILES
 
 FILES = tuple(PROJECT_FILES)
-LAB = SimpleNamespace(files=FILES, _wider=Lab._wider)
+LAB = Lab.__new__(Lab)  # parser methods only; no repositories are created
+LAB.files = FILES
 SUBCOMMANDS = {"status", "diff", "log", "show", "branch", "remote", "fetch", "push", "merge", "commit", "switch",
-               "add", "restore", "pull", "stash", "reflog", "reset", "revert", "cherry-pick", "rebase"}
+               "add", "restore", "pull", "stash", "reflog", "reset", "revert", "cherry-pick", "rebase", "checkout"}
 OPTIONS = {"--staged", "--cached", "--oneline", "--graph", "--all", "-vv", "-v", "-m", "-c", "-u", "--abort",
            "--continue", "--rebase", "--no-rebase", "--soft", "--mixed", "--hard", "--no-edit", "--force",
-           "--force-with-lease", "--amend", "--"}
+           "--force-with-lease", "--amend", "--", "-A", "--all", "-a", "-am", "-b", "-s"}
 # Options that would make Git run programs, read other config, or go interactive.
 FORBIDDEN = re.compile(r"^(?:-i|--interactive|--exec|-x|--exec=.*|-c.+|--config.*|--upload-pack.*|--receive-pack.*|"
                        r"-o|--push-option.*|--git-dir.*|--work-tree.*|-C|--template.*|--strategy.*|-s|-X.*|--hooks.*)$")
@@ -20,14 +20,14 @@ VOCAB = sorted(SUBCOMMANDS | OPTIONS) + [
     "feature", "-i", "--interactive", "--exec", "-x", "config", "alias.st", "core.hooksPath=/tmp", "-c",
     "--upload-pack=touch", "--receive-pack", "-o", "-C", "/tmp", "..", "../secret", ";", "|", "&&", "$(whoami)",
     "`id`", "'quoted msg'", '"msg"', "msg", "README.md", "index.html", "styles.css", "file://x", "ext::sh",
-    "--", "-", "HEAD:README.md", "origin/main:index.html", "~", "@{-1}", "a" * 40, "x" * 600, "\x00", "\n", "é"]
+    "--", "-", ".", "-A", "-am", "-b", "checkout", "HEAD:README.md", "origin/main:index.html", "~", "@{-1}", "a" * 40, "x" * 600, "\x00", "\n", "é"]
 
 
 def allowed(args):
     """Invariant every accepted command must satisfy."""
     if not args or args[0] not in SUBCOMMANDS:
         return False
-    message_positions = {i + 1 for i, value in enumerate(args) if value == "-m" and args[0] in ("commit", "stash")}
+    message_positions = {i + 1 for i, value in enumerate(args) if value in ("-m", "-am") and args[0] in ("commit", "stash")}
     for index, value in enumerate(args[1:], start=1):
         if index in message_positions:
             continue
@@ -37,7 +37,9 @@ def allowed(args):
             return False
         if value == "-c" and args[0] != "switch":
             return False
-        if not value.startswith("-") and not (value in FILES or re.fullmatch(REVISION, value) or
+        if value == "." and args != ["add", "."]:
+            return False
+        if not value.startswith("-") and not (value in FILES or value == "." or re.fullmatch(REVISION, value) or
                                               re.fullmatch(r"(?:HEAD|origin/main):[\w.]+", value)):
             return False
     return True

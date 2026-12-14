@@ -380,7 +380,8 @@ def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=
                         log_event("job_resolved", id=lab.spec["id"])
                     self.send(200, result)
             except (LabError, ValueError, TypeError) as error:
-                self.send(400, {"error": str(error)})
+                suggestion = getattr(error, "suggestion", None)
+                self.send(400, {"error": str(error), **({"suggestion": suggestion} if suggestion else {})})
             except Exception:
                 traceback.print_exc()
                 self.send(500, {"error": "The lab operation failed. Your last action may have run; refresh to inspect the current state before retrying."})

@@ -32,7 +32,52 @@ REVISION = (r"(?:(?:origin/)?" + BRANCH + r"|[0-9a-f]{7,40}|HEAD)"
 
 
 class LabError(ValueError):
-    pass
+    def __init__(self, message, suggestion=None):
+        super().__init__(message)
+        self.suggestion = suggestion
+
+
+# Git verbs the gateway accepts in some form, and one sample of each supported form.
+# Used only to suggest a command when one is refused; never to decide what runs.
+VERBS = ("status", "diff", "log", "show", "add", "restore", "commit", "branch", "switch", "checkout",
+         "merge", "fetch", "pull", "push", "remote", "stash", "reflog", "reset", "revert",
+         "cherry-pick", "rebase", "tag")
+FORMS = ("git status", "git status -s", "git diff", "git diff --staged", "git log", "git log --oneline",
+         "git log --graph", "git log --oneline --graph --all", "git show HEAD", "git add .", "git add -A",
+         'git commit -m "Describe your change"', 'git commit -am "Describe your change"',
+         "git commit --amend --no-edit", "git restore README.md", "git restore --staged README.md",
+         "git branch", "git branch new-idea", "git switch main", "git switch -c new-idea",
+         "git checkout main", "git checkout -b new-idea", "git merge origin/main", "git merge --continue",
+         "git merge --abort", "git fetch origin", "git pull", "git pull --rebase", "git push",
+         "git push -u origin main", "git push --force-with-lease", "git remote -v", "git stash",
+         "git stash pop", "git stash list", "git reflog", "git reset --soft HEAD~1", "git reset --hard HEAD",
+         "git revert HEAD", "git cherry-pick --continue", "git cherry-pick --abort", "git rebase origin/main",
+         "git rebase --continue", "git rebase --abort", "git revert --continue", "git revert --abort",
+         "git tag", "git tag v1.0", "git push origin v1.0")
+# Refused on purpose, with the reason and a safe alternative.
+EXPLAINED = {("reset", "--hard"): ("git reset --hard HEAD", "Name the commit for --hard so you can see what it throws away; HEAD discards uncommitted edits."),
+             ("restore", "."): ("git restore index.html styles.css README.md", "Name the files to restore, so you can see whose edits are thrown away."),
+             ("init",): ("git status", "The practice repositories already exist. Try git init on your own computer."),
+             ("clone",): ("git status", "Your copy is already cloned. Try git clone on your own computer.")}
+
+
+def _join(words):
+    """Join words into a command, quoting only those that need it (messages), with double quotes."""
+    return " ".join(word if re.fullmatch(r"[\w@%+=:,./~^{}-]+", word)
+                    else '"' + word.replace("\\", "\\\\").replace('"', '\\"') + '"' for word in words)
+
+
+def _distance(a, b):
+    """Edit distance (insert, delete, replace, swap neighbours) between two sequences."""
+    rows = [list(range(len(b) + 1))]
+    for i in range(1, len(a) + 1):
+        row = [i] + [0] * len(b)
+        for j in range(1, len(b) + 1):
+            row[j] = min(rows[-1][j] + 1, row[j - 1] + 1, rows[-1][j - 1] + (a[i - 1] != b[j - 1]))
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                row[j] = min(row[j], rows[-2][j - 2] + 1)
+        rows.append(row)
+    return rows[-1][-1]
 
 
 class Lab:
@@ -143,7 +188,7 @@ class Lab:
             self._after_edit(actor, name)
             return self.state()
 
-    def _arguments(self, command):
+    def _arguments(self, command, suggest=True):
         if not isinstance(command, str) or len(command) > 512:
             raise LabError("Enter a Git command under 512 characters.")
         if any(ord(char) < 32 for char in command):
@@ -152,8 +197,9 @@ class Lab:
             args = shlex.split(command)
         except ValueError as error:
             raise LabError("Close the quoted command message and try again.") from error
-        if not args or args.pop(0) != "git":
-            raise LabError("This is a Git console. Try git status. Shell commands are not available.")
+        if not args or args[0] != "git":
+            raise self._refusal(args) if suggest else LabError("Not a Git command.")
+        args.pop(0)
         fixed = [("status",), ("diff",), ("diff", "--staged"), ("diff", "--cached"),
                  ("log",), ("log", "--oneline"), ("log", "--oneline", "--graph", "--all"),
                  ("show", "HEAD"), ("branch",), ("branch", "-vv"), ("remote", "-v"),
@@ -186,7 +232,57 @@ class Lab:
         file_pattern = "|".join(re.escape(name) for name in self.files)
         if len(args) == 2 and args[0] == "show" and re.fullmatch(r"(HEAD|origin/main):(?:" + file_pattern + ")", args[1]):
             return args
-        raise LabError("That command form is outside this prototype. No command ran. Open Command reference for supported forms.")
+        raise self._refusal(["git"] + args) if suggest else LabError("Unsupported form.")
+
+    def _accepts(self, command):
+        try:
+            self._arguments(command, suggest=False)
+            return True
+        except LabError:
+            return False
+
+    def _refusal(self, words):
+        """A LabError for a refused command, naming the closest supported one and why."""
+        if not words:
+            return LabError("Type a Git command, such as git status. No command ran.", "git status")
+        if words[0] != "git":
+            if words[0] in VERBS:
+                fixed = "git " + _join(words)
+                if self._accepts(fixed):
+                    return LabError(f"Did you mean `{fixed}`? Every command here starts with git. No command ran.", fixed)
+            return LabError("Did you mean `git status`? This terminal runs Git only, so shell commands such as "
+                            f"{words[0]} are not available. No command ran.", "git status")
+        args = words[1:]
+        if not args:
+            return LabError("Did you mean `git status`? Add a Git command after git. No command ran.", "git status")
+        verb = args[0]
+        if tuple(args) in EXPLAINED or (verb,) in EXPLAINED:
+            suggestion, why = EXPLAINED.get(tuple(args)) or EXPLAINED[(verb,)]
+        elif verb.startswith("-") or verb in ("config", "alias") or any(
+                value in ("-i", "--interactive", "-x") or value.startswith(("--exec", "-c", "--upload-pack", "--receive-pack"))
+                for value in args[1:] if value != "-c" or verb != "switch"):
+            safer = _join(["git"] + [value for value in args if value not in ("-i", "--interactive", "-x")])
+            suggestion = "git status" if verb.startswith("-") or verb in ("config", "alias") else safer if self._accepts(safer) else None
+            why = ("Interactive modes, settings and options that run other programs are switched off, "
+                   "so Git behaves the same for every learner.")
+        elif verb == "checkout" and any(value in self.files for value in args):
+            suggestion = _join(["git", "restore"] + [value for value in args if value in self.files])
+            why = "To throw away a file's edits, GitCraft uses git restore, the newer command for that job."
+        elif verb == "checkout" and len(args) == 2 and re.fullmatch(REVISION, args[1]):
+            suggestion = "git show " + args[1]
+            why = "GitCraft checks out branches only. To read an older commit, show it instead."
+        else:
+            suggestion, why = None, f"GitCraft supports the common forms of git {verb}." if verb in VERBS else f"Git has no {verb} command."
+            if verb not in VERBS:
+                close = min(VERBS, key=lambda known: _distance(verb, known))
+                if _distance(verb, close) <= max(1, len(verb) // 3):
+                    fixed = _join(["git", close] + args[1:])
+                    suggestion = fixed if self._accepts(fixed) else None
+                    verb = close
+        if suggestion is None:
+            forms = [form for form in FORMS if shlex.split(form)[1] == verb] or list(FORMS)
+            suggestion = min(forms, key=lambda form: _distance(args, shlex.split(form)[1:]))
+        return LabError(f"Did you mean `{suggestion}`? {why} No command ran. Open Command reference for supported forms.", suggestion)
 
     @staticmethod
     def _wider(args):
@@ -201,7 +297,9 @@ class Lab:
                  ("revert", "--continue"), ("revert", "--abort"), ("cherry-pick", "--continue"),
                  ("cherry-pick", "--abort"), ("push", "--force"), ("push", "--force-with-lease"),
                  ("commit", "--amend", "--no-edit"), ("log", "--oneline", "--graph"),
-                 ("tag",), ("push", "--tags"), ("push", "origin", "--tags")}
+                 ("tag",), ("push", "--tags"), ("push", "origin", "--tags"),
+                 ("add", "."), ("add", "-A"), ("add", "--all"), ("status", "-s"), ("log", "--graph"),
+                 ("merge", "--continue")}
         if tuple(args) in exact:
             return True
         n = len(args)
@@ -218,6 +316,10 @@ class Lab:
         if n == 4 and args[:3] == ["stash", "push", "-m"] and args[3].strip():
             return True
         if n == 4 and args[:3] == ["commit", "--amend", "-m"] and args[3].strip():
+            return True
+        if (n == 3 and args[:2] == ["commit", "-am"] and args[2].strip()) or (n == 4 and args[:3] == ["commit", "-a", "-m"] and args[3].strip()):
+            return True
+        if (n == 2 and args[0] == "checkout" and name(args[1])) or (n == 3 and args[:2] == ["checkout", "-b"] and name(args[2])):
             return True
         if n == 3 and args[0] == "reset" and args[1] in ("--soft", "--mixed", "--hard") and rev(args[2]):
             return True
@@ -245,7 +347,7 @@ class Lab:
         with self.lock:
             self._actor(actor, writable=True)
             args = self._arguments(command)
-            creates_branch = (args[0] == "branch" and len(args) in (2, 3) and not args[1].startswith("-")) or args[:2] == ["switch", "-c"]
+            creates_branch = (args[0] == "branch" and len(args) in (2, 3) and not args[1].startswith("-")) or args[:2] in (["switch", "-c"], ["checkout", "-b"])
             if creates_branch and len(self._must(actor, "for-each-ref", "--format=%(refname)", "refs/heads").splitlines()) >= 12:
                 raise LabError("This small playground supports up to 12 branches per workspace.")
             if args[0] in COMMIT_COMMANDS:

@@ -68,7 +68,7 @@ class StagingTests(LabCase):
     def test_gateway_rejects_execution_and_paths_without_changing_repo(self):
         before = self.lab._must("you", "rev-parse", "HEAD")
         for command in ["git -c core.editor=evil commit", "git add ../secret", "git add .git/config",
-                        "git fetch https://example.com", "git status; whoami", "git config core.hooksPath /tmp", "git show HEAD:../secret", "git add -A", "git reset --hard"]:
+                        "git fetch https://example.com", "git status; whoami", "git config core.hooksPath /tmp", "git show HEAD:../secret", "git add -f README.md", "git reset --hard"]:
             with self.subTest(command=command), self.assertRaises(LabError):
                 self.lab.command("you", command)
         with self.assertRaises(LabError):

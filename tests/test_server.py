@@ -139,7 +139,9 @@ class ServerTests(unittest.TestCase):
         with self.assertRaises(HTTPError) as error:
             self.post("/api/command", {"actor":"you", "command":"git reset --hard"})
         self.assertEqual(error.exception.code, 400)
-        self.assertIn("No command ran", json.load(error.exception)["error"])
+        body = json.load(error.exception)
+        self.assertIn("No command ran", body["error"])
+        self.assertEqual(body["suggestion"], "git reset --hard HEAD")
 
     def test_leaving_a_job_returns_to_the_same_practice_project(self):
         with self.post("/api/switch", {}) as response:

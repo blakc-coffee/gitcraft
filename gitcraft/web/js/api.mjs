@@ -5,10 +5,12 @@ import {render,restoreControls} from '/js/workspace.mjs';
 
 export function recoveryAdvice(){return draftStorageAvailable?'Browser drafts can return after a refresh of this running session; they do not restore repositories after a server restart.':'Draft recovery is unavailable. Copy unsaved text before refreshing or closing this tab.';}
 export function feedback(text){$('feedback').textContent=text;}
-export function showCommandFeedback({summary,hint='',tone='info'}){
+export function showCommandFeedback({summary,hint='',tone='info',command=''}){
  const area=$('command-effect'),title=document.createElement('strong');title.textContent=summary;
  area.dataset.tone=tone;area.setAttribute('aria-atomic','true');area.replaceChildren(title);
  if(hint){const detail=document.createElement('span');detail.className='command-hint';detail.textContent=hint;area.append(detail);}
+ // terminal.mjs puts data-suggest commands in the prompt; nothing runs until Enter.
+ if(command){const button=document.createElement('button');button.type='button';button.className='command-suggest';button.dataset.suggest=command;button.textContent='Put in terminal: '+command;area.append(button);}
  area.scrollTop=0;feedback('');
 }
 export function setBusy(value){set.busy=value;$('workspace').setAttribute('aria-busy',String(value));$('run-command').textContent=value?'Working…':'Run command';restoreControls();}
@@ -21,7 +23,7 @@ export async function api(path,body){
   if(result.state){set.state=result.state;if(!state.views[actor])set.actor='you';}
   if(!response.ok){
    const error=(result.error||'The operation could not be confirmed.').replace('Open Command reference for supported forms.','Open Commands in the top navigation for supported forms.');
-   if(path==='/api/command')set.commandError={output:error,requestStatus:response.status};
+   if(path==='/api/command')set.commandError={output:error,requestStatus:response.status,...(result.suggestion?{suggestion:result.suggestion}:{})};
    // An operation may have partially run. Inspect; never automatically retry it.
    if(response.status!==403){const {response:sync,result:actual}=await requestJSON('/api/state');if(sync.ok){set.state=actual.state;if(!state.views[actor])set.actor='you';}else set.needsReconnect=true;}else set.needsReconnect=true;
    if(state)render();
