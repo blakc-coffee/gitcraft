@@ -2,11 +2,11 @@
 
 Goal: wherever a learner gets stuck in GitCraft, the app gives them a way out or a clear next step.
 
-This file is the shared checklist for the scheduled runs (one chunk a day, 15–19 December 2026, 04:40 IST). Each run reads it, finishes any unticked item from an earlier chunk first, then does its own chunk. It ticks items (`[x]`) only when they are built, tested and pushed, and adds a dated line under "Run log".
+This file is the shared checklist for the scheduled runs (04:40 IST each day, 15–19 December 2026; five days is the most, not the target). Each run works through the unticked items in chunk order for as long as the usage guard allows, pushing after every finished chunk. When every item is ticked, the remaining runs stop at once. Items are ticked (`[x]`) only when they are built, tested and pushed, and each run adds a dated line under "Run log".
 
 Found by the audit on 14 December 2026: 32 typical beginner commands were tried against the gateway; the ones listed in item 1 were refused.
 
-## Chunk 1 (15 Dec): commands and errors
+## Chunk 1: commands and errors
 
 - [ ] **1. Refused common commands.** These are refused today with a generic "outside this prototype" message: `git add .`, `git add -A`, `git add --all`, `git commit -am "msg"`, `git commit -a -m "msg"`, `git checkout <branch>`, `git checkout -b <name>`, `git status -s`, `git log --graph`, `git reset --hard` (no revision), `git restore .`, `git merge --continue`, typos such as `git stauts`, and shell commands such as `ls`.
   - Accept the safe common forms as exact shapes in `Lab._arguments` / `Lab._wider` (gitcraft/engine.py): `add .`, `add -A`, `add --all`, `commit -am`/`-a -m` with a message, `checkout <branch>`, `checkout -b <name>`, `status -s`, `log --graph`, `merge --continue`. Keep the guarantees: never `-i`, `-c`, `--exec`, config or aliases; free text only after `-m`.
@@ -19,14 +19,14 @@ Found by the audit on 14 December 2026: 32 typical beginner commands were tried 
   - "not something we can merge" → check the name with `git branch`, or `git fetch origin` first;
   - pushing with nothing to push.
 
-## Chunk 2 (16 Dec): in-progress operations
+## Chunk 2: in-progress operations
 
 - [ ] **2. Mid-merge, rebase, cherry-pick or revert.**
   - `Lab.state()` reports whether "you" is in one of these: check `.git/MERGE_HEAD`, `rebase-merge` / `rebase-apply` (with step x of y), `CHERRY_PICK_HEAD` and `REVERT_HEAD`.
   - A persistent bar above the workspace says, for example, "Rebase in progress, step 1 of 2", with Continue and Abort buttons that put the right command in the terminal.
   - In `nextStep`, conflict guidance wins over the job path: when files have conflict markers or an operation is in progress inside a job, the guide shows how to finish or abort it instead of the next planned step.
 
-## Chunk 3 (17 Dec): after the last hint, and going off track
+## Chunk 3: after the last hint, and going off track
 
 - [ ] **4. "Still stuck?" after the last hint** (gitcraft/web/js/job.mjs) offers:
   - the full answer, behind a confirm, built from the job's path commands;
@@ -35,12 +35,12 @@ Found by the audit on 14 December 2026: 32 typical beginner commands were tried 
   - Report a problem with this job: a link to `https://github.com/blakc-coffee/gitcraft/issues/new` with the title prefilled with the job number and title, and no personal data in the URL.
 - [ ] **5. Off-track detection.** When an outcome check that was passing turns failing after the learner's last action, show "Your last command undid: `<check label>`." with an Undo button.
 
-## Chunk 4 (18 Dec): recovery and what next
+## Chunk 4: recovery and what next
 
 - [ ] **6. After a server restart**, the Reconnect message that says the old session ended offers a button to reopen the job the learner was in, from the start.
 - [ ] **7. "Next" after finishing.** When a job is delivered, or the free-practice loop is complete, the guide shows "Next: LL-xx `<title>`" for the recommended next job: the same rule as the board (first unfinished job in level-then-number order, using saved progress).
 
-## Chunk 5 (19 Dec): buffer and full check
+## Chunk 5: buffer and full check
 
 - [ ] **8. Finish leftovers** from chunks 1–4.
 - [ ] **9. Full check.**
@@ -57,7 +57,7 @@ Found by the audit on 14 December 2026: 32 typical beginner commands were tried 
 - Bash heredocs turn `\n` inside Python source into real newlines: write helper scripts to files instead.
 - Check new UI in the browser at 360, 768 and 1440 px: no horizontal overflow, tap targets at least 44 px, visible focus, no console errors. Use the existing tokens and styles (tokens.css, workshop.css).
 - **Usage guard:** check plan usage at the start and after each item. If the 5-hour window is above 85% or the weekly limit is above 85%, stop starting new work. Finish or revert the item in progress so the tests pass, then commit, update this file and stop.
-- **Pushing:** when all local tests pass, commit (the message ends with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`), push with `git push origin m1-m5-build:main`, and confirm the GitHub Actions run passes with `gh run list`. If a test fails and cannot be fixed, do not push: commit locally and record the failure in the run log.
+- **Pushing:** push one chunk at a time, not one big push at the end. When a chunk is finished and all local tests pass, commit (the message ends with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`), push with `git push origin m1-m5-build:main`, and confirm the GitHub Actions run passes with `gh run list`. If a test fails and cannot be fixed, do not push: commit locally and record the failure in the run log.
 - No fabricated numbers anywhere.
 
 ## Run log
