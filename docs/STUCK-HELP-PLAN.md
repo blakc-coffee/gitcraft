@@ -8,11 +8,11 @@ Found by the audit on 14 December 2026: 32 typical beginner commands were tried 
 
 ## Chunk 1: commands and errors
 
-- [ ] **1. Refused common commands.** These are refused today with a generic "outside this prototype" message: `git add .`, `git add -A`, `git add --all`, `git commit -am "msg"`, `git commit -a -m "msg"`, `git checkout <branch>`, `git checkout -b <name>`, `git status -s`, `git log --graph`, `git reset --hard` (no revision), `git restore .`, `git merge --continue`, typos such as `git stauts`, and shell commands such as `ls`.
+- [x] **1. Refused common commands.** These are refused today with a generic "outside this prototype" message: `git add .`, `git add -A`, `git add --all`, `git commit -am "msg"`, `git commit -a -m "msg"`, `git checkout <branch>`, `git checkout -b <name>`, `git status -s`, `git log --graph`, `git reset --hard` (no revision), `git restore .`, `git merge --continue`, typos such as `git stauts`, and shell commands such as `ls`.
   - Accept the safe common forms as exact shapes in `Lab._arguments` / `Lab._wider` (gitcraft/engine.py): `add .`, `add -A`, `add --all`, `commit -am`/`-a -m` with a message, `checkout <branch>`, `checkout -b <name>`, `status -s`, `log --graph`, `merge --continue`. Keep the guarantees: never `-i`, `-c`, `--exec`, config or aliases; free text only after `-m`.
   - For anything still refused, return "Did you mean `<closest supported command>`?" (edit distance over supported verbs and forms) plus one line on why the original is unavailable. Show it in the UI with a button that puts the suggestion in the terminal (reuse `suggestCommand` in `gitcraft/web/js/panels.mjs`).
   - Add the newly accepted forms to `commandCatalog` (gitcraft/web/playground.mjs).
-- [ ] **3. Plain explanations for Git errors** that now fall to the generic "Git reported an error" message in `commandFeedback` (playground.mjs). Each gets a summary plus the next command:
+- [x] **3. Plain explanations for Git errors** that now fall to the generic "Git reported an error" message in `commandFeedback` (playground.mjs). Each gets a summary plus the next command:
   - pull, merge or `stash pop` refused because local changes would be overwritten → `git stash`, `git pull`, `git stash pop`, or commit first;
   - conflicts during rebase, cherry-pick, revert or `stash pop` → resolve, `git add`, then `--continue`, or `--abort`;
   - tag already exists → make a new version such as `v1.0.1`; never move a tag;
@@ -61,3 +61,4 @@ Found by the audit on 14 December 2026: 32 typical beginner commands were tried 
 - No fabricated numbers anywhere.
 
 ## Run log
+- 2026-12-15 (run 1): Chunk 1 built and pushed (commit dffc7be): gateway accepts the common forms, refused commands get "Did you mean `…`?" with a reason and a Put-in-terminal button, and commandFeedback explains overwritten local changes, paused conflicts, existing tags, unknown merge names and nothing-to-push. Local: node 48/48 pass, Python 117 tests OK (880 s); GitHub Actions run on dffc7be passed. Checked on the live site at 360, 768 and 1440 px: no horizontal overflow, button 44–50 px tall; at 360 and 768 px the button was below the visible part of the feedback box, fixed in aa4f862. The local preview server could not be started in this run (start was declined), so browser checks used the live site after each push.
