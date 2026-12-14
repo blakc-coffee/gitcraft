@@ -21,24 +21,24 @@ Found by the audit on 14 December 2026: 32 typical beginner commands were tried 
 
 ## Chunk 2: in-progress operations
 
-- [ ] **2. Mid-merge, rebase, cherry-pick or revert.**
+- [x] **2. Mid-merge, rebase, cherry-pick or revert.**
   - `Lab.state()` reports whether "you" is in one of these: check `.git/MERGE_HEAD`, `rebase-merge` / `rebase-apply` (with step x of y), `CHERRY_PICK_HEAD` and `REVERT_HEAD`.
   - A persistent bar above the workspace says, for example, "Rebase in progress, step 1 of 2", with Continue and Abort buttons that put the right command in the terminal.
   - In `nextStep`, conflict guidance wins over the job path: when files have conflict markers or an operation is in progress inside a job, the guide shows how to finish or abort it instead of the next planned step.
 
 ## Chunk 3: after the last hint, and going off track
 
-- [ ] **4. "Still stuck?" after the last hint** (gitcraft/web/js/job.mjs) offers:
+- [x] **4. "Still stuck?" after the last hint** (gitcraft/web/js/job.mjs) offers:
   - the full answer, behind a confirm, built from the job's path commands;
   - Undo last action;
   - Restart job;
   - Report a problem with this job: a link to `https://github.com/blakc-coffee/gitcraft/issues/new` with the title prefilled with the job number and title, and no personal data in the URL.
-- [ ] **5. Off-track detection.** When an outcome check that was passing turns failing after the learner's last action, show "Your last command undid: `<check label>`." with an Undo button.
+- [x] **5. Off-track detection.** When an outcome check that was passing turns failing after the learner's last action, show "Your last command undid: `<check label>`." with an Undo button.
 
 ## Chunk 4: recovery and what next
 
-- [ ] **6. After a server restart**, the Reconnect message that says the old session ended offers a button to reopen the job the learner was in, from the start.
-- [ ] **7. "Next" after finishing.** When a job is delivered, or the free-practice loop is complete, the guide shows "Next: LL-xx `<title>`" for the recommended next job: the same rule as the board (first unfinished job in level-then-number order, using saved progress).
+- [x] **6. After a server restart**, the Reconnect message that says the old session ended offers a button to reopen the job the learner was in, from the start.
+- [x] **7. "Next" after finishing.** When a job is delivered, or the free-practice loop is complete, the guide shows "Next: LL-xx `<title>`" for the recommended next job: the same rule as the board (first unfinished job in level-then-number order, using saved progress).
 
 ## Chunk 5: buffer and full check
 
@@ -62,3 +62,4 @@ Found by the audit on 14 December 2026: 32 typical beginner commands were tried 
 
 ## Run log
 - 2026-12-15 (run 1): Chunk 1 built and pushed (commit dffc7be): gateway accepts the common forms, refused commands get "Did you mean `…`?" with a reason and a Put-in-terminal button, and commandFeedback explains overwritten local changes, paused conflicts, existing tags, unknown merge names and nothing-to-push. Local: node 48/48 pass, Python 117 tests OK (880 s); GitHub Actions run on dffc7be passed. Checked on the live site at 360, 768 and 1440 px: no horizontal overflow, button 44–50 px tall; at 360 and 768 px the button was below the visible part of the feedback box, fixed in aa4f862. The local preview server could not be started in this run (start was declined), so browser checks used the live site after each push.
+- 2026-12-15 (run 1): Chunks 2, 3 and 4 built and pushed one at a time (8ddaefd, ace2fcf, then 64bedf6 with the phone fix aa4f862 and the chunk 1 tick). Local: node 56/56 pass, Python 121 tests OK (900 s); GitHub Actions passed on all three pushes. Checked on the live site at 360, 768 and 1440 px: the paused-merge bar (Continue/Abort fill the prompt; Abort ran and the bar went away), conflict-first guidance inside LL-02, the "Still stuck?" menu (report link carries only `LL-02 Fix the shop tagline: problem report`), and "Next: LL-01 …" after the free-practice loop, which opened LL-01. No horizontal overflow, every new target 44 px or taller, no app script errors. Not clicked live: the full-answer confirm, the off-track notice and the reopen-after-restart button (covered by node tests for their logic only). Found for item 8: after `git merge --abort` inside a job the guide still says "Fix the conflict", because path steps are ticked from past events; and the conflict feedback offers `--abort` as its only button.
