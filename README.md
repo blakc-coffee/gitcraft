@@ -21,9 +21,18 @@ Edit a small bookshop website, run real Git commands, and fix the problems a tea
 
 There are 17 jobs from the Little Leaf Books crew: **Dohn Joe**, **Priya** and a **CI bot**. While you work, a teammate pushes first, edits the same line or breaks the page. Each job shows a checklist, crew chat and hints, which appear one at a time when you ask. A job is done when Shared has everyone's work and the page check passes.
 
-Jobs are grouped into three levels (Starter, Core, Advanced), and the board suggests the first unfinished one. Any job can still be taken in any order. Each job report ends with steps to repeat the job on your own GitHub repository.
+Jobs are grouped into three levels (Starter, Core, Advanced), and the board suggests the first unfinished one. When you finish a job, the step guide links straight to that next one. Any job can still be taken in any order. Each job report ends with steps to repeat the job on your own GitHub repository.
 
 Finished jobs are saved in your browser, so they stay marked **DONE** after the server restarts. There are no accounts and nothing is sent anywhere. To continue in another browser, copy a progress code from the job board and paste it there.
+
+## When you get stuck
+
+- **A command is refused:** GitCraft answers "Did you mean …?" with the closest supported command and why, and a button puts it in the terminal. Common forms such as `git add .`, `git commit -am` and `git checkout main` work as usual.
+- **Git reports an error:** the terminal explains it in plain words and names the next command (stash before a pull, finish or abort a conflict, pick a new tag version).
+- **A merge, rebase, cherry-pick or revert is paused:** a bar above the workspace says so, for example "Rebase in progress, step 1 of 2", with Continue and Abort.
+- **Out of hints:** "Still stuck?" offers the full answer, Undo, Restart, or a link to report a problem with the job.
+- **Your last command broke a check that was passing:** the ticket says which one, with Undo.
+- **The server restarted:** Reconnect offers to reopen the job you were in.
 
 ## Run it locally
 

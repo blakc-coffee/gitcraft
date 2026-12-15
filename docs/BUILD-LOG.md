@@ -96,3 +96,17 @@ Still open: M4 learner study (needs learners); running the M6 kit on a real GitH
 - README: "Free hosting on Render" steps and what sleeping means for learners.
 
 Run locally the way Render would (`-e PORT=10000 -e RENDER_EXTERNAL_URL=http://127.0.0.1:10000 --memory 512m --cpus 0.1`, no tmpfs, writable root): `/labs` owned by uid 10001; the server took about 20 s to print its ready line; then `GET /` 200, new session 4.9 s, open job LL-01 7.8 s, `git status` 0.76 s, `git fetch origin` 3.3 s, hint 0.49 s, a foreign Origin refused with 403; 24.6 MiB memory and 3.9 MB of labs for one session. One learner at a time, measured on this laptop with Docker's CPU cap, not on Render itself. Not yet deployed: that needs the repository on GitHub and a Render account.
+
+## Stuck help (15 December 2026, scheduled run)
+
+Goal: wherever a learner gets stuck, GitCraft gives a way out or a clear next step. Plan and run log: [STUCK-HELP-PLAN.md](STUCK-HELP-PLAN.md).
+
+- **Commands:** the gateway accepts `git add .` / `-A` / `--all`, `git commit -am` and `-a -m`, `git checkout <branch>` and `-b <name>`, `git status -s`, `git log --graph` and `git merge --continue`. Still no `-i`, `-c`, `--exec`, config or aliases, and free text only after `-m`. A refused command answers "Did you mean `…`?" (typo-tolerant edit distance over verbs and forms) with one line on why, and the terminal shows a button that puts the suggestion in the prompt.
+- **Git errors explained:** edits that would be overwritten by pull, merge, rebase or stash pop; conflicts during rebase, cherry-pick, revert and stash pop; existing tags (suggests the next version); unknown merge names; pushing with nothing new.
+- **Paused operations:** `Lab.state()` reports a merge, rebase (with step x of y), cherry-pick or revert in progress, read from `.git`. A bar in the step guide offers Continue and Abort, and the guide puts conflicts ahead of a job's planned path.
+- **After the last hint:** "Still stuck?" offers the full answer (behind a confirm), Undo, Restart and a GitHub issue link prefilled with the job code and title only. When a passing check fails after the last action, the ticket says "Your last command undid: …" with Undo.
+- **Recovery and next:** after a server restart, Reconnect offers to reopen the job from the start. A delivered job, or the finished free-practice loop, shows "Next: LL-xx …" using the board's rule.
+- **Fixes found on the way:** inside a job, `git merge --abort` and `git rebase --abort` were counted as a finished merge or rebase, `git merge --continue` was not counted as committing the merge, and `git checkout` was not counted as `git switch`; all three now move the step guide correctly.
+- **Accessibility:** Lighthouse accessibility scored 100 on the home page (desktop) and the job board (mobile snapshot). The bench (desktop snapshot) scored 93 with three failures, now fixed: a prohibited `aria-label` on the command timing, the active file tab at 4.42:1 contrast and the line numbers at 2.62:1.
+
+Measured: node tests 56 pass; Python suite 121 tests OK in about 15 minutes locally before the item 8 fixes; GitHub Actions passed on each pushed chunk. On the live site, LL-15, LL-16 and LL-17 were played to DELIVERED, and the new pieces were checked at 360, 768 and 1440 px (no horizontal overflow, new targets 44 px or taller, no app script errors).

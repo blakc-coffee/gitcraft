@@ -289,3 +289,7 @@ textarea[readonly], #output { cursor: text; }
 #command-effect .command-suggest { display: block; margin-top: 6px; min-height: 44px; max-width: 100%; padding: 6px 12px; text-align: left; font: 500 12px/18px var(--ws-mono); color: inherit; border: 1px solid currentColor; overflow-wrap: anywhere; }
 #command-effect .command-suggest:hover { background: rgb(255 255 255 / 0.08); }
 #command-effect .command-suggest:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Accessibility audit, 15 December 2026 (Lighthouse on the bench): text contrast of 4.5:1 or more. */
+.file-tabs button[aria-pressed=true] { color: var(--ws-ink); }
+#line-numbers { opacity: 1; color: var(--ws-soft); }
