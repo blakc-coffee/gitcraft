@@ -199,7 +199,7 @@ class IncidentLab(Lab):
         self._emit("save")
 
     def _after_command(self, actor, args, result, command):
-        name = args[0]
+        name = "switch" if args[0] == "checkout" else args[0]  # job paths name the newer command
         ok = result["code"] == 0
         # Show the command as the learner typed it, not a shell-quoted rewrite.
         self._log(actor, "command", " ".join(command.split()), ok)

@@ -225,5 +225,16 @@ class JobPathAfterAbortAndContinue(unittest.TestCase):
         self.assertTrue(self.lab.state()["incident"]["resolved"])
 
 
+
+class CheckoutCountsAsSwitchInJobs(unittest.TestCase):
+    def test_checkout_main_ticks_the_go_back_to_main_step(self):
+        from gitcraft.incidents import create_incident_lab, load_specs
+        temp = tempfile.TemporaryDirectory(prefix="gitcraft-checkout-")
+        self.addCleanup(temp.cleanup)
+        lab = create_incident_lab(temp.name, load_specs()["cherry-pick-fix"])
+        self.assertEqual(lab.command("you", "git checkout main")["code"], 0)
+        self.assertTrue(lab.state()["incident"]["path"][0]["done"])
+
+
 if __name__ == "__main__":
     unittest.main()
