@@ -6,7 +6,7 @@ services:
     name: gitcraft
     runtime: docker
     plan: free
-    healthCheckPath: /
+    healthCheckPath: /healthz
     envVars:
       # Sessions live in one process, so it must stay a single instance.
       # 20 is a cautious guess for 512 MB / 0.1 CPU, not a measured limit.

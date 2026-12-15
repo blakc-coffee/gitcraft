@@ -1,6 +1,8 @@
 """Trusted fixtures and a deliberately small native Git command gateway.
 
-This is a local developer prototype, not a hostile-code execution sandbox.
+Learners never run arbitrary programs: every command must match an exact,
+whitelisted Git shape (see Lab._arguments), with free text only after -m.
+The hosted server adds per-session limits on top (see server.Limits).
 """
 from pathlib import Path
 import os
@@ -10,6 +12,7 @@ import shlex
 import shutil
 import stat
 import subprocess
+import sys
 import threading
 import uuid
 
@@ -352,7 +355,7 @@ class Lab:
                 raise LabError("This small playground supports up to 12 branches per workspace.")
             if args[0] in COMMIT_COMMANDS:
                 if self.max_commits is not None and self.commits_made >= self.max_commits:
-                    raise LabError("This session reached its commit limit. Restore the lesson or start a new one.")
+                    raise LabError("This workspace reached its commit limit. Restart the job (or start free practice again) to begin fresh.")
                 self.commits_made += 1
             if args[0] not in READ_ONLY and not (args[0] == "branch" and not creates_branch and args[1:2] != ["-m"])                     and args[:2] != ["stash", "list"] and args != ["tag"]:
                 self._save_undo()
@@ -376,12 +379,15 @@ class Lab:
             raise LabError("Refusing to remove a path outside this playground.")
         def writable_retry(operation, path, error):
             target = Path(path).resolve()
-            if directory not in target.parents or not isinstance(error[1], PermissionError):
-                raise error[1]
+            if directory not in target.parents or not isinstance(error, PermissionError):
+                raise error
             target.chmod(stat.S_IWRITE | stat.S_IREAD)
             operation(path)
         if directory.exists():
-            shutil.rmtree(directory, onerror=writable_retry)
+            if sys.version_info >= (3, 12):
+                shutil.rmtree(directory, onexc=writable_retry)
+            else:
+                shutil.rmtree(directory, onerror=lambda operation, path, info: writable_retry(operation, path, info[1]))
 
     def _save_undo(self):
         destination = self.root / "undo"
@@ -415,6 +421,7 @@ class Lab:
             self._save_undo()
             self._restore_repositories(self.checkpoint)
             self.events.clear()
+            self.commits_made = 0
             return self.state()
 
     def _text(self, actor, revision, name):

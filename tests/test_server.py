@@ -124,7 +124,7 @@ class ServerTests(unittest.TestCase):
             with self.subTest(cookie=cookie, origin=origin):
                 with self.assertRaises(HTTPError) as error:
                     self.post("/api/restore", {}, cookie, origin)
-                self.assertEqual(error.exception.code, 403)
+                self.assertEqual(error.exception.code, 403 if origin else 401)
 
     def test_host_and_static_path_escape_are_rejected(self):
         request = Request(self.url + "/api/state", headers={"Host":"example.com"})
@@ -227,6 +227,8 @@ class HostedSessionTests(unittest.TestCase):
         _, url = self.start(origins=["https://gitcraft.example.com"])
         header, _ = self.open_session(url, {"Host": "gitcraft.example.com"})
         self.assertIn("Secure", header)
+        with urlopen(Request(url + "/", headers={"Host": "gitcraft.example.com"})) as response:
+            self.assertIn("max-age=", response.headers["Strict-Transport-Security"])
         cookie = header.split(";")[0]
         result = self.post(url, "/api/command", {"actor": "you", "command": "git status"}, cookie,
                            {"Host": "gitcraft.example.com", "Origin": "https://gitcraft.example.com"})
@@ -262,7 +264,8 @@ class HostedSessionTests(unittest.TestCase):
         session.seen -= 61
         with self.assertRaises(HTTPError) as error:
             self.post(url, "/api/command", {"actor": "you", "command": "git status"}, cookie)
-        self.assertEqual(error.exception.code, 403)
+        self.assertEqual(error.exception.code, 401)
+        self.assertEqual(json.load(error.exception)["code"], "session-ended")
         self.assertEqual(server.sessions.reap(), 1)
         self.assertFalse(directory.exists())
 
@@ -274,7 +277,7 @@ class HostedSessionTests(unittest.TestCase):
         self.assertEqual(error.exception.code, 503)
 
     def test_commit_limit_per_session(self):
-        _, url = self.start(limits=Limits(commits_per_session=1))
+        _, url = self.start(limits=Limits(commits_per_lab=1))
         cookie = self.open_session(url)[0].split(";")[0]
         for text in ("one\n", "two\n"):
             self.post(url, "/api/edit", {"actor": "you", "file": "README.md", "content": text}, cookie)
@@ -292,6 +295,53 @@ class HostedSessionTests(unittest.TestCase):
         with self.assertRaises(HTTPError) as error:
             urlopen(url + "/")
         self.assertEqual(error.exception.code, 429)
+
+    def test_one_client_cannot_take_every_session(self):
+        _, url = self.start(limits=Limits(max_sessions=10, sessions_per_client=2))
+        self.open_session(url)
+        self.open_session(url)
+        with self.assertRaises(HTTPError) as error:
+            self.open_session(url)
+        self.assertEqual(error.exception.code, 429)
+        self.assertIn("tabs open", json.load(error.exception)["error"])
+
+    def test_restore_lifts_the_commit_limit(self):
+        server, url = self.start(limits=Limits(commits_per_lab=1))
+        cookie = self.open_session(url)[0].split(";")[0]
+        lab = next(iter(server.sessions.items.values())).lab
+        lab.commits_made = 1
+        self.post(url, "/api/restore", {}, cookie)
+        self.assertEqual(lab.commits_made, 0)
+
+    def test_old_job_labs_close_when_a_session_is_over_its_disk_share(self):
+        server, url = self.start(limits=Limits(session_bytes=1))
+        cookie = self.open_session(url)[0].split(";")[0]
+        session = next(iter(server.sessions.items.values()))
+        self.post(url, "/api/incident", {"id": "push-rejected"}, cookie)
+        first = session.labs["incident:push-rejected"].root
+        self.post(url, "/api/incident", {"id": "tagline-conflict"}, cookie)
+        self.assertNotIn("incident:push-rejected", session.labs)
+        self.assertFalse(first.exists())
+        self.assertIn("practice", session.labs)
+        self.assertIn("incident:tagline-conflict", session.labs)
+
+    def test_health_check_static_caching_and_headers(self):
+        server, url = self.start()
+        with urlopen(url + "/healthz") as response:
+            self.assertEqual(json.load(response), {"ok": True})
+        self.assertEqual(server.sessions.items, {})
+        with urlopen(url + "/app.js") as response:
+            etag = response.headers["ETag"]
+            self.assertEqual(response.headers["Cache-Control"], "no-cache")
+            self.assertEqual(response.headers["Referrer-Policy"], "same-origin")
+            self.assertIn("camera=()", response.headers["Permissions-Policy"])
+            self.assertIsNone(response.headers["Strict-Transport-Security"])
+        with self.assertRaises(HTTPError) as error:
+            urlopen(Request(url + "/app.js", headers={"If-None-Match": etag}))
+        self.assertEqual(error.exception.code, 304)
+        with urlopen(url + "/api/state") as response:
+            self.assertEqual(response.headers["Cache-Control"], "no-store")
+            self.assertIsNone(response.headers["ETag"])
 
     def test_disk_limit_refuses_new_sessions(self):
         _, url = self.start(limits=Limits(disk_bytes=1))
@@ -330,4 +380,4 @@ class IncidentRouteTests(unittest.TestCase):
             self.assertEqual(json.load(response)["incidents"][0]["status"], "open")
         with self.assertRaises(HTTPError) as error:
             urlopen(url + "/api/incidents")
-        self.assertEqual(error.exception.code, 403)
+        self.assertEqual(error.exception.code, 401)

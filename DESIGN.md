@@ -6,7 +6,7 @@ Selected source: artifacts/split-workbench-reference.png. Charcoal/zinc/ivory wi
 
 All app overflow uses 5px square-corner scrollbars in Chromium with theme colours; Firefox uses its native thin scrollbar styling. Forced-colour mode retains platform accessibility. System sans typography and monospace file/terminal content preserve the buildless stack. Native Git state and existing learner-authored content remain authoritative.
 
-The main learning loop remains inspect → edit/save → diff → stage → commit → share, without gates or automatic task completion. Explanation, native output and the repository's actual state provide feedback. A site preview is optional through Files. Desktop/mobile screenshots and interaction verification are recorded in design-qa.md.
+The main learning loop remains inspect → edit/save → diff → stage → commit → share, without gates or automatic task completion. Explanation, native output and the repository's actual state provide feedback. A site preview is optional through Files. Desktop/mobile screenshots and interaction verification are recorded in docs/archive/design-qa.md.
 
 ## Command reference revision — 3 November 2026
 
@@ -16,7 +16,7 @@ Use existing frontend-standards, product-design-quality and Impeccable guidance.
 
 Research: [Primer underline navigation](https://primer.style/product/components/underline-nav/) supports navigation between related views; [NN/g progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/) supports keeping secondary detail available without displaying everything at once; [NN/g menu design](https://www.nngroup.com/articles/menu-design/) supports visible navigation and clear current location. The official [Impeccable](https://github.com/pbakaus/impeccable) and [Taste Skill](https://github.com/Leonxlnx/taste-skill) sources were reviewed before choosing the installed guidance. These principles inform the design; learner preference and learning effectiveness still need direct testing.
 
-Council follow-up: retain this structure and selected theme. Availability is plain text; View examples is a genuine control that moves focus to the examples without changing route or executing. Keep tablet visual order consistent with source order. Search announces counts and identifies the retained detail without automatically selecting a result; typing does not rebuild or animate that detail. Save shortcuts operate only while Workspace is visible. Placeholder text uses the theme's muted foreground for readable contrast. See DESIGN_REVIEW.md for the source comparison and council decision.
+Council follow-up: retain this structure and selected theme. Availability is plain text; View examples is a genuine control that moves focus to the examples without changing route or executing. Keep tablet visual order consistent with source order. Search announces counts and identifies the retained detail without automatically selecting a result; typing does not rebuild or animate that detail. Save shortcuts operate only while Workspace is visible. Placeholder text uses the theme's muted foreground for readable contrast. See docs/archive/DESIGN_REVIEW.md for the source comparison and council decision.
 
 ## Optional workspace comparison
 

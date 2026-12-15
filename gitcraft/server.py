@@ -7,11 +7,13 @@ from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import argparse
+import hashlib
 import json
 import os
 import secrets
 import shutil
 import stat
+import sys
 import tempfile
 import threading
 import time
@@ -36,6 +38,7 @@ PAGES = {"/": ("index.html", "text/html"), "/privacy": ("privacy.html", "text/ht
 PAGES.update({f"/js/{name}.mjs": (f"js/{name}.mjs", "text/javascript") for name in APP_MODULES})
 
 
+SESSION_ENDED = "Your practice session ended (it was idle, or the server restarted). Your saved progress is still in this browser; reload to start a fresh session."
 LOG_EVENTS = False  # main() turns this on; tests and imports stay quiet.
 
 
@@ -49,11 +52,14 @@ def log_event(name, **fields):
 
 class Limits:
     """Hosting limits. Defaults leave one local learner unaffected."""
-    def __init__(self, idle_seconds=0, max_sessions=50, commits_per_session=400,
-                 requests_per_minute=240, disk_bytes=512 * 2**20, lab_bytes=32 * 2**20):
+    def __init__(self, idle_seconds=0, max_sessions=50, commits_per_lab=400,
+                 requests_per_minute=240, disk_bytes=512 * 2**20, lab_bytes=32 * 2**20,
+                 sessions_per_client=4, session_bytes=128 * 2**20):
         self.idle_seconds = idle_seconds              # 0 = never expire (local default)
         self.max_sessions = max_sessions
-        self.commits_per_session = commits_per_session
+        self.commits_per_lab = commits_per_lab        # reset when a job or practice restarts
+        self.sessions_per_client = sessions_per_client  # one visitor cannot take every slot
+        self.session_bytes = session_bytes            # older job labs are closed above this
         self.requests_per_minute = requests_per_minute
         self.disk_bytes = disk_bytes
         self.lab_bytes = lab_bytes
@@ -70,20 +76,29 @@ def tree_size(path):
     return total
 
 
+def rmtree_retrying(path, retry):
+    """shutil.rmtree with a retry hook; Python 3.12 renamed onerror to onexc."""
+    if sys.version_info >= (3, 12):
+        shutil.rmtree(path, onexc=retry)
+    else:
+        shutil.rmtree(path, onerror=lambda operation, target, info: retry(operation, target, info[1]))
+
+
 def remove_tree(path):
     def writable_retry(operation, target, error):
         os.chmod(target, stat.S_IWRITE | stat.S_IREAD)
         operation(target)
     if Path(path).exists():
-        shutil.rmtree(path, onerror=writable_retry)
+        rmtree_retrying(path, writable_retry)
 
 
 PRACTICE = "practice"  # session.labs key of the free practice project; jobs use "incident:<id>"
 
 
 class Session:
-    def __init__(self, directory):
+    def __init__(self, directory, client=None):
         self.directory = directory
+        self.client = client
         self.labs = {}
         self.lab = None
         self.seen = time.monotonic()
@@ -121,23 +136,26 @@ class Sessions:
             session.seen = now
             return session
 
-    def create(self):
+    def create(self, client=None):
         self.reap()
+        # Walking the disk is slow, so it happens before taking the shared lock.
+        if self.root.exists() and tree_size(self.root) >= self.limits.disk_bytes:
+            raise OverflowError("disk")
         with self.lock:
             if len(self.items) >= self.limits.max_sessions:
-                raise OverflowError
-            if self.root.exists() and tree_size(self.root) >= self.limits.disk_bytes:
-                raise OverflowError
+                raise OverflowError("sessions")
+            if client is not None and sum(s.client == client for s in self.items.values()) >= self.limits.sessions_per_client:
+                raise OverflowError("client")
             sid = secrets.token_urlsafe(32)
             # The directory name is random and unrelated to the secret cookie value.
-            session = Session(self.root / ("s-" + secrets.token_hex(8)))
+            session = Session(self.root / ("s-" + secrets.token_hex(8)), client)
             self.items[sid] = session
             lab, self.initial_lab = self.initial_lab, None
         try:
             with session.lock:
                 session.directory.mkdir(parents=True)
                 session.lab = lab or self._new_lab(session)
-                session.lab.max_commits = self.limits.commits_per_session
+                session.lab.max_commits = self.limits.commits_per_lab
                 session.labs[PRACTICE] = session.lab
             log_event("session_start")
         except Exception:
@@ -149,19 +167,28 @@ class Sessions:
 
     def _new_lab(self, session):
         lab = create_lab(session.directory)
-        lab.max_commits = self.limits.commits_per_session
+        lab.max_commits = self.limits.commits_per_lab
         return lab
 
     def open_incident(self, session, spec, fresh=False):
         key = "incident:" + spec["id"]
         if fresh or key not in session.labs:
+            self._make_room(session, key)
             lab = create_incident_lab(session.directory, spec)
-            lab.max_commits = self.limits.commits_per_session
+            lab.max_commits = self.limits.commits_per_lab
             old = session.labs.get(key)
             session.labs[key] = lab
             if old is not None:
                 remove_tree(old.root)
         session.lab = session.labs[key]
+
+    def _make_room(self, session, keep):
+        """Close the oldest other job labs while this session is over its disk share.
+        Progress lives in the browser, so a closed lab only means that job reopens fresh."""
+        jobs = [key for key in session.labs if key.startswith("incident:") and key != keep]
+        while jobs and tree_size(session.directory) >= self.limits.session_bytes:
+            old = session.labs.pop(jobs.pop(0))
+            remove_tree(old.root)
 
     def board(self, session, specs):
         cards = catalogue(specs)
@@ -210,12 +237,15 @@ def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=
 
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
+        timeout = 30  # idle or slow connections give their thread back
 
         def log_message(self, *args):
             pass
 
-        def send(self, status, body, mime="application/json; charset=utf-8", policy=None, cookie=None):
+        def send(self, status, body, mime="application/json; charset=utf-8", policy=None, cookie=None, etag=None):
             data = body if isinstance(body, bytes) else json.dumps(body).encode()
+            if etag and self.headers.get("If-None-Match") == etag:
+                status, data = 304, b""
             self.send_response(status)
             self.send_header("Content-Type", mime)
             self.send_header("Content-Length", str(len(data)))
@@ -224,8 +254,17 @@ def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=
             if cookie:
                 self.send_header("Set-Cookie", f"{COOKIE}={cookie}; Path=/; HttpOnly; SameSite=Strict"
                                  + ("; Secure" if secure_cookie else ""))
-            self.send_header("Cache-Control", "no-store")
+            if etag:
+                # Files are checked with the server on each visit, but only re-sent when they changed.
+                self.send_header("Cache-Control", "no-cache")
+                self.send_header("ETag", etag)
+            else:
+                self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "same-origin")
+            self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()")
+            if secure_cookie:
+                self.send_header("Strict-Transport-Security", "max-age=31536000")
             self.send_header("Content-Security-Policy", policy or "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
             self.end_headers()
             # Bounded writes keep larger screenshots/fonts reliable on Windows
@@ -265,6 +304,7 @@ def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=
                 self.send(403, {"error": "Open GitCraft through its configured address."})
                 return False
             if not limiter.allow(self.client()):
+                log_event("limit", kind="requests")
                 self.close_connection = True
                 self.send(429, {"error": "Too many requests. Wait a minute, then refresh."})
                 return False
@@ -278,15 +318,21 @@ def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=
                 session, cookie = self.session(), None
                 if session is None:
                     try:
-                        cookie, session = sessions.create()
-                    except OverflowError:
+                        cookie, session = sessions.create(self.client())
+                    except OverflowError as full:
+                        log_event("limit", kind=full.args[0] if full.args else "sessions")
+                        if full.args and full.args[0] == "client":
+                            return self.send(429, {"error": "This connection already has several GitCraft tabs open. Close one, or wait 30 minutes, then refresh."})
                         return self.send(503, {"error": "GitCraft is full right now. Try again in a few minutes."})
                 with session.lock:
                     return self.send(200, {"state": session.lab.state()}, cookie=cookie)
+            if self.path == "/healthz":
+                # Health checks and keep-awake pings; never creates a session.
+                return self.send(200, {"ok": True})
             if self.path == "/api/incidents":
                 session = self.session()
                 if session is None:
-                    return self.send(403, {"error": "Refresh the page before trying again."})
+                    return self.send(401, {"error": SESSION_ENDED, "code": "session-ended"})
                 with session.lock:
                     return self.send(200, {"incidents": sessions.board(session, specs)})
             if path.startswith("/preview/"):
@@ -311,7 +357,8 @@ def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=
             if name == "index.html":
                 # Link previews need absolute URLs; locally the links stay relative.
                 data = data.replace(b"__ORIGIN__", (origins[0] if origins else "").encode())
-            self.send(200, data, mime + "; charset=utf-8" if mime.startswith("text/") else mime)
+            etag = '"' + hashlib.sha256(data).hexdigest()[:20] + '"'
+            self.send(200, data, mime + "; charset=utf-8" if mime.startswith("text/") else mime, etag=etag)
 
         def do_POST(self):
             # Drain bounded request bodies before an early rejection. Closing a
@@ -332,9 +379,12 @@ def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=
                 return
             # CSRF: SameSite=Strict keeps the cookie off cross-site requests, the
             # JSON content type forces a CORS preflight, and Origin must match.
+            if not self.valid_origin():
+                return self.send(403, {"error": "Open GitCraft through its configured address."})
             session = self.session()
-            if session is None or not self.valid_origin():
-                return self.send(403, {"error": "Refresh the page before trying again."})
+            if session is None:
+                # The session expired or the server restarted; the browser still has the progress.
+                return self.send(401, {"error": SESSION_ENDED, "code": "session-ended"})
             try:
                 body = json.loads(raw)
                 if not isinstance(body, dict):
@@ -375,7 +425,8 @@ def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=
                     if self.path in ("/api/command", "/api/edit") and tree_size(lab.root) > limits.lab_bytes:
                         if lab.undo_available:
                             lab.undo()
-                        raise LabError("This lab reached its size limit, so the last action was undone. Restore the lesson to start fresh.")
+                        log_event("limit", kind="lab-size")
+                        raise LabError("This workspace reached its size limit, so the last action was undone. Restart the job, or start free practice again, to begin fresh.")
                     if unresolved and getattr(lab, "resolved_at", None) is not None:
                         log_event("job_resolved", id=lab.spec["id"])
                     self.send(200, result)
@@ -383,11 +434,19 @@ def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=
                 suggestion = getattr(error, "suggestion", None)
                 self.send(400, {"error": str(error), **({"suggestion": suggestion} if suggestion else {})})
             except Exception:
+                log_event("limit", kind="server-error", path=self.path)
                 traceback.print_exc()
                 self.send(500, {"error": "The lab operation failed. Your last action may have run; refresh to inspect the current state before retrying."})
 
     server = ThreadingHTTPServer((bind, port), Handler)
     server.sessions = sessions
+    if limits.idle_seconds:
+        # Idle sessions are also removed when nobody starts a new one.
+        def reap_forever():
+            while True:
+                time.sleep(60)
+                sessions.reap()
+        threading.Thread(target=reap_forever, daemon=True, name="gitcraft-reaper").start()
     return server
 
 

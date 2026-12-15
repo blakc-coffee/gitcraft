@@ -54,7 +54,7 @@ flowchart LR
    - every bot commit is still reachable from Shared's `main` (catches a force-push that wiped someone's work);
    - the project's own check passes.
 6. **Debrief.** Side-by-side timeline of the learner's and the bots' commands, plus the commit graph before and after (Blueprint state map). This is where the learning is consolidated.
-7. **No scores**, consistent with PRODUCT.md: unlimited hints, reset available, checks report what is true rather than a grade.
+7. **No scores**, consistent with the original product brief (docs/archive/PRODUCT.md): unlimited hints, reset available, checks report what is true rather than a grade.
 
 ## Drill ladder
 
