@@ -77,7 +77,8 @@ export function commandFeedback(before,after,actor,command,result) {
  const conflicts=Object.keys(current.files||{}).filter(name=>current.files[name].staged===null);
  if(result.requestStatus!==undefined){
   if(result.requestStatus===0||result.requestStatus>=500)return message('The command’s outcome could not be confirmed.','It may have run. Reconnect and inspect with git status before retrying.','error');
-  if(result.requestStatus===403)return message('This local session needs to reconnect.','Refresh the page before sending another command.','error');
+  if(result.requestStatus===401)return message('Your practice session ended.','It was idle, or the server restarted. Your saved progress is still in this browser. Select Reconnect to start a fresh session.','error');
+  if(result.requestStatus===403)return message('This page needs to reconnect.','Open GitCraft through its usual address, then refresh.','error');
   const rejectedBeforeGit=/No command ran|Enter a Git command under|Use a single-line|Close the quoted command|This is a Git console|supports up to 12 branches|Choose an editable collaborator|Expected a small JSON request/i.test(output);
   return message(result.requestStatus===400&&rejectedBeforeGit?'GitCraft did not run this command.':'The request could not be completed.',rejectedBeforeGit?output:output+' Inspect with git status before retrying.',rejectedBeforeGit?'info':'error',rejectedBeforeGit?result.suggestion:'');
  }
@@ -181,6 +182,21 @@ export const commandCatalog=[
 
 // "Still stuck?" after the last hint: the job's own path as the full answer, and a prefilled issue link.
 export const jobCode=job=>`LL-${String(job.number).padStart(2,'0')}`;
+// Guide support fades with the job's level: commands shown (Starter), behind a button (Core), goal only (Advanced).
+// Free practice always shows commands.
+export function guideSupport(state){const level=state?.incident?.level||1;return !state?.incident||level<=1?'show':level===2?'reveal':'goal';}
+// Command count against the model solution, shown only after delivery: information, not a score.
+export function parSummary(job){
+ const used=(job?.timeline||[]).filter(entry=>entry.actor==='you'&&entry.kind==='command').length;
+ const model=(job?.path||[]).map(step=>step.command).filter(Boolean);
+ return {used,par:model.length,model};
+}
+// Shareable job links: ?job=LL-05 or ?job=<id>. Returns the job id, or null.
+export function jobFromLink(search,jobs){
+ const wanted=new URLSearchParams(search).get('job');if(!wanted)return null;
+ const job=(jobs||[]).find(item=>item.id===wanted||jobCode(item).toLowerCase()===wanted.toLowerCase());
+ return job?job.id:null;
+}
 export function fullAnswer(job){return (job?.path||[]).map(step=>({title:step.title,command:step.command||''}));}
 // The issue title names the job only: no session id, workspace content or other personal data.
 export function reportProblemUrl(job){return 'https://github.com/blakc-coffee/gitcraft/issues/new?title='+encodeURIComponent(`${jobCode(job)} ${job.title}: problem report`);}
@@ -214,10 +230,10 @@ function conflictStep(you,step){
  const operation=you.operation,conflicted=Object.entries(you.files).filter(([,f])=>fileState(f).conflict).map(([n])=>n);
  if(conflicted.length){
   const marked=conflicted.filter(n=>MARKER.test(you.files[n].working));
-  if(marked.length)return {step:step(2),title:'Fix the conflict',detail:`Open ${marked[0]}. Keep the lines you want, delete every <<<<<<<, ======= and >>>>>>> marker line, then press Save file.${operation?` To call it off instead, run git ${operation.kind} --abort.`:''}`};
-  return {step:step(3),title:'Mark the conflict as fixed',detail:operation?`The markers are gone. Stage the fixed file, then run git ${operation.kind} --continue.`:'The markers are gone. Stage the fixed file, then commit to finish the merge.',command:`git add ${conflicted.join(' ')}`};
+  if(marked.length)return {rescue:true,step:step(2),title:'Fix the conflict',detail:`Open ${marked[0]}. Keep the lines you want, delete every <<<<<<<, ======= and >>>>>>> marker line, then press Save file.${operation?` To call it off instead, run git ${operation.kind} --abort.`:''}`};
+  return {rescue:true,step:step(3),title:'Mark the conflict as fixed',detail:operation?`The markers are gone. Stage the fixed file, then run git ${operation.kind} --continue.`:'The markers are gone. Stage the fixed file, then commit to finish the merge.',command:`git add ${conflicted.join(' ')}`};
  }
- if(operation)return {step:step(4),title:`Finish the ${operation.kind}`,detail:`Every conflict is staged. Continue finishes it${operation.kind==='rebase'?' and moves on to the next commit, if there is one':''}. git ${operation.kind} --abort goes back to how things were before it started.`,command:`git ${operation.kind} --continue`};
+ if(operation)return {rescue:true,step:step(4),title:`Finish the ${operation.kind}`,detail:`Every conflict is staged. Continue finishes it${operation.kind==='rebase'?' and moves on to the next commit, if there is one':''}. git ${operation.kind} --abort goes back to how things were before it started.`,command:`git ${operation.kind} --continue`};
  return null;
 }
 export function nextStep(state,unsavedFile=null){
@@ -227,7 +243,7 @@ export function nextStep(state,unsavedFile=null){
   const at=job.path.findIndex(step=>!step.done);
   const stuck=conflictStep(you,()=>at<0?job.path.length:at+1);
   if(stuck)return stuck;
-  if(at<0)return {step:job.path.length,title:'Check the job list',detail:'You did every step, but a check on the left is not ticked yet. Read which one, fix it in your workspace, then commit and push again.',command:'git status'};
+  if(at<0)return {rescue:true,step:job.path.length,title:'Check the job list',detail:'You did every step, but a check on the left is not ticked yet. Read which one, fix it in your workspace, then commit and push again.',command:'git status'};
   const step=job.path[at];
   return {step:at+1,title:step.title,detail:step.detail,...(step.command?{command:step.command}:{})};
  }

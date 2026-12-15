@@ -373,7 +373,7 @@ class IncidentLab(Lab):
             result["complete"] = outcome["resolved"]
             result["feedback"] = spec["ticket"] if not outcome["resolved"] else "Ticket resolved. Open the job report to see what happened."
             result["incident"] = {
-                "id": spec["id"], "number": spec["number"], "title": spec["title"], "ticket": spec["ticket"],
+                "id": spec["id"], "number": spec["number"], "title": spec["title"], "ticket": spec["ticket"], "level": spec["level"],
                 "areas": spec["areas"], "chat": self.chat, **outcome,
                 "path": [{"title": step["title"], "detail": step["detail"], "command": step.get("command"), "done": done}
                          for step, done in zip(spec["path"], path_progress(spec["path"], self.path_events))],

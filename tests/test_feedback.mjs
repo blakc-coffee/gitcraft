@@ -55,7 +55,8 @@ test('transport and server failures preserve uncertainty even if the inspected s
  for(const requestStatus of [0,500]){const result=describe(state,state,'git commit -m "Update"','request error',1,{requestStatus});assert.match(result.summary,/could not be confirmed/);assert.match(result.hint,/may have run/);assert.doesNotMatch(result.summary,/did not run|No commit was created/);}
  assert.match(describe(state,state,'git reset --hard','No command ran',1,{requestStatus:400}).summary,/did not run/);
  const unknown400=describe(state,state,'git add README.md','Unexpected inspection error',1,{requestStatus:400});assert.doesNotMatch(unknown400.summary,/did not run/);assert.match(unknown400.hint,/git status before retrying/);
- assert.match(describe(state,state,'git status','Wrong token',1,{requestStatus:403}).hint,/Refresh/);
+ assert.match(describe(state,state,'git status','Wrong token',1,{requestStatus:403}).hint,/refresh/);
+ assert.match(describe(state,state,'git status','Ended',1,{requestStatus:401}).summary,/session ended/);
 });
 test('a refused command carries the gateway suggestion as a command to put in the terminal',()=>{
  const state=fixture();

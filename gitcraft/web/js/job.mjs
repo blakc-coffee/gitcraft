@@ -31,12 +31,14 @@ function trackChecks(job){
  else if(lastChecks!==null&&now!==lastChecks)undone=undoneChecks(JSON.parse(lastChecks),job.checks);
  lastChecks=now;
 }
+function answerBox(job){
+ return `<div id="full-answer" class="full-answer-box" tabindex="-1"${answerShown?'':' hidden'}><ol class="full-answer">${fullAnswer(job).map(step=>`<li><span>${esc(step.title)}</span>${step.command?`<code>${esc(step.command)}</code>`:''}</li>`).join('')}</ol>`+
+  `<p class="job-map-note">Reading the answer is not the same as doing it. Restart the job and type each step yourself while the answer stays open.</p><button id="answer-redo">Restart and do it myself</button></div>`;
+}
 function stuckMenu(job){
- const answer=fullAnswer(job);
  return `<div class="still-stuck" role="group" aria-labelledby="stuck-heading"><h4 id="stuck-heading">Still stuck?</h4><div class="stuck-actions">`+
   `<button id="show-answer" aria-expanded="${answerShown}" aria-controls="full-answer">Show the full answer</button><button id="stuck-undo"${state.canUndo?'':' disabled'}>Undo last action</button><button id="stuck-restart">Restart job</button>`+
-  `<a href="${esc(reportProblemUrl(job))}" target="_blank" rel="noopener noreferrer">Report a problem with this job ↗</a></div>`+
-  `<ol id="full-answer" class="full-answer" tabindex="-1"${answerShown?'':' hidden'}>${answer.map(step=>`<li><span>${esc(step.title)}</span>${step.command?`<code>${esc(step.command)}</code>`:''}</li>`).join('')}</ol></div>`;
+  `<a href="${esc(reportProblemUrl(job))}" target="_blank" rel="noopener noreferrer">Report a problem with this job ↗</a></div>${answerBox(job)}</div>`;
 }
 export function renderJob(){
  const job=state?.incident,panel=$('job-panel');
@@ -49,7 +51,7 @@ export function renderJob(){
  panel.innerHTML=`<article class="job-ticket" aria-labelledby="job-title"><span class="label">Job ${job.number} · Little Leaf Books</span><h2 id="job-title" tabindex="-1">${esc(job.title)}</h2><p>${esc(job.ticket)}</p><h3 class="label">Done when Shared main has</h3><ul class="job-checks">${job.checks.map(check=>`<li><span class="box${check.ok?' ok':check.ok===null?' wait':''}" aria-hidden="true">${check.ok?'✓':check.ok===null?'…':''}</span><span>${esc(check.label)}<span class="sr-only">${check.ok?': true now':check.ok===null?': waiting for a teammate':': not yet'}</span></span></li>`).join('')}</ul>${undone.length&&!job.resolved?`<p class="off-track" role="status">Your last command undid: ${undone.map(name=>`<code>${esc(name)}</code>`).join(', ')}.<button id="off-track-undo"${state.canUndo?'':' disabled'}>Undo</button></p>`:''}<div class="job-foot"><span class="stamp ${tone}">${label}</span>${job.resolved?'<a class="ws-button" href="#/report">Read the job report</a>':''}</div></article>`+
  `<section class="job-map" aria-labelledby="map-heading"><h3 id="map-heading">State map</h3><p class="job-map-note">Highlighted rows changed with your last action.</p><dl>${map.map(([key,name,value])=>`<div class="${last&&last[key]!==value?'changed':''}"><dt>${name}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl></section>`+
  `<section class="job-chat" aria-labelledby="chat-heading"><h3 id="chat-heading">Crew chat</h3><ol>${job.chat.map(message=>`<li class="chat-note chat-${message.from}">${who(message.from)}<p><b>${esc(CREW[message.from]?.[1]||message.from)}:</b> ${esc(message.text)}</p></li>`).join('')}</ol></section>`+
- `<section class="job-hints" aria-labelledby="hint-heading"><h3 id="hint-heading">Hints</h3>${job.hints.map((hint,index)=>`<p id="hint-${index+1}" tabindex="-1"><span class="label">Hint ${index+1}</span> ${esc(hint)}</p>`).join('')}${level<job.hintCount?`<button id="next-hint">${level?'Another hint':'Show a hint'} (${level+1} of ${job.hintCount})</button>`:'<p class="job-map-note">That is every hint. The Manual has each command in detail.</p>'+(job.resolved?'':stuckMenu(job))}</section>`+
+ `<section class="job-hints" aria-labelledby="hint-heading"><h3 id="hint-heading">Hints</h3>${job.hints.map((hint,index)=>`<p id="hint-${index+1}" tabindex="-1"><span class="label">Hint ${index+1}</span> ${esc(hint)}</p>`).join('')}${level<job.hintCount?`<button id="next-hint">${level?'Another hint':'Show a hint'} (${level+1} of ${job.hintCount})</button>${answerShown&&!job.resolved?answerBox(job):''}`:'<p class="job-map-note">That is every hint. The Manual has each command in detail.</p>'+(job.resolved?'':stuckMenu(job))}</section>`+
  `<p class="job-leave"><a href="#/jobs">Job board</a><button id="free-practice" class="text-button">Free practice</button><button id="restart-job" class="text-button">Restart job</button></p>`;
  last=Object.fromEntries(map.map(([key,,value])=>[key,value]));lastJob=job.id;
  const chat=panel.querySelector('.job-chat ol');chat.scrollTop=chat.scrollHeight;
@@ -65,6 +67,8 @@ $('job-panel').addEventListener('click',async event=>{
  }
  // The workspace Undo button already restores the playground and explains what happened.
  if(event.target.closest('#stuck-undo,#off-track-undo'))$('undo').click();
+ // Same job id after a restart, so the answer stays open while the learner redoes it.
+ if(event.target.closest('#answer-redo')&&await api('/api/incident',{id:job.id,fresh:true})){render();$('command').focus();return;}
  if(event.target.closest('#restart-job,#stuck-restart')&&confirm('Restart this job? Your work on it and the crew’s actions are reset.')){
   if(await api('/api/incident',{id:job.id,fresh:true})){render();$('job-title').focus();}
  }

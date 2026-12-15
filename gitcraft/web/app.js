@@ -5,7 +5,8 @@ import {renderReference} from '/js/reference.mjs';
 import {renderBoard} from '/js/board.mjs';
 import {renderReport} from '/js/report.mjs';
 import {drafts,initializing,set,state,view} from '/js/store.mjs';
-import {jobCode} from '/playground.mjs';
+import {jobCode,jobFromLink} from '/playground.mjs';
+import {requestJSON} from '/connection.mjs';
 import {render,restoreControls} from '/js/workspace.mjs';
 import '/js/editor.mjs';
 import '/js/terminal.mjs';
@@ -41,7 +42,7 @@ $('reconnect').addEventListener('click',async()=>{
 export function currentPage(){const hash=location.hash;return hash.startsWith('#/commands')?'commands':hash.startsWith('#/workspace')?'workspace':hash.startsWith('#/jobs')?'jobs':hash.startsWith('#/report')?'report':'home';}
 export async function enterPlayground(){
  if(state.mission==='playground'||currentPage()==='home')return true;
- return !!await api('/api/switch',{mission:'playground'});
+ return !!await api('/api/switch',{});
 }
 export async function ensureWorkspace(){
  if(state?.mission==='playground')return;
@@ -74,7 +75,7 @@ export function showPage(focus=false){
   if(target&&target.closest('#landing')){if(target.tagName==='DETAILS')target.open=true;target.setAttribute('tabindex','-1');target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
   else{window.scrollTo(0,0);$('home-heading').focus({preventScroll:true});}
  }
- document.title=home?'GitCraft | Make Git make sense':reference?'GitCraft | Commands':board?'GitCraft | Job board':report?'GitCraft | Job report':'GitCraft | Bench';
+ document.title=home?'GitCraft | Make Git make sense':reference?'GitCraft | Commands':board?'GitCraft | Job board':report?'GitCraft | Job report':'GitCraft | Workspace';
  const skip=document.querySelector('.skip');skip.textContent=home?'Skip to introduction':reference?'Skip to command explanation':board?'Skip to jobs':report?'Skip to the report':'Skip to the terminal';skip.href=home?'#home-heading':reference?'#command-detail':board?'#board-heading':report?'#report-heading':'#command';
  if(!home&&!board&&!report)ensureWorkspace();
 }
@@ -82,4 +83,17 @@ export function showPage(focus=false){
 document.querySelector('.skip').addEventListener('click',event=>{event.preventDefault();(currentPage()==='home'?$('home-heading'):currentPage()==='commands'?$('command-detail').querySelector('h2'):currentPage()==='jobs'?$('board-heading'):currentPage()==='report'?$('report-heading'):state&&view().bare?$('output'):$('command')).focus();});
 $('command-search').addEventListener('input',()=>renderReference({detail:false}));
 window.addEventListener('hashchange',()=>showPage(true));
-restoreControls();showPage();
+// Shared job links: /?job=LL-05 opens that job. The query is removed once it has been used.
+const linked=new URLSearchParams(location.search).get('job');
+restoreControls();
+if(linked){
+ history.replaceState(null,'','/#/workspace');
+ showPage();
+ Promise.resolve(ensureWorkspace()).then(async()=>{
+  const {response,result}=await requestJSON('/api/incidents');
+  const id=response.ok?jobFromLink('?job='+encodeURIComponent(linked),result.incidents):null;
+  if(!id){feedback(`No job called ${linked} was found. Pick one from the job board.`);return;}
+  // On failure api() has already explained what went wrong.
+  if(await api('/api/incident',{id})){render();$('job-title')?.focus();}
+ }).catch(()=>feedback('The linked job could not be opened. Pick it from the job board.'));
+}else showPage();
