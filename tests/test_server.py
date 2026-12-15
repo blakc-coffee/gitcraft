@@ -339,6 +339,9 @@ class HostedSessionTests(unittest.TestCase):
         with self.assertRaises(HTTPError) as error:
             urlopen(Request(url + "/app.js", headers={"If-None-Match": etag}))
         self.assertEqual(error.exception.code, 304)
+        with self.assertRaises(HTTPError) as error:
+            urlopen(Request(url + "/app.js", headers={"If-None-Match": '"other", W/' + etag}))
+        self.assertEqual(error.exception.code, 304)
         with urlopen(url + "/api/state") as response:
             self.assertEqual(response.headers["Cache-Control"], "no-store")
             self.assertIsNone(response.headers["ETag"])

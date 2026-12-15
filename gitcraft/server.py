@@ -244,7 +244,9 @@ def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=
 
         def send(self, status, body, mime="application/json; charset=utf-8", policy=None, cookie=None, etag=None):
             data = body if isinstance(body, bytes) else json.dumps(body).encode()
-            if etag and self.headers.get("If-None-Match") == etag:
+            # Render's edge compresses files and marks the ETag weak (W/"..."), so compare without it.
+            sent = [tag.strip().removeprefix("W/") for tag in self.headers.get("If-None-Match", "").split(",")]
+            if etag and etag in sent:
                 status, data = 304, b""
             self.send_response(status)
             self.send_header("Content-Type", mime)
