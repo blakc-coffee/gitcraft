@@ -23,13 +23,16 @@ export function stateMap(views){
   ['priya','Priya’s copy',tip(views.priya)]];
 }
 
-let last=null,lastJob=null,lastChecks=null,undone=[],answerShown=false;
+let last=null,lastJob=null,lastChecks=null,undone=[],answerShown=false,quiet=false;
+// Undo, reset and restart change checks without a typed command, so they start a new baseline instead of a warning.
+export function quietChecks(){quiet=true;}
 // Keeps the off-track notice until the checks change again; a new job clears everything.
 function trackChecks(job){
  const now=JSON.stringify(job.checks);
  if(lastJob!==job.id){undone=[];answerShown=false;}
+ else if(quiet)undone=[];
  else if(lastChecks!==null&&now!==lastChecks)undone=undoneChecks(JSON.parse(lastChecks),job.checks);
- lastChecks=now;
+ lastChecks=now;quiet=false;
 }
 function answerBox(job){
  return `<div id="full-answer" class="full-answer-box" tabindex="-1"${answerShown?'':' hidden'}><ol class="full-answer">${fullAnswer(job).map(step=>`<li><span>${esc(step.title)}</span>${step.command?`<code>${esc(step.command)}</code>`:''}</li>`).join('')}</ol>`+
@@ -68,8 +71,8 @@ $('job-panel').addEventListener('click',async event=>{
  // The workspace Undo button already restores the playground and explains what happened.
  if(event.target.closest('#stuck-undo,#off-track-undo'))$('undo').click();
  // Same job id after a restart, so the answer stays open while the learner redoes it.
- if(event.target.closest('#answer-redo')&&await api('/api/incident',{id:job.id,fresh:true})){render();$('command').focus();return;}
+ if(event.target.closest('#answer-redo')&&await api('/api/incident',{id:job.id,fresh:true})){quietChecks();render();$('command').focus();return;}
  if(event.target.closest('#restart-job,#stuck-restart')&&confirm('Restart this job? Your work on it and the crew’s actions are reset.')){
-  if(await api('/api/incident',{id:job.id,fresh:true})){render();$('job-title').focus();}
+  if(await api('/api/incident',{id:job.id,fresh:true})){quietChecks();render();$('job-title').focus();}
  }
 });

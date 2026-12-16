@@ -435,6 +435,9 @@ def make_server(root, port=8765, initial_lab=None, *, bind="127.0.0.1", origins=
             except (LabError, ValueError, TypeError) as error:
                 suggestion = getattr(error, "suggestion", None)
                 self.send(400, {"error": str(error), **({"suggestion": suggestion} if suggestion else {})})
+            except (BrokenPipeError, ConnectionResetError):
+                # The browser stopped waiting (slow free-tier server); the action itself finished.
+                log_event("client_gone", path=self.path)
             except Exception:
                 log_event("limit", kind="server-error", path=self.path)
                 traceback.print_exc()

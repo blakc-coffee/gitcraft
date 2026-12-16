@@ -4,6 +4,7 @@ import {closeActionPanel,closeComparison,closeHelp,toggleHistory} from '/js/pane
 import {renderReference} from '/js/reference.mjs';
 import {renderBoard} from '/js/board.mjs';
 import {renderReport} from '/js/report.mjs';
+import {quietChecks} from '/js/job.mjs';
 import {drafts,initializing,set,state,view} from '/js/store.mjs';
 import {jobCode,jobFromLink} from '/playground.mjs';
 import {requestJSON} from '/connection.mjs';
@@ -25,7 +26,7 @@ addEventListener('unhandledrejection',event=>reportError(event.reason?.message||
 function offerJob(job){
  const button=document.createElement('button');button.type='button';button.className='command-suggest';
  button.textContent=`Reopen ${jobCode(job)} ${job.title} from the start`;
- button.addEventListener('click',async()=>{if(await api('/api/incident',{id:job.id,fresh:true})){render();location.hash='#/workspace';$('job-title')?.focus();}});
+ button.addEventListener('click',async()=>{if(await api('/api/incident',{id:job.id,fresh:true})){quietChecks();render();location.hash='#/workspace';$('job-title')?.focus();}});
  $('command-effect').querySelector('strong').after(button);
 }
 $('reconnect').addEventListener('click',async()=>{

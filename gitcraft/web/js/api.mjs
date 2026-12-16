@@ -25,7 +25,7 @@ export async function api(path,body){
  // Opening a job builds its repositories, which takes several seconds on the free plan's small CPU.
  const slow=setTimeout(()=>feedback('Still working… if GitCraft was idle, the free server is waking up. This can take about a minute.'),4000);
  try{
-  const {response,result}=await requestJSON(path,body===undefined?{}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},{timeout:path==='/api/state'?75000:path==='/api/incident'?45000:20000});
+  const {response,result}=await requestJSON(path,body===undefined?{}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},{timeout:path==='/api/state'?75000:45000});
   clearTimeout(slow);feedback('');
   if(result.state){set.state=result.state;if(!state.views[actor])set.actor='you';}
   if(!response.ok){
