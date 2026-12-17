@@ -44,7 +44,7 @@ function renderWorkspace(){
  renderFiles();if(!$('history-panel').hidden)renderGraph();
  if(!$('inspector').hidden)renderInspector();
  renderComparison();
- const output=transcripts[actor];$('output').textContent=output||'Your terminal is ready. Type git status and press Enter.\nThis runs native Git in the selected practice repository.\n\nPractice ends when the local server stops. Browser drafts are not a backup of commits.';
+ const output=transcripts[actor];$('output').textContent=output||'Your terminal is ready. Type git status and press Enter.\nThis runs native Git in the selected practice repository.\n\nPractice repositories are temporary. Browser drafts are not a backup of commits.';
  syncPanels();
  restoreControls();
 }
